@@ -598,6 +598,9 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 #hero-card.deco-off #hero-alt .alt-mid svg{display:none;}
 @container (min-width:1150px){#hero-alt .alt-mid{display:flex;}}
 
+/* the rings now live in the middle block: no second set behind the altseason factors */
+@media (min-width:861px){#hero-card .hero-orbit{display:none;}}
+
 /* ── Christmas decoration ── */
 #hero-xmas{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
 #hero-xmas .snow{position:absolute;inset:0;background-repeat:repeat;
