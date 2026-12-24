@@ -908,7 +908,7 @@ const SB_HEADERS = { "apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON };
 async function fetchFlows() {
   try {
     // Φέρε ΟΛΑ τα flows τελευταίων 8 ημερών για να μπορούμε να αθροίσουμε 7d window
-    const since = new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString();
+    const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();   // never show stale results
     const r = await fetch(`${SB_URL}/rest/v1/vw_validator_flows?select=*&computed_at=gte.${since}&order=computed_at.desc`, { headers: SB_HEADERS });
     if (!r.ok) return [];
     return await r.json();
