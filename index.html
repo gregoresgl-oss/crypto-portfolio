@@ -1067,6 +1067,17 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .stake-totals-cell strong{font-size:14px;font-weight:700;color:var(--green);font-family:"JetBrains Mono",monospace;letter-spacing:-.3px;}
 
 /* Fear & Greed */
+.sm-split{display:flex;justify-content:space-between;gap:8px;}.sm-split>div:last-child{text-align:right;}
+.sm-lbl{font-size:10px;color:var(--muted);}.sm-lbl i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;}
+.sm-val{font:700 17px "JetBrains Mono",monospace;margin-top:3px;}
+.sm-bar{display:flex;gap:2px;height:7px;border-radius:99px;overflow:hidden;margin:9px 0 12px;}
+.sm-day{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;font-size:11px;}
+.sm-day span{color:var(--muted);}.sm-day b{font:700 12px "JetBrains Mono",monospace;}.sm-day em{font-style:normal;}
+.sm-day.up{background:rgba(125,214,125,.1);}.sm-day.up b{color:var(--green,#7dd67d);}.sm-day.dn{background:rgba(255,95,109,.1);}.sm-day.dn b{color:var(--red,#ff5f6d);}
+.fg-g{position:relative;max-width:210px;margin:0 auto;}.fg-g svg{display:block;width:100%;}
+.fg-num{position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 30px "JetBrains Mono",monospace;}
+.fg-past{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;}
+.fg-past div{background:var(--border2);border-radius:7px;padding:6px 0;text-align:center;}.fg-past span{display:block;font-size:9px;color:var(--muted);}.fg-past b{font:700 13px "JetBrains Mono",monospace;}
 .fg-bar{height:5px;border-radius:99px;margin:8px 0 2px;background:linear-gradient(90deg,#ff5f6d,#ff9f40,#ffd700,#a0d468,#7dd67d);position:relative;}
 .fg-needle{position:absolute;top:-4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #0b0d12;transform:translateX(-50%);transition:left .6s ease;box-shadow:0 0 6px rgba(0,0,0,.5);}
 
@@ -2575,7 +2586,9 @@ function togglePrivacy(){
   document.querySelectorAll('.gg-money').forEach(function(el){
     el.classList.toggle('is-blurred', _privacyMode);
   });
-  if(_phChart)_phChart.draw();
+  if(window._ggPrivSync)_ggPrivSync();
+  if(_phChart)_phChart.update('none');
+  document.querySelectorAll('iframe').forEach(function(f){try{f.contentWindow.postMessage({type:'privacy',on:_privacyMode},'*');}catch(e){}});
   _updatePrivacyIcon();
 }
 
@@ -2973,7 +2986,10 @@ function _wgtChart(){
 
 function _wgtSummary(total,liquid,staked,delta24h){
   var el=document.createElement("div");el.className="card";
-  var rows=[["Liquid",_fmt(liquid)],["Staked",_fmt(staked)],["P&L 24h",(delta24h>=0?"+":"")+_fmt(delta24h),delta24h>=0?"text-green":"text-red"],["Coins",activeCoinIds.length,"text-muted"]];
+  var tot=(liquid||0)+(staked||0), ps=tot>0?Math.round((staked||0)/tot*100):0, up=delta24h>=0;
+  var base=(total||0)-(delta24h||0), pct=base>0?delta24h/base*100:0;
+  var mc=' gg-money'+(_privacyMode?' is-blurred':'');
+  var side=function(dot,l,v,pc){return '<div><div class="sm-lbl"><i style="background:'+dot+'"></i>'+l+' · '+pc+'%</div><div class="sm-val'+mc+'">'+_fmt(v)+'</div></div>';};
   el.innerHTML='<div class="card-head"><span class="card-title">ΣΥΝΟΨΗ</span></div>'
     // Unbonding row (hidden by default — toggled by checkUnbonding())
     +'<div id="sum-unbond-row" onclick="_showUnbondDetail()" style="display:none;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 9px;margin:-2px -3px 6px;border-radius:6px;background:rgba(245,194,74,.05);border:1px solid rgba(245,194,74,.18);transition:background .2s;" onmouseenter="this.style.background=\'rgba(245,194,74,.1)\'" onmouseleave="this.style.background=\'rgba(245,194,74,.05)\'">'
@@ -2984,7 +3000,9 @@ function _wgtSummary(total,liquid,staked,delta24h){
     +'</span>'
     +'<span id="sum-unbond-eur" style="font-size:12px;font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#f5c24a;">—</span>'
     +'</div>'
-    +rows.map(([l,v,cls])=>'<div class="sum-row"><span class="sum-label">'+l+'</span><span class="sum-val mono '+(cls||"")+'">'+v+'</span></div>').join("");
+    +'<div class="sm-split">'+side('#8b8cf0','Staked',staked,ps)+side('#f5c24a','Liquid',liquid,100-ps)+'</div>'
+    +'<div class="sm-bar"><i style="width:'+ps+'%;background:#8b8cf0"></i><i style="width:'+(100-ps)+'%;background:#f5c24a"></i></div>'
+    +'<div class="sm-day '+(up?'up':'dn')+'"><span>Τελευταίες 24h</span><b><em class="'+mc+'">'+(up?'+':'')+_fmt(delta24h)+'</em> · '+(up?'+':'')+_num(pct,2)+'%</b></div>';
   return el;
 }
 
@@ -3037,8 +3055,8 @@ function _buildAllocRows(){
 function _wgtFearGreed(){
   var el=document.createElement("div");el.className="card";el.id="fg-card";
   el.innerHTML='<div class="card-head"><span class="card-title">FEAR &amp; GREED</span><span id="fg-lbl" class="card-title text-muted">—</span></div>'
-    +'<div class="fg-bar"><div class="fg-needle" id="fg-needle" style="left:50%;"></div></div>'
-    +'<div style="display:flex;justify-content:space-between;font-size:8px;color:var(--muted);font-family:JetBrains Mono,monospace;margin-top:2px;"><span>Fear</span><span>Neutral</span><span>Greed</span></div>';
+    +'<div class="fg-g"><svg viewBox="0 0 180 96"><g fill="none" stroke-width="9"><path d="M20.0 82.2A70 70 0 0 1 32.4 44.3" stroke="#ff5f6d"/><path d="M34.4 41.4A70 70 0 0 1 66.7 18.0" stroke="#ff9f40"/><path d="M70.0 16.9A70 70 0 0 1 110.0 16.9" stroke="#f5c24a"/><path d="M113.3 18.0A70 70 0 0 1 145.6 41.4" stroke="#a0d468"/><path d="M147.6 44.3A70 70 0 0 1 160.0 82.2" stroke="#7dd67d"/></g><circle id="fg-needle" cx="90" cy="14" r="7" fill="var(--text)" stroke="var(--surface)" stroke-width="3"/></svg><div class="fg-num" id="fg-num">—</div></div>'
+    +'<div class="fg-past">'+[['Χθες','fg-d1'],['7 ημ. πριν','fg-d7'],['30 ημ. πριν','fg-d30']].map(function(x){return '<div><span>'+x[0]+'</span><b id="'+x[1]+'">—</b></div>';}).join('')+'</div>';
   return el;
 }
 
@@ -3366,7 +3384,7 @@ function _renderCardano(main,right){
 
 // ─── Fear & Greed ─────────────────────────────────────────────────
 async function fetchFearGreed(){
-  try{var r=await fetch("https://api.alternative.me/fng/?limit=1",{signal:AbortSignal.timeout(6000)});if(!r.ok)return;var d=await r.json();var val=parseInt(d?.data?.[0]?.value||50),cls=d?.data?.[0]?.value_classification||"Neutral";var n=document.getElementById("fg-needle"),l=document.getElementById("fg-lbl");if(n)n.style.left=val+"%";if(l){l.textContent=cls+" ("+val+")";l.className="card-title "+(val<30?"text-red":val>70?"text-green":"text-gold");}
+  try{var r=await fetch("https://api.alternative.me/fng/?limit=31",{signal:AbortSignal.timeout(6000)});if(!r.ok)return;var d=await r.json();var val=parseInt(d?.data?.[0]?.value||50),cls=d?.data?.[0]?.value_classification||"Neutral";var n=document.getElementById("fg-needle"),l=document.getElementById("fg-lbl");var col=function(v){return v<25?"#ff5f6d":v<45?"#ff9f40":v<=55?"#f5c24a":v<75?"#a0d468":"#7dd67d";};if(n){var an=Math.PI*val/100;n.setAttribute("cx",(90-70*Math.cos(an)).toFixed(1));n.setAttribute("cy",(84-70*Math.sin(an)).toFixed(1));}var fn=document.getElementById("fg-num");if(fn){fn.textContent=val;fn.style.color=col(val);}[1,7,30].forEach(function(k){var e=document.getElementById("fg-d"+k),x=d.data[k];if(e&&x){e.textContent=x.value;e.style.color=col(+x.value);}});if(l){l.textContent=cls;l.className="card-title "+(val<30?"text-red":val>70?"text-green":"text-gold");}
     // ── Mobile F&G pill updater (segmented bar inside hero card) ──
     // Zones: ef=Extreme Fear (0-24), f=Fear (25-44), n=Neutral (45-55), g=Greed (56-74), eg=Extreme Greed (75-100)
     var pill=document.getElementById("hero-fg-pill"),num=document.getElementById("hero-fg-num");
@@ -3648,10 +3666,10 @@ function _phDraw(canv,labels,vals,days){
   var pad=(hi-lo)*.08||hi*.01;
   _phChart=new Chart(canv,{type:"line",plugins:[marks],data:{labels:labels,datasets:[{data:vals,borderColor:col,borderWidth:2.5,tension:.35,cubicInterpolationMode:"monotone",fill:"origin",backgroundColor:function(ctx){var chart=ctx.chart,a=chart.chartArea;if(!a)return null;var g=chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,_phRgba(col,.34));g.addColorStop(1,_phRgba(col,0));return g;},pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:col}]},
     options:{responsive:true,maintainAspectRatio:false,animation:{duration:600,easing:"easeOutQuart"},interaction:{mode:"index",intersect:false},
-    plugins:{legend:{display:false},tooltip:{backgroundColor:cc.tooltipBg,titleColor:cc.gold,bodyColor:cc.text,borderColor:cc.goldBorder,borderWidth:1,padding:10,titleFont:{family:"JetBrains Mono",size:10,weight:"600"},bodyFont:{family:"JetBrains Mono",size:11},callbacks:{label:function(ctx){return eur(ctx.parsed.y);}}}},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:cc.tooltipBg,titleColor:cc.gold,bodyColor:cc.text,borderColor:cc.goldBorder,borderWidth:1,padding:10,titleFont:{family:"JetBrains Mono",size:10,weight:"600"},bodyFont:{family:"JetBrains Mono",size:11},callbacks:{label:function(ctx){if(_privacyMode)return "••••";return eur(ctx.parsed.y);}}}},
     layout:{padding:{left:0,right:6,top:8,bottom:0}},
     scales:{x:{grid:{color:cc.grid},ticks:{color:cc.muted,font:{size:9,family:"JetBrains Mono"},maxTicksLimit:(function(){var m=window.innerWidth<=860;if(days===1)return m?4:6;if(days<=7)return m?5:7;if(days<=30)return m?5:8;if(days<=90)return m?4:6;return m?5:6;})(),maxRotation:0,align:'inner'}},
-      y:{suggestedMin:Math.min(lo,base)-pad*2,suggestedMax:hi+pad*2,grid:{color:cc.grid},position:"right",ticks:{color:cc.muted,font:{size:9,family:"JetBrains Mono"},maxTicksLimit:5,callback:function(v){if(window.innerWidth<=860&&v>=1000)return _num(v/1000,v%1000===0?0:1)+'k';return eur(v);}}}}}});
+      y:{suggestedMin:Math.min(lo,base)-pad*2,suggestedMax:hi+pad*2,grid:{color:cc.grid},position:"right",ticks:{color:cc.muted,font:{size:9,family:"JetBrains Mono"},maxTicksLimit:5,callback:function(v){if(_privacyMode)return '••••';if(window.innerWidth<=860&&v>=1000)return _num(v/1000,v%1000===0?0:1)+'k';return eur(v);}}}}}});
 }
 
 async function loadPortfolioHistory(days){
@@ -5170,5 +5188,30 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
     <button onclick="_pwaInstall()" style="padding:8px 16px;border-radius:8px;background:var(--gold);border:none;color:#0b0d12;font-size:12px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;flex-shrink:0;">Εγκατάσταση</button>
     <button onclick="_pwaDismiss()" style="padding:8px;border-radius:8px;background:transparent;border:none;color:var(--muted);font-size:16px;cursor:pointer;flex-shrink:0;line-height:1;">✕</button>
   </div>
+<style id="gg-priv-css">html.gg-priv .gg-auto{filter:blur(7px);user-select:none;}</style>
+<script id="gg-priv-js">
+/* Απόκρυψη ποσών: σημαδεύει κάθε στοιχείο που δείχνει ποσό ή ποσότητα coin (όχι τιμές αγοράς και ποσοστά). */
+(function(){
+  var SYM='(?:ATOM|OSMO|JUNO|SAGA|DYM|TIA|ADA|BTC|ETH|STARS|AKT|SCRT|KAVA)';
+  var RE=new RegExp('€|₳|\\d[\\d.,]*\\s*[kM]?\\s*'+SYM+'\\b|^[+\\-−~]?\\s*\\(?(?:\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d+)?|\\d+[.,]\\d{2,})\\)?$');
+  var SKIP='script,style,.as-price,.fg-num,.alt-score,#tb-ver,.ada-bv,.gg-money';
+  function check(n){
+    var e=n.parentElement;if(!e||!RE.test(n.textContent.trim())||e.closest(SKIP))return;
+    if(e.namespaceURI==='http://www.w3.org/2000/svg')e=e.closest('text')||e;
+    e.classList.add('gg-auto');
+  }
+  function scan(root){
+    if(root.nodeType===3)return check(root);
+    if(root.nodeType!==1)return;
+    var w=document.createTreeWalker(root,4),n;while((n=w.nextNode()))check(n);
+  }
+  function sync(){var on=false;try{on=localStorage.getItem('gg-privacy')==='1';}catch(e){}document.documentElement.classList.toggle('gg-priv',on);}
+  window._ggPrivSync=sync;
+  sync();scan(document.body);
+  new MutationObserver(function(list){list.forEach(function(m){if(m.type==='characterData')check(m.target);else m.addedNodes.forEach(scan);});}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('storage',sync);
+  window.addEventListener('pageshow',sync);
+})();
+</script>
 </body>
 </html>

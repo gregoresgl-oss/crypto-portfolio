@@ -2309,7 +2309,7 @@ function renderAverageCost(){
       + '<span style="font-size:13px;color:var(--text-primary);">' + label + '</span>'
       + '</div>'
       + '<span style="text-align:right;font-size:13px;color:var(--text-secondary);">€' + avgCost.toFixed(4) + '</span>'
-      + '<span style="text-align:right;font-size:13px;color:var(--text-secondary);">' + (currentPrice > 0 ? '€' + currentPrice.toFixed(4) : '—') + '</span>'
+      + '<span class="as-price" style="text-align:right;font-size:13px;color:var(--text-secondary);">' + (currentPrice > 0 ? '€' + currentPrice.toFixed(4) : '—') + '</span>'
       + '<span style="text-align:right;font-size:13px;font-weight:500;color:' + pnlColor + ';">' + pnlStr + '</span>'
       + '</div>';
   });
@@ -2319,5 +2319,30 @@ function renderAverageCost(){
 }
 </script>
 
+<style id="gg-priv-css">html.gg-priv .gg-auto{filter:blur(7px);user-select:none;}</style>
+<script id="gg-priv-js">
+/* Απόκρυψη ποσών: σημαδεύει κάθε στοιχείο που δείχνει ποσό ή ποσότητα coin (όχι τιμές αγοράς και ποσοστά). */
+(function(){
+  var SYM='(?:ATOM|OSMO|JUNO|SAGA|DYM|TIA|ADA|BTC|ETH|STARS|AKT|SCRT|KAVA)';
+  var RE=new RegExp('€|₳|\\d[\\d.,]*\\s*[kM]?\\s*'+SYM+'\\b|^[+\\-−~]?\\s*\\(?(?:\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d+)?|\\d+[.,]\\d{2,})\\)?$');
+  var SKIP='script,style,.as-price,.fg-num,.alt-score,#tb-ver,.ada-bv,.gg-money';
+  function check(n){
+    var e=n.parentElement;if(!e||!RE.test(n.textContent.trim())||e.closest(SKIP))return;
+    if(e.namespaceURI==='http://www.w3.org/2000/svg')e=e.closest('text')||e;
+    e.classList.add('gg-auto');
+  }
+  function scan(root){
+    if(root.nodeType===3)return check(root);
+    if(root.nodeType!==1)return;
+    var w=document.createTreeWalker(root,4),n;while((n=w.nextNode()))check(n);
+  }
+  function sync(){var on=false;try{on=localStorage.getItem('gg-privacy')==='1';}catch(e){}document.documentElement.classList.toggle('gg-priv',on);}
+  window._ggPrivSync=sync;
+  sync();scan(document.body);
+  new MutationObserver(function(list){list.forEach(function(m){if(m.type==='characterData')check(m.target);else m.addedNodes.forEach(scan);});}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('storage',sync);
+  window.addEventListener('pageshow',sync);
+})();
+</script>
 </body>
 </html>
