@@ -583,6 +583,38 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 [data-theme="light"] #alt-modal .box{background:#fbf7ec;color:#2b261c;border-color:rgba(60,52,38,.15);}
 [data-theme="light"] #alt-modal h3,[data-theme="light"] #alt-modal h4{color:var(--gold-deep);}
 
+/* ── Your coins vs BTC (middle of hero card) ── */
+#hero-alt .alt-mid{display:none;position:relative;align-self:stretch;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;}
+#hero-alt .alt-mid svg{position:absolute;left:50%;bottom:0;margin-left:-380px;z-index:-1;}
+#hero-alt .alt-mid circle{fill:none;stroke:var(--gold);stroke-width:1.2;}
+#hero-alt .mid-title{font-size:11px;letter-spacing:.22em;color:#8A8A93;white-space:nowrap;margin-bottom:12px;}
+#hero-alt .mid-row{display:flex;justify-content:center;gap:clamp(14px,2.2cqw,40px);}
+#hero-alt .mid-row div{text-align:center;font-size:10px;letter-spacing:.16em;color:#8A8A93;}
+#hero-alt .mid-row b{display:block;margin-top:6px;font-size:21px;font-weight:300;letter-spacing:0;white-space:nowrap;}
+#hero-alt .mid-row b.up{color:#4ade80;}
+#hero-alt .mid-row b.down{color:#fb7185;}
+[data-theme="light"] #hero-alt .mid-row b.up{color:#15803d;}
+[data-theme="light"] #hero-alt .mid-row b.down{color:#be123c;}
+#hero-card.deco-off #hero-alt .alt-mid svg{display:none;}
+@container (min-width:1150px){#hero-alt .alt-mid{display:flex;}}
+
+/* ── Christmas decoration ── */
+#hero-xmas{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+#hero-xmas .snow{position:absolute;inset:0;background-repeat:repeat;
+  background-image:radial-gradient(circle,var(--flake) 1.4px,transparent 2px),radial-gradient(circle,var(--flake) 1px,transparent 1.6px),radial-gradient(circle,var(--flake) 2px,transparent 2.6px);
+  background-size:170px 130px,110px 130px,290px 130px;background-position:20px 15px,70px 70px,190px 110px;opacity:.45;animation:ggSnow 11s linear infinite;}
+#hero-xmas .snow.far{background-size:230px 130px,150px 130px,370px 130px;opacity:.25;animation-duration:19s;}
+@keyframes ggSnow{to{background-position:20px 145px,70px 200px,190px 240px;}}
+#hero-xmas{--flake:#fff;--hill:rgba(223,232,245,.16);}
+[data-theme="light"] #hero-xmas{--flake:#8fa9d1;--hill:rgba(143,169,209,.28);}
+#hero-xmas .hills{position:absolute;left:0;bottom:0;width:100%;height:16px;fill:var(--hill);}
+#hero-xmas .trees{position:absolute;bottom:3px;fill:#2f7a50;opacity:.8;}
+#hero-xmas .sleigh{position:absolute;top:6px;left:-140px;color:var(--gold);opacity:.8;animation:ggSleigh 60s linear infinite;}
+@keyframes ggSleigh{0%{left:-140px;transform:translateY(8px);}11%{transform:translateY(-2px);}22%{left:100%;transform:translateY(6px);}100%{left:100%;}}
+@media (max-width:1300px){#hero-xmas .trees.t2{display:none;}}
+@media (max-width:860px){#hero-xmas .trees,#hero-xmas .sleigh{display:none;}}
+@media (prefers-reduced-motion:reduce){#hero-xmas .snow{animation:none;}#hero-xmas .sleigh{display:none;}}
+
 /* Orbital rings (bottom-right) — echo of GGWALL logo */
 .hero-orbit{
   position:absolute;
@@ -1432,6 +1464,16 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
             <label style="display:block;font-size:10px;font-weight:600;letter-spacing:0.5px;color:var(--label-text);margin-bottom:7px;text-transform:uppercase;">Νέο PIN <span style="text-transform:none;color:var(--label-text-dim);font-weight:400;">(προαιρετικά)</span></label>
             <input class="inp" id="pr-pin-inp" type="text" inputmode="numeric" maxlength="4" autocomplete="off" style="width:100%;padding:11px 13px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:11px;color:var(--text);font-size:13px;font-family:'JetBrains Mono',monospace;letter-spacing:0.4em;"/>
             <div style="font-size:10px;color:var(--label-text-dim);margin-top:5px;">Άφησε κενό για να μην αλλάξει.</div>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:10px;font-weight:600;letter-spacing:0.5px;color:var(--label-text);margin-bottom:7px;text-transform:uppercase;">Γραφικό κάρτας</label>
+            <select class="inp" id="pr-deco" onchange="_setDeco(this.value)" style="width:100%;padding:11px 13px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:9px;color:inherit;">
+              <option value="auto">Αυτόματο (Χριστούγεννα 1/12 – 6/1)</option>
+              <option value="normal">Κανονικό</option>
+              <option value="xmas">Χριστουγεννιάτικο</option>
+              <option value="off">Χωρίς γραφικό</option>
+            </select>
           </div>
 
           <button class="btn btn-gold" onclick="_saveProfile()" style="width:100%;margin-top:4px;">&#128190; Αποθήκευση</button>
@@ -2393,6 +2435,79 @@ function _updatePrivacyIcon(){
   btn.setAttribute('aria-label', _privacyMode ? 'Show amounts' : 'Hide amounts');
 }
 
+// ── Hero decoration: auto | normal | xmas | off (per device) ──
+function _decoMode(){
+  try{ return localStorage.getItem('ggwall_hero_deco') || 'auto'; }catch(e){ return 'auto'; }
+}
+function _isXmas(){
+  var m = _decoMode();
+  if(m === 'xmas') return true;
+  if(m !== 'auto') return false;
+  var d = new Date();
+  return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+}
+function _xmasHtml(){
+  var tree = function(cls, pos){
+    return '<svg class="trees '+cls+'" style="'+pos+'" width="66" height="62" viewBox="0 0 66 62">'
+      + '<path d="M22 2 33 24H11ZM22 14 37 40H7ZM22 28 41 58H3Z"/><path d="M52 24 59 39H45ZM52 33 62 49H42ZM52 42 65 60H39Z" opacity=".7"/></svg>';
+  };
+  var deer = function(x,y){
+    return '<g transform="translate('+x+' '+y+')"><ellipse cx="0" cy="0" rx="9" ry="4"/><path d="M6 -2 13 -9 17 -7 11 1Z"/>'
+      + '<path d="M13 -9 11 -15M15 -9 18 -15M-6 2 -11 10M5 3 11 10" stroke="currentColor" stroke-width="1.3" fill="none"/></g>';
+  };
+  var sec = (Date.now()/1000) % 60;
+  return '<div class="snow far"></div><div class="snow"></div>'
+    + '<svg class="hills" viewBox="0 0 1000 16" preserveAspectRatio="none"><path d="M0 16V5Q90-3 200 6T420 4T640 7T850 2T1000 5V16Z"/></svg>'
+    + tree('t1','left:300px') + tree('t2','right:680px') + tree('t3','right:6px')
+    + '<svg class="sleigh" style="animation-delay:-'+sec.toFixed(1)+'s" width="135" height="40" viewBox="0 0 135 40" fill="currentColor">'
+    + '<path d="M4 14q0 16 16 16h12v-9H20q-6 0-8-9Z"/><circle cx="24" cy="14" r="5"/><path d="M0 34h38" stroke="currentColor" stroke-width="1.6"/>'
+    + '<path d="M32 22 108 17" stroke="currentColor" stroke-width=".8"/>' + deer(55,24) + deer(84,21) + deer(113,18) + '</svg>';
+}
+function _applyDeco(card){
+  card = card || document.getElementById('hero-card');
+  if(!card) return;
+  var old = card.querySelector('#hero-xmas');
+  if(old) old.remove();
+  card.classList.toggle('deco-off', _decoMode() === 'off');
+  if(_isXmas()){
+    var d = document.createElement('div');
+    d.id = 'hero-xmas';
+    d.setAttribute('aria-hidden','true');
+    d.innerHTML = _xmasHtml();
+    card.appendChild(d);
+  }
+}
+function _setDeco(v){
+  try{ localStorage.setItem('ggwall_hero_deco', v); }catch(e){}
+  _applyDeco();
+}
+
+// ── Your coins against BTC, 90 days ──
+function _altMine(r){
+  var mine = r.details && r.details.mine;
+  if(!mine) return '';
+  var names = {cosmos:'ATOM',cardano:'ADA',osmosis:'OSMO','saga-2':'SAGA','juno-network':'JUNO',dymension:'DYM',celestia:'TIA'};
+  var worth = function(id){
+    if(typeof userdata === 'undefined' || typeof prices === 'undefined') return 0;
+    var u = userdata[id] || {};
+    return ((u.staked||0) + (u.liquid||0)) * (prices[id] || 0);
+  };
+  var ids = Object.keys(names).filter(function(id){ return mine[id] !== undefined && mine[id] !== null; });
+  var held = ids.filter(function(id){ return worth(id) >= 10; });
+  if(held.length) ids = held.sort(function(a,b){ return worth(b) - worth(a); });
+  if(!ids.length) return '';
+  var rings = [[90,.28],[150,.2],[215,.14],[285,.09],[360,.06]].map(function(c){
+    return '<circle cx="380" cy="190" r="'+c[0]+'" opacity="'+c[1]+'"/>';
+  }).join('');
+  return '<svg width="760" height="130" viewBox="0 0 760 130" aria-hidden="true">'+rings+'</svg>'
+    + '<div class="mid-title">ΤΑ COINS ΣΟΥ vs BTC · 90 ΗΜΕΡΕΣ</div><div class="mid-row">'
+    + ids.map(function(id){
+        var v = Math.round(Number(mine[id]));
+        return '<div>'+names[id]+'<b class="'+(v >= 0 ? 'up' : 'down')+'">'+(v > 0 ? '+' : (v < 0 ? '−' : ''))+Math.abs(v)+'%</b></div>';
+      }).join('')
+    + '</div>';
+}
+
 // ── Altseason score (row written daily by fetch-altseason) ──
 var _altRow = null, _altAt = 0;
 function _altPaint(box){
@@ -2406,6 +2521,7 @@ function _altPaint(box){
     return '<span>'+f[0]+'</span><span class="t"><b style="width:'+v+'%"></b></span><span class="v">'+(ok ? v : '—')+'</span>';
   }).join('');
   box.innerHTML = '<div class="alt-in">'
+    + '<div class="alt-mid">'+_altMine(r)+'</div>'
     + '<div><div class="alt-label">ALTSEASON <button type="button" class="alt-info" onclick="_altInfo()" title="Πώς υπολογίζεται" aria-label="Πώς υπολογίζεται">i</button></div><div class="alt-score">'+s+'<small>/100</small></div></div>'
     + '<div class="alt-bar"><div class="alt-zone">'+zone+'</div><div class="alt-track"><i style="left:'+s+'%"></i></div>'
     + '<div class="alt-ends"><span>Bitcoin season</span><span>Alt season</span></div></div>'
@@ -2456,7 +2572,7 @@ async function _altFill(card){
   if(Date.now() - _altAt < 10*60*1000) return;
   _altAt = Date.now();
   try{
-    var res = await fetch(_SB_URL+'/rest/v1/altseason_daily?select=score,breadth,ethbtc,dom,stables,day&order=day.desc&limit=1',{headers:_SB_H,signal:AbortSignal.timeout(7000)});
+    var res = await fetch(_SB_URL+'/rest/v1/altseason_daily?select=score,breadth,ethbtc,dom,stables,day,details&order=day.desc&limit=1',{headers:_SB_H,signal:AbortSignal.timeout(7000)});
     if(!res.ok) return;
     var rows = await res.json();
     if(!rows || !rows.length) return;
@@ -2546,6 +2662,7 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     +   '</g>'
     + '</svg>';
   _altFill(el);
+  _applyDeco(el);
   // Set initial eye icon state — needs to happen after the button is in DOM
   setTimeout(_updatePrivacyIcon, 0);
   return el;
@@ -3279,7 +3396,7 @@ function _setCmpRange(d){_cmpRange=d;localStorage.setItem("ggwall_cmp_range",Str
 (function(){var _wasMobile=window.innerWidth<=600;var _t=null;window.addEventListener("resize",function(){clearTimeout(_t);_t=setTimeout(function(){var nowMobile=window.innerWidth<=600;if(nowMobile!==_wasMobile&&_cmpChart){_wasMobile=nowMobile;_cmpChart.destroy();_cmpChart=null;loadHistoricalData(_cmpRange);}},300);});})();
 
 // ─── User Overlay ─────────────────────────────────────────────────
-function openUserOverlay(){var o=document.getElementById("user-overlay");if(o)o.classList.add("open");_updatePushBtn();_renderPriceAlerts();}
+function openUserOverlay(){var dc=document.getElementById("pr-deco");if(dc)dc.value=_decoMode();var o=document.getElementById("user-overlay");if(o)o.classList.add("open");_updatePushBtn();_renderPriceAlerts();}
 function closeUserOverlay(){var o=document.getElementById("user-overlay");if(o)o.classList.remove("open");}
 document.getElementById("user-overlay")?.addEventListener("click",e=>{if(e.target===document.getElementById("user-overlay"))closeUserOverlay();});
 function switchUpTab(tab){document.querySelectorAll(".up-tab").forEach((b,i)=>b.classList.toggle("active",["profile","wallet","notifications"][i]===tab));document.querySelectorAll(".up-content").forEach(el=>el.classList.toggle("active",el.id==="ut-"+tab));if(tab==='notifications')_renderPriceAlerts();}
