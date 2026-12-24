@@ -617,7 +617,7 @@ body::before{
           <div class="hero-top">
             <div class="hero-kicker">
               <div class="kicker-bar"></div>
-              <div class="eyebrow">// TRANSACTIONS · NET FLOW</div>
+              <div class="eyebrow">// TRANSACTIONS · INVESTMENT</div>
             </div>
             <div class="hero-range" id="hero-range">
               <div class="hero-range-thumb" id="rg-thumb"></div>
@@ -641,12 +641,13 @@ body::before{
               <div class="chip chip-legend"><span class="chip-dot out"></span>Out <b id="chip-out">€0</b></div>
               <div class="chip chip-legend"><span class="chip-dot rew"></span>Rewards <b id="chip-rew">€0</b></div>
               <div class="chip chip-legend" id="chip-value-wrap" style="display:none;"><span class="chip-dot val"></span>Value now <b id="chip-value">€0</b></div>
+              <div class="chip chip-legend" id="chip-diff-wrap" style="display:none;">Difference <b id="chip-diff">€0</b></div>
             </div>
           </div>
 
           
           <div class="hero-chart-wrap">
-            <div class="hc-key"><span><i class="net"></i>Total net flow</span><span><i class="in"></i>Inflows</span><span><i class="rew"></i>Rewards</span><span><i class="out"></i>Outflows</span></div>
+            <div class="hc-key"><span><i class="net"></i>Invested</span><span><i class="in"></i>Inflows</span><span><i class="rew"></i>Rewards</span><span><i class="out"></i>Outflows</span></div>
             <div class="hero-chart" id="hero-chart">
               <svg id="hero-chart-svg" viewBox="0 0 1000 330" width="100%" height="100%"></svg>
               <div id="hero-tooltip" class="hero-tooltip" style="display:none;">
@@ -1097,7 +1098,7 @@ function renderHero() {
     else if (nt === 'delegate' || nt === 'undelegate' || nt === 'redelegate') { stkCount++; }
   });
 
-  var net = inSum + rewSum - outSum;
+  var net = inSum - outSum;   // money put in: rewards cost nothing
   var netVal = document.getElementById('net-val');
   var netPlus = document.getElementById('net-plus');
   netVal.textContent = '€' + Math.abs(Math.round(net)).toLocaleString('en-GB');
@@ -1107,7 +1108,7 @@ function renderHero() {
     netPlus.style.color = '#fb7185';
   } else {
     netVal.classList.remove('negative');
-    netPlus.textContent = '+';
+    netPlus.textContent = '';
     netPlus.style.color = '#a78bfa';
   }
 
@@ -1116,7 +1117,7 @@ function renderHero() {
   document.getElementById('chip-rew').textContent = '€' + Math.round(rewSum).toLocaleString('en-GB');
 
   var activeWallet = state.wallets.find(function(w){return w.id === state.filters.wallet;});
-  var lbl = state.filters.period === 'all' ? 'Net flow · full history' : 'Net flow ' + state.filters.period + ' days';
+  var lbl = state.filters.period === 'all' ? 'Invested · full history' : 'Invested ' + state.filters.period + ' days';
   if (activeWallet) lbl += ' · ' + activeWallet.name;
   document.getElementById('net-label').textContent = lbl;
 
@@ -1200,7 +1201,17 @@ function renderHeroChart(txs) {
   var vw = document.getElementById('chip-value-wrap'), vv = document.getElementById('chip-value');
   if (vw && vv) {
     vv.textContent = '€' + Math.round(state.currentValue || 0).toLocaleString('en-GB');
-    vw.style.display = state.currentValue > 0 ? '' : 'none';
+    var f = state.filters;
+    var whole = f.wallet === 'all' && f.type === 'all' && f.chain === 'all' && f.period === 'all' && !f.q;
+    vw.style.display = whole && state.currentValue > 0 ? '' : 'none';
+    var dw = document.getElementById('chip-diff-wrap'), dv = document.getElementById('chip-diff');
+    var inv = txs.reduce(function(a, t){ var n = normalizeType(t), v = parseFloat(t.value_eur || 0); return n === 'receive' ? a + v : n === 'send' ? a - Math.abs(v) : a; }, 0);
+    if (dw && dv) {
+      var diff = state.currentValue - inv;
+      dv.textContent = (diff < 0 ? '−' : '+') + '€' + Math.round(Math.abs(diff)).toLocaleString('en-GB') + (inv > 0 ? ' (' + (diff < 0 ? '−' : '+') + Math.abs(diff / inv * 100).toFixed(1) + '%)' : '');
+      dv.style.color = diff < 0 ? '#fb7185' : '#34d399';
+      dw.style.display = vw.style.display;
+    }
   }
   var range = state.filters.chartRange || 'all';
   var days = { '30d': 30, '90d': 90, '1y': 365, '2y': 730 }[range];
@@ -1226,7 +1237,7 @@ function renderHeroChart(txs) {
     var cum = 0, end = startOf(Date.now()).getTime();
     for (var d = new Date(first); d.getTime() <= end; ) {
       var b = map[d.getTime()] || {in: 0, out: 0, rew: 0};
-      cum += b.in + b.rew - b.out;
+      cum += b.in - b.out;
       list.push({t: d.getTime(), in: b.in, out: b.out, rew: b.rew, cum: cum});
       if (unit === 'm') d.setMonth(d.getMonth() + 1); else d.setDate(d.getDate() + (unit === 'w' ? 7 : 1));
     }
@@ -2101,7 +2112,8 @@ function renderAverageCost(){
 <style id="h-v3">
 main>*{max-width:1280px;margin-left:auto;margin-right:auto;}
 /* money figures live in the cards below, not twice */
-.hero-chips .chip:not(#chip-value-wrap){display:none;}
+.hero-chips .chip:not(#chip-value-wrap):not(#chip-diff-wrap){display:none;}
+.hero-chips #chip-value-wrap,.hero-chips #chip-diff-wrap{font-size:13px;padding:7px 13px;}
 .count{display:flex;flex-direction:column;}
 .count-sub{order:-1;font-size:21px;font-weight:700;color:var(--tone);margin:0 0 8px;}
 .count:has(.count-sub) .count-top{order:2;margin-top:4px;align-items:center;}
