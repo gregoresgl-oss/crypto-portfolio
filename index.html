@@ -569,6 +569,19 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 @container (max-width:250px){#hero-alt .alt-bar{display:none;}}
 @container (max-width:130px){#hero-alt .alt-in{display:none;}}
 @media (max-width:860px){#hero-alt.ready{display:none;}}
+#hero-alt .alt-info{pointer-events:auto;cursor:pointer;width:16px;height:16px;padding:0;margin-left:2px;border-radius:50%;border:1px solid rgba(138,138,147,.5);background:none;color:#8A8A93;font:italic 600 11px/14px Georgia,serif;letter-spacing:0;vertical-align:1px;}
+#hero-alt .alt-info:hover{color:var(--gold);border-color:var(--gold);}
+#alt-modal{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);}
+#alt-modal .box{width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:22px 24px;border-radius:12px;background:#12151f;color:#e7e4d8;border:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.55;}
+#alt-modal .head{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+#alt-modal h3{margin:0;font-size:16px;color:var(--gold);}
+#alt-modal h4{margin:16px 0 4px;font-size:13px;color:var(--gold);}
+#alt-modal p{margin:6px 0;}
+#alt-modal ul{margin:6px 0;padding-left:18px;}
+#alt-modal .close{cursor:pointer;background:none;border:0;color:inherit;font-size:22px;line-height:1;opacity:.6;}
+#alt-modal .calc{margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(138,138,147,.12);font-family:"JetBrains Mono",monospace;font-size:12px;}
+[data-theme="light"] #alt-modal .box{background:#fbf7ec;color:#2b261c;border-color:rgba(60,52,38,.15);}
+[data-theme="light"] #alt-modal h3,[data-theme="light"] #alt-modal h4{color:var(--gold-deep);}
 
 /* Orbital rings (bottom-right) — echo of GGWALL logo */
 .hero-orbit{
@@ -2393,11 +2406,49 @@ function _altPaint(box){
     return '<span>'+f[0]+'</span><span class="t"><b style="width:'+v+'%"></b></span><span class="v">'+(ok ? v : '—')+'</span>';
   }).join('');
   box.innerHTML = '<div class="alt-in">'
-    + '<div><div class="alt-label">ALTSEASON</div><div class="alt-score">'+s+'<small>/100</small></div></div>'
+    + '<div><div class="alt-label">ALTSEASON <button type="button" class="alt-info" onclick="_altInfo()" title="Πώς υπολογίζεται" aria-label="Πώς υπολογίζεται">i</button></div><div class="alt-score">'+s+'<small>/100</small></div></div>'
     + '<div class="alt-bar"><div class="alt-zone">'+zone+'</div><div class="alt-track"><i style="left:'+s+'%"></i></div>'
     + '<div class="alt-ends"><span>Bitcoin season</span><span>Alt season</span></div></div>'
     + '<div class="alt-fac">'+fac+'</div></div>';
   box.classList.add('ready');
+}
+function _altInfo(){
+  var old = document.getElementById('alt-modal');
+  if(old) old.remove();
+  var r = _altRow || {};
+  var parts = [[r.breadth,50],[r.ethbtc,20],[r.dom,15],[r.stables,15]].filter(function(p){ return p[0] !== null && p[0] !== undefined; });
+  var total = parts.reduce(function(a,p){ return a+p[1]; },0);
+  var calc = parts.length
+    ? '(' + parts.map(function(p){ return Number(p[0])+'×'+p[1]; }).join(' + ') + ') / ' + total + ' = <b>' + Number(r.score) + '</b>'
+    : '—';
+  var m = document.createElement('div');
+  m.id = 'alt-modal';
+  m.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Altseason Score">'
+    + '<div class="head"><h3>Altseason Score</h3><button type="button" class="close" aria-label="Κλείσιμο">×</button></div>'
+    + '<p>Δείχνει αν τα altcoins πήγαν <b>καλύτερα ή χειρότερα από το Bitcoin</b> τις τελευταίες 90 ημέρες, και πόσο φοβισμένη είναι η αγορά.</p>'
+    + '<ul><li><b>75–100:</b> Alt season</li><li><b>26–74:</b> Ουδέτερο</li><li><b>0–25:</b> Bitcoin season</li></ul>'
+    + '<p>Σε κάθε παράγοντα, 50 είναι ουδέτερο και ψηλότερα είναι καλύτερα για τα alts.</p>'
+    + '<h4>Εύρος alts · βάρος 50%</h4>'
+    + '<p>Πόσα από τα 50 μεγαλύτερα alts ξεπέρασαν το BTC σε 90 ημέρες, ως ποσοστό. Δεν μετράνε stablecoins και wrapped, staked ή tokenized νομίσματα. Όσα δεν έχουν ιστορικό 90 ημερών μένουν έξω.</p>'
+    + '<h4>ETH / BTC · βάρος 20%</h4>'
+    + '<p>Απόδοση του ETH σε σχέση με το BTC σε 90 ημέρες. Ισοπαλία = 50, +35% ή περισσότερο = 100, −35% ή χειρότερα = 0.</p>'
+    + '<h4>BTC dom. · βάρος 15%</h4>'
+    + '<p>Αλλαγή του μεριδίου του BTC απέναντι στα 50 alts (χωρίς stablecoins) σε 90 ημέρες. Αν πέφτει, ανεβαίνει ο βαθμός. Περίπου 8 μονάδες πτώση = 100, 8 άνοδος = 0. Είναι δικός μας υπολογισμός, όχι το επίσημο BTC dominance.</p>'
+    + '<h4>Stablecoins · βάρος 15%</h4>'
+    + '<p>Αλλαγή του μεριδίου των 8 μεγαλύτερων stablecoins σε 90 ημέρες (μέσα στο σύνολο BTC + alts + stablecoins). Αν ανεβαίνει, ο κόσμος έχει φύγει από το ρίσκο και ο βαθμός πέφτει. Περίπου 3,3 μονάδες άνοδος = 0, 3,3 πτώση = 100.</p>'
+    + '<h4>Σημερινός υπολογισμός</h4>'
+    + '<div class="calc">' + calc + '</div>'
+    + '<h4>Τι ΔΕΝ είναι</h4>'
+    + '<ul><li>Δεν προβλέπει το μέλλον και δεν είναι σήμα αγοράς ή πώλησης.</li>'
+    + '<li>Alt season δεν σημαίνει ότι οι τιμές ανεβαίνουν. Τα alts μπορεί απλώς να πέφτουν λιγότερο από το BTC.</li>'
+    + '<li>Τα βάρη και τα όρια είναι δική μας επιλογή και δεν έχουν δοκιμαστεί σε παλιά δεδομένα.</li></ul>'
+    + '<p>Στοιχεία από CoinGecko, ανανέωση 2 φορές την ημέρα' + (r.day ? ' · τελευταία: ' + String(r.day).split('-').reverse().join('/') : '') + '.</p>'
+    + '</div>';
+  function esc(e){ if(e.key === 'Escape') shut(); }
+  function shut(){ m.remove(); document.removeEventListener('keydown', esc); }
+  m.addEventListener('click', function(e){ if(e.target === m || e.target.closest('.close')) shut(); });
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(m);
 }
 async function _altFill(card){
   var box = card.querySelector('#hero-alt');
