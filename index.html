@@ -2320,6 +2320,8 @@ function _renderSection(sec){
   var right=document.getElementById("wgt-right");
   if(!main)return;
   ({portfolio:_renderPortfolio,markets:_renderMarkets,staking:_renderStaking,allocations:_renderAllocations,cosmos:_renderCosmos,cardano:_renderCardano}[sec]||_renderPortfolio)(main,right);
+  // Το summary/hero ξαναχτίζεται κρυφό: ξαναγέμισε τη γραμμή unbonding
+  if(document.getElementById('sum-unbond-row')||document.getElementById('hero-unbond-pill')) checkUnbonding();
 }
 
 // ─── Widget Layout ────────────────────────────────────────────────
@@ -4044,8 +4046,8 @@ function _toggleTheme(){
   try{
     if(typeof _cmpChart!=='undefined' && _cmpChart){
       _cmpChart.destroy(); _cmpChart=null;
-      if(typeof loadHistoricalData==='function' && typeof _cmpDays!=='undefined'){
-        loadHistoricalData(_cmpDays);
+      if(typeof loadHistoricalData==='function'){
+        loadHistoricalData(_cmpRange);
       }
     }
   }catch(e){}
