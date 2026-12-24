@@ -34,22 +34,41 @@
     return cache[coin]=out.reverse();
   }
 
-  var tx=[],r=rnd(4242),types=['receive','rewards','rewards','delegate','send','swap','rewards','undelegate','redelegate'];
-  var SYM={cosmos:'ATOM',osmosis:'OSMO','juno-network':'JUNO',dymension:'DYM','saga-2':'SAGA',celestia:'TIA',cardano:'ADA'},chains=Object.keys(SYM);
-  for(var i=0;i<140;i++){
+  var tx=[],r=rnd(4242),types=['receive','receive','rewards','rewards','delegate','delegate','send','swap','undelegate','redelegate'];
+  var SYM={cosmos:'ATOM',osmosis:'OSMO','juno-network':'JUNO',dymension:'DYM','saga-2':'SAGA',celestia:'TIA',cardano:'ADA'},chains=Object.keys(SYM),N=230;
+  var HASH=function(k){return 'DEMO'+('000000000000'+seedOf(k).toString(16).toUpperCase()).slice(-12)+'0000000000000000000000000000000000000000000000';};
+  for(var i=0;i<N;i++){
     var c=chains[Math.floor(r()*chains.length)],t=types[Math.floor(r()*types.length)];
     if(i>=60&&i<67){c=chains[i-60];t='receive';}
-    var hp=.78+.3*r();
-    if(c==='cardano'&&['receive','send','delegate'].indexOf(t)<0)t='receive';
-    var amt=5*(t==='rewards'?1+r()*14:20+r()*400),sign=t==='send'?-1:1,when=new Date(NOW-(i*4.3+r()*3)*DAY).toISOString();
+    if(c==='cardano'&&['receive','send','delegate','rewards'].indexOf(t)<0)t='delegate';
+    var st=BAL[c][0],hp=.78+.3*r();
+    var amt=t==='rewards'?st*(.001+.005*r()):t==='receive'?st*(.02+.05*r())*(.6+1.6*i/N):t==='send'?st*(.01+.04*r()):st*(.03+.1*r());
+    var when=new Date(NOW-(.3+i*2.55+r()*2)*DAY).toISOString();
     var kind=(t==='delegate'||t==='undelegate'||t==='redelegate'||t==='rewards')?'val':t==='swap'?'protocol':t==='receive'?'from':'to';
     tx.push({id:'demo'+i,user_id:UID,chain_id:c,type:t,timestamp:when,created_at:when,wallet_addr:c==='cardano'?ADA:ad(c,(c==='cosmos'&&i%3===0)?W2:W1),
-      amount:(t==='send'?'−':t==='receive'||t==='rewards'?'+':'')+amt.toFixed(2)+' '+SYM[c],value_eur:(t==='receive'||t==='rewards'||t==='send')?+(sign*amt*PRICE[c][0]*hp).toFixed(2):0,
-      counterparty_kind:kind,counterparty_val:kind==='val'?'demovaloper'+(1+i%3):kind==='protocol'?'Osmosis DEX':'demo1sample000000000000000000000000000'+(i%9),
-      hash:'DEMO'+('000000000000'+(seedOf('tx'+i)).toString(16).toUpperCase()).slice(-12)+'0000000000000000000000000000000000000000000000',status:'success',spam_score:0,spam_reasons:null});
+      _a:amt,_p:PRICE[c][0]*hp,counterparty_kind:kind,counterparty_val:kind==='val'?'demovaloper'+(1+i%3):kind==='protocol'?'Osmosis DEX':'demo1sample000000000000000000000000000'+(i%9),
+      hash:HASH('tx'+i),status:'success',spam_score:0,spam_reasons:null});
   }
+  // scale incoming transfers so the net flow matches a 100k+ portfolio
+  var sum=function(k){return tx.reduce(function(a,x){return x.type===k?a+x._a*x._p:a;},0);};
+  var fIn=(101500+sum('send')-sum('rewards'))/sum('receive');
+  tx.forEach(function(x){
+    var t=x.type,a=t==='receive'?x._a*fIn:x._a;
+    x.amount=(t==='send'?'\u2212':t==='receive'||t==='rewards'?'+':'')+a.toFixed(2)+' '+SYM[x.chain_id];
+    x.value_eur=(t==='receive'||t==='rewards'||t==='send')?+((t==='send'?-1:1)*a*x._p).toFixed(2):0;
+    delete x._a;delete x._p;
+  });
+  // a few obvious spam items on top, across all categories
+  [['receive','osmosis','+9999.00 FREEDROP','Unsolicited token with a claim link',2],['rewards','cosmos','+5000.00 BONUS','Fake reward, asks you to visit a site',2],['send','juno-network','\u22120.00 JUNO','Zero-value address poisoning',1],
+   ['delegate','celestia','0.000001 TIA','Dust sent to lure a click',1],['swap','osmosis','1.00 SCAMX','Unknown token offered for swap',2],['receive','cardano','+1.00 GIFTNFT','Unsolicited asset with a promo memo',1]]
+  .forEach(function(x,i){
+    var when=new Date(NOW-(i+1)*9*60000).toISOString(),t=x[0];
+    tx.unshift({id:'spam'+i,user_id:UID,chain_id:x[1],type:t,timestamp:when,created_at:when,wallet_addr:x[1]==='cardano'?ADA:ad(x[1]),amount:x[2],value_eur:0,
+      counterparty_kind:t==='swap'?'protocol':t==='send'?'to':(t==='receive'?'from':'val'),counterparty_val:t==='swap'?'Unknown DEX':t==='delegate'||t==='rewards'?'demovaloper9':'demo1spam0000000000000000000000000000'+i,
+      hash:HASH('spam'+i),status:'success',spam_score:x[4],spam_reasons:x[3]});
+  });
   var dbh=[];
-  Object.keys(BAL).forEach(function(c){for(var d=540,k=0;d>=0;d-=15,k++){var f=.45+.55*(1-d/540);dbh.push({chain_id:c,day:new Date(NOW-d*DAY).toISOString().slice(0,10),coin_balance:+(BAL[c][0]*f).toFixed(2),avg_price_eur:+(PRICE[c][0]*(1+.22*Math.sin(k/3+seedOf(c)%7)*(d/540))).toPrecision(5)});}});
+  Object.keys(BAL).forEach(function(c){for(var d=540,k=0;d>=0;d-=15,k++){var f=.45+.55*(1-d/540);dbh.push({chain_id:c,day:new Date(NOW-d*DAY).toISOString().slice(0,10),coin_balance:+((BAL[c][0]+BAL[c][1])*f).toFixed(2),avg_price_eur:+(PRICE[c][0]*(1+.22*Math.sin(k/3+seedOf(c)%7)*(d/540))).toPrecision(5)});}});
   dbh.sort(function(a,b){return a.day<b.day?-1:1;});
 
   var bal=[];
@@ -67,7 +86,7 @@
   var DB={
     cloud_users:[USER],balances_cache:bal,transactions:tx,daily_balance_history:dbh,
     prices_cache:Object.keys(PRICE).map(function(c){return{coin_id:c,price_eur:PRICE[c][0],symbol:SYM[c]||null,logo_url:null,change_24h:PRICE[c][1],updated_at:new Date().toISOString()};}),
-    wallet_names:[{user_id:UID,base_id:W1.slice(0,Math.min(20,W1.length-6)),custom_name:'Main',color:'#9f73ff'},{user_id:UID,base_id:W2.slice(0,Math.min(20,W2.length-6)),custom_name:'Cold storage',color:'#64c8ff'}],
+    wallet_names:[{user_id:UID,base_id:W1.slice(0,Math.min(20,W1.length-6)),custom_name:'Main',color:'#9f73ff'},{user_id:UID,base_id:W2.slice(0,Math.min(20,W2.length-6)),custom_name:'Cold storage',color:'#64c8ff'},{user_id:UID,base_id:ADA.slice(5,25),custom_name:'Cardano',color:'#2a9df4'}],
     validators_cache:VALS,validator_quality_cache:QUAL,
     unbonding_cache:[{user_id:UID,chain_id:'osmosis',validator:'demovaloper2',amount:3000,status:'unbonding',completion_time:new Date(NOW+6*DAY).toISOString()},{user_id:UID,chain_id:'cosmos',validator:'demovaloper1',amount:125,status:'unbonding',completion_time:new Date(NOW+17*DAY).toISOString()}],
     altseason_daily:[{day:new Date().toISOString().slice(0,10),score:58,breadth:62,ethbtc:61,dom:55,stables:49,details:{beat:31,of:50,ethbtc_change:7.7,dom_change:-.8,stables_change:.1,mine:{cosmos:8.4,cardano:4.1,osmosis:-6.2,'saga-2':-18.5,'juno-network':-11,dymension:12.3,celestia:19.6}}}],
@@ -120,21 +139,33 @@
   localStorage.setItem('gg-news-last-seen',new Date().toISOString());localStorage.setItem('gg-gov-last-seen',new Date().toISOString());
 
   function toast(t){var e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100000;background:#1b2030;color:#f5ecd0;border:1px solid #f5c24a55;border-radius:10px;padding:10px 16px;font:13px sans-serif;';document.body.appendChild(e);setTimeout(function(){e.remove();},2200);}
-  window.open=function(){toast('Not available in the demo');return null;};
+  window.open=function(){toast('Disabled in demo');return null;};
   window.addEventListener('click',function(ev){
+    if(ev.target.closest&&ev.target.closest('.gg-off')){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');return;}
     var el=ev.target.closest&&ev.target.closest('[onclick]');if(!el)return;
     var f=el.getAttribute('onclick')||'';
     if(/_doLogout/.test(f)){ev.stopPropagation();ev.preventDefault();location.href='login.html';}
-    else if(/_saveProfile|_saveWallet|_toggleNotifMaster|_togglePricePulses|_toggleOpenNotify|saveWalletName|resetWalletName|_pwaInstall/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in the demo');}
+    else if(/_saveProfile|_saveWallet|_toggleNotifMaster|_togglePricePulses|_toggleOpenNotify|saveWalletName|resetWalletName|_pwaInstall/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');}
   },true);
   document.addEventListener('click',function(ev){
     var a=ev.target.closest&&ev.target.closest('a[href]');if(!a)return;
     var h=a.getAttribute('href');
-    if(/^(news|pulse)\.html/.test(h)||/mintscan|cexplorer/.test(h)){ev.preventDefault();ev.stopPropagation();toast('Not available in the demo');}
+    if(/^(news|pulse)\.html/.test(h)||/mintscan|cexplorer/.test(h)){ev.preventDefault();ev.stopPropagation();toast('Disabled in demo');}
   },true);
   document.addEventListener('DOMContentLoaded',function(){
+    var go=window.navTo,first=true;
+    if(go)window.navTo=function(sec){
+      if(/^(markets|staking|cosmos)$/.test(sec)){toast('Disabled in demo');return;}
+      if(first&&sec==='portfolio'&&location.hash==='#cardano')sec='cardano';
+      first=false;return go.call(this,sec);
+    };
+    if(go&&location.hash==='#cardano')window.addEventListener('load',function(){setTimeout(function(){window.navTo('cardano');},900);});
     var st=document.createElement('style');st.textContent='#pwa-banner{display:none!important}#gg-demo{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:99999;display:flex;gap:12px;align-items:center;white-space:nowrap;background:#1b1708ee;border:1px solid #f5c24a88;color:#f5ecd0;border-radius:30px;padding:7px 8px 7px 16px;font:600 12px sans-serif}#gg-demo a{background:#f5c24a;color:#0b0d12;border-radius:20px;padding:5px 12px;text-decoration:none}@media(max-width:860px){#gg-demo{bottom:74px;font-size:11px}}';
-    st.textContent+='.nav-item:not(.active),.nav-item:not(.active) svg{color:rgba(255,128,136,.66)!important}.bnav-item:not(.active),.bnav-item:not(.active) svg{color:rgba(255,128,136,.75)!important}.bnav-item:not(.active) svg{opacity:1!important}.nav-item.active,.bnav-item.active{color:#fcd87a!important;font-weight:800!important;animation:ggnav 2.4s ease-in-out infinite}.nav-item.active svg,.bnav-item.active svg{color:#fcd87a!important;stroke-width:2.6}@keyframes ggnav{0%,100%{box-shadow:0 0 0 1px rgba(245,194,74,.35),0 0 4px rgba(245,194,74,.10)}50%{box-shadow:0 0 0 1px rgba(245,194,74,.85),0 0 16px rgba(245,194,74,.40)}}[data-theme="light"] .nav-item:not(.active),[data-theme="light"] .nav-item:not(.active) svg,[data-theme="light"] .bnav-item:not(.active){color:#a8545c!important}[data-theme="light"] .nav-item.active,[data-theme="light"] .nav-item.active svg,[data-theme="light"] .bnav-item.active{color:#7a591b!important}@media(prefers-reduced-motion:reduce){.nav-item.active,.bnav-item.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}';
+    st.textContent+='.nav-item.gg-off,.nav-item.gg-off svg,.bnav-item.gg-off,.bnav-item.gg-off svg{color:rgba(255,128,136,.66)!important;opacity:1!important}.nav-item.gg-on,.bnav-item.gg-on{color:#fcd87a!important;font-weight:700!important}.nav-item.gg-on svg,.bnav-item.gg-on svg{color:#fcd87a!important;opacity:1!important}.nav-item.gg-on.active,.bnav-item.gg-on.active{font-weight:800!important;animation:ggnav 2.4s ease-in-out infinite}.nav-item.gg-on.active svg{stroke-width:2.6}@keyframes ggnav{0%,100%{box-shadow:0 0 0 1px rgba(245,194,74,.35),0 0 4px rgba(245,194,74,.10)}50%{box-shadow:0 0 0 1px rgba(245,194,74,.85),0 0 16px rgba(245,194,74,.40)}}[data-theme="light"] .nav-item.gg-off,[data-theme="light"] .nav-item.gg-off svg,[data-theme="light"] .bnav-item.gg-off,[data-theme="light"] .bnav-item.gg-off svg{color:#a8545c!important}[data-theme="light"] .nav-item.gg-on,[data-theme="light"] .nav-item.gg-on svg,[data-theme="light"] .bnav-item.gg-on,[data-theme="light"] .bnav-item.gg-on svg{color:#7a591b!important}@media(prefers-reduced-motion:reduce){.nav-item.gg-on.active,.bnav-item.gg-on.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}';
+    document.querySelectorAll('.nav-item,.bnav-item').forEach(function(e){
+      var k=(e.id||'')+' '+(e.getAttribute('href')||'')+' '+(e.getAttribute('onclick')||'');
+      e.classList.add(/markets|staking|news|watchtower|pulse|cosmos/i.test(k)?'gg-off':'gg-on');
+    });
     document.head.appendChild(st);
     var b=document.createElement('div');b.id='gg-demo';b.innerHTML='DEMO · sample data <a href="login.html">Exit demo</a>';document.body.appendChild(b);
   });
