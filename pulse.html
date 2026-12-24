@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root{
     --bg:#0a0a0d;
@@ -746,6 +745,56 @@
     .badge { padding: 3px 6px; font-size: 9px; }
     .nav a { padding: 7px 8px; font-size: 11px; }
   }
+
+  /* ═════════ v4 layout ═════════ */
+  .app{max-width:1280px}
+  .ctrls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .up{color:#2fc48d}.down{color:#f06a6a}.flat{color:var(--muted)}.gold{color:var(--gold)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .tile{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px 18px}
+  .tl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tv{font:600 28px "JetBrains Mono",monospace;margin:10px 0 4px;letter-spacing:-.02em}
+  .ts{font-size:11.5px;color:var(--dim)}
+  .chains{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+  .chain{padding:18px;border-top:3px solid var(--c);display:flex;flex-direction:column}
+  .chain header{display:flex;align-items:center;gap:10px}.chain h3{margin:0;font-size:16px;font-weight:600}.chain small{color:var(--muted);font-size:11.5px}
+  .chain header .badge{margin-left:auto}
+  .cdot{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+  .cdot.sm{width:22px;height:22px;font-size:11px}
+  .conf{display:flex;align-items:center;gap:10px;margin:14px 0 12px;font-size:11px;color:var(--muted)}
+  .conf div{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.conf i{display:block;height:100%;background:#8d8a80}
+  .conf i.bullish{background:#2fc48d}.conf i.bearish{background:#f06a6a}
+  .netline{margin-bottom:12px}.netline b{font:600 22px "JetBrains Mono",monospace;display:block}.netline span{font-size:11.5px;color:var(--muted)}
+  .fr{display:grid;grid-template-columns:108px 1fr 56px;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);padding:4px 0}
+  .fr b{text-align:right;font:500 11.5px "JetBrains Mono",monospace}
+  .fb{position:relative;height:8px;background:rgba(255,255,255,.04);border-radius:4px}
+  .fb::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.2)}
+  .fb i{position:absolute;top:0;bottom:0;border-radius:4px}.fb i.up{background:#2fc48d}.fb i.down{background:#f06a6a}
+  .chain footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;font-size:11.5px;color:var(--muted)}
+  .chain footer em{font-style:normal;margin-right:6px}
+  .why-btn,.more{border:1px solid var(--gold-hair);background:rgba(245,194,74,.08);color:var(--gold);border-radius:8px;padding:7px 12px;font-size:11.5px;font-weight:600}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:start}
+  .cal{display:flex;gap:3px;align-items:flex-end;padding:18px 16px 0}
+  .day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;border-radius:6px;padding:4px 0}
+  .day.on{background:rgba(245,194,74,.1);box-shadow:0 0 0 1px var(--gold-hair) inset}
+  .day .stack{width:70%;max-width:18px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:4px;overflow:hidden}
+  .day small{font:10px "JetBrains Mono",monospace;color:var(--muted)}.wh{font-size:10px;height:13px}
+  .legend{display:flex;gap:14px;justify-content:flex-end;padding:10px 18px;font-size:11px;color:var(--muted)}
+  .legend i,.dr i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px}
+  .detail{border-top:1px solid var(--hair);padding:14px 18px 18px}
+  .dh{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px}.dh span{color:var(--gold);font-family:"JetBrains Mono",monospace}
+  .dr{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:4px 0}.dr b{color:var(--text);font:500 12px "JetBrains Mono",monospace}
+  .detail .whale-list{margin-top:10px}
+  .mcols{display:grid;grid-template-columns:1fr;gap:6px;padding:8px 18px 14px}
+  .mcols h4{margin:10px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .mv{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair-2)}
+  .mn{flex:1;min-width:0;font-size:13px}.mn div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mv small{font-size:10.5px;color:var(--dim);text-transform:capitalize}
+  .ma{text-align:right;font-family:"JetBrains Mono",monospace}.ma b{font-size:12.5px;display:block}.ma small{text-transform:none}
+  .more{margin:0 18px 16px}
+  .how{padding:14px 18px;font-size:13px;color:var(--muted);line-height:1.6}.how summary{cursor:pointer;color:var(--gold)}
+  .chains .empty,.empty{padding:30px;text-align:center}
+  @media (max-width:1000px){.two{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.tv{font-size:21px}.tile{padding:12px}.cal{padding:14px 8px 0;gap:1px}.day small{font-size:8.5px}.wh{font-size:8px}.ctrls{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -779,177 +828,35 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14c4 0 4-3 8-3s4 3 8 3" stroke-linecap="round"/><circle cx="17" cy="9" r="1.4" fill="currentColor"/></svg>
         Watchtower
       </div>
-      <h1>What the on-chain validators reveal, before the price does.</h1>
-      <div class="sub">
-        <span><span class="mono" id="trackedCount">200</span> tracked validators</span>
-        <span class="sep">·</span>
-        <span><span class="mono" id="chainsCount">1</span> chains</span>
-        <span class="sep">·</span>
-        <span>Snapshots every <span class="mono">6h</span></span>
-      </div>
+      <h1>Πού μετακινείται το stake</h1>
+      <div class="sub"><span><span class="mono" id="chainsCount">3</span> chains</span><span class="sep">·</span><span>Ανάλυση μία φορά την ημέρα</span></div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
       <div class="updated">
         <svg class="icn" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
-        <span>Updated <span class="mono" style="color:var(--text)">2h 14m</span> ago</span>
+        <span>Ενημέρωση πριν <span class="mono" style="color:var(--text)">—</span></span>
       </div>
+      <div class="ctrls"><div class="period-toggle" id="periodToggle"><button data-period="24h">24h</button><button data-period="7d" class="active">7d</button></div>
       <div class="chain-filter" id="chainFilter">
         <button data-chain="all" class="active"><span class="swatch" style="background:#fff"></span>All</button>
         <button data-chain="atom"><span class="swatch" style="background:#a8b1ff"></span>ATOM</button>
         <button data-chain="osmo"><span class="swatch" style="background:#c39bff"></span>OSMO</button>
         <button data-chain="juno"><span class="swatch" style="background:#ff9b9b"></span>JUNO</button>
-      </div>
+      </div></div>
     </div>
   </div>
 
-  <!-- ───────── stats ───────── -->
-  <div class="stats" id="statsBar">
-    <!-- Cards θα γεμίσουν δυναμικά από JS · renderStats() -->
-    <div class="stat" style="grid-column:1/-1;padding:18px;text-align:center;color:var(--muted)">
-      Loading network data...
-    </div>
+  <div class="tiles" id="statsBar"></div>
+  <div class="chains" id="signals"></div>
+  <div class="two">
+    <section class="card"><div class="card-head"><h3>Unlocks · επόμενες 21 ημέρες</h3><div class="meta" id="unlockTotalLabel"></div></div><div id="unlockForecast"></div></section>
+    <section class="card"><div class="card-head"><h3>Validators με τη μεγαλύτερη κίνηση</h3></div><div id="movers"></div></section>
   </div>
-
-  <!-- ───────── two-col main ───────── -->
-  <div class="grid-main">
-    <!-- LEFT col -->
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <!-- AGGREGATE SIGNALS -->
-      <div class="card">
-        <div class="card-head">
-          <h3>Aggregate signals · per chain</h3>
-          <div class="meta">
-            <span style="display:inline-flex;align-items:center;gap:6px"><span class="live-dot"></span> Live</span>
-            <span id="signalsWindow">7d window</span>
-          </div>
-        </div>
-        <div class="card-body signals" id="signals"></div>
-      </div>
-
-      <!-- TOP MOVERS -->
-      <div class="card">
-        <div class="card-head">
-          <h3>Top movers · validators</h3>
-          <div class="meta">
-            <div class="period-toggle" id="periodToggle">
-              <button data-period="24h">24h</button>
-              <button data-period="7d" class="active">7d</button>
-            </div>
-          </div>
-        </div>
-        <div class="card-body movers" id="movers"></div>
-      </div>
-    </div>
-
-    <!-- RIGHT col -->
-    <div class="side">
-      <!-- CATEGORY BREAKDOWN -->
-      <div class="card breakdown">
-        <div class="card-head">
-          <h3>Category breakdown</h3>
-          <div class="meta"><span id="totalValidatorsCount">— validators</span></div>
-        </div>
-        <div class="card-body" id="categoryBreakdown">
-          <div class="empty" style="padding:20px 14px">
-            <div class="s">Loading...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- COSMIC BANNER -->
-      <div class="card cosmic-banner">
-        <div class="cosmic-bg">
-          <div class="cosmic-content">
-            <div class="cosmic-eyebrow">WATCHTOWER</div>
-            <div class="cosmic-title">On-chain ντετέκτιβ<br><span>για το staking</span></div>
-            <div class="cosmic-sep"></div>
-            <div class="cosmic-body">
-              <p><span class="cosmic-mark">›</span>Το Watchtower παρακολουθεί την κίνηση staking σε όλο το Cosmos, παίρνοντας snapshots κάθε 6 ώρες. Κατηγοριοποιεί τους validators σε τρεις ομάδες: exchanges (Binance, Coinbase, OKX), staking providers (επαγγελματικά node services) και independents (community validators).</p>
-              <p class="indent"><span class="cosmic-mark dim">›</span>Όταν αλλάζει το voting power, εμφανίζεται πού κινούνται τα tokens. Inflow σε exchanges → πιθανό sell pressure. Outflow → long-term hodling.</p>
-              <p><span class="cosmic-mark">›</span>Δείχνει 21-day forecast για όλα τα επερχόμενα unlocks, με σήμανση των whale unbondings (&gt;100k tokens) για άμεση οπτική αναγνώριση. Για κάθε whale παρέχεται link στο Mintscan για περαιτέρω έρευνα της διεύθυνσης.</p>
-              <p class="indent"><span class="cosmic-mark dim">›</span>Πάτα <strong>"Γιατί συμβαίνει αυτό;"</strong> σε κάθε signal για AI-powered εξήγηση με πραγματικά crypto news.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ───────── 21-DAY UNLOCK FORECAST ───────── -->
-  <div class="card" style="margin-bottom:22px">
-    <div class="card-head">
-      <h3>21-day unlock forecast</h3>
-      <div class="meta">
-        <span id="unlockTotalLabel">—</span>
-      </div>
-    </div>
-    <div class="card-body" id="unlockForecast" style="padding:14px 18px;min-height:160px"></div>
-  </div>
-
-  <!-- ───────── tracked wallets ───────── -->
-  <!-- Tracked wallets removed — Watchtower tracks validators not wallets -->
-</div>
-
-<!-- ───────── modal ───────── -->
-<div class="modal-backdrop" id="modal">
-  <div class="modal" id="modalBox">
-    <div class="modal-head">
-      <div class="modal-title">
-        <div class="wlogo" id="mLogo">B1</div>
-        <div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <div style="font-size:18px;font-weight:500" id="mName">—</div>
-            <span class="tag exchange" id="mTag">EXCHANGE</span>
-            <span class="chain-chip" id="mChain">ATOM</span>
-          </div>
-          <div style="margin-top:6px;font-size:12px;color:var(--muted)" id="mDesc">—</div>
-        </div>
-      </div>
-      <button class="modal-close" id="mClose" aria-label="Close">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-    <div class="modal-balance">
-      <div class="balance">
-        <div class="lbl">Current balance</div>
-        <div class="v mono" id="mBal">—</div>
-        <div class="eur mono" id="mBalEur">—</div>
-      </div>
-      <div class="balance">
-        <div class="lbl">7d change</div>
-        <div class="v mono" id="mChange">—</div>
-        <div class="eur mono" id="mChangeAbs">—</div>
-      </div>
-    </div>
-    <div class="modal-addr">
-      <div class="a mono" id="mAddr">—</div>
-      <div class="actions">
-        <button class="btn" id="mCopy">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-linecap="round"/></svg>
-          Copy
-        </button>
-        <a class="btn primary" target="_blank" rel="noreferrer" id="mMintscan">
-          Open in Mintscan
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 5h5v5M19 5L10 14M19 13v6H5V5h6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-      </div>
-    </div>
-    <div class="chart-wrap">
-      <div class="chart-head">
-        <div class="h">Balance history</div>
-        <div class="chart-tabs" id="chartTabs">
-          <button data-range="7">7D</button>
-          <button class="on" data-range="30">30D</button>
-          <button data-range="90">90D</button>
-        </div>
-      </div>
-      <div style="height:200px"><canvas id="balChart"></canvas></div>
-    </div>
-    <div class="modal-tx">
-      <div class="h">Recent transactions</div>
-      <div id="mTxList"></div>
-    </div>
-  </div>
+  <details class="card how"><summary>Πώς διαβάζεται το Watchtower</summary>
+    <p>Μία φορά την ημέρα συγκρίνεται πόσα tokens είναι delegated σε κάθε validator σε Cosmos Hub, Osmosis και Juno. Οι validators χωρίζονται σε ανταλλακτήρια, επαγγελματίες (staking providers), ανεξάρτητους και foundation.</p>
+    <p>Περισσότερο stake σε validators ανταλλακτηρίων σημαίνει ότι περισσότερα tokens κρατιούνται μέσω exchange. Είναι ένδειξη, όχι απόδειξη ότι κάποιος θα πουλήσει.</p>
+    <p>Τα unlocks είναι tokens που γίνονται ξανά διαθέσιμα. Μπορεί να πουληθούν, να γίνουν ξανά stake ή να μείνουν στο wallet.</p>
+  </details>
 </div>
 
 <div class="toast" id="toast">
@@ -1064,6 +971,8 @@ async function fetchExplanation(chain_id, period) {
 }
 
 // Map chain_id (database) -> UI chain key
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
 const CHAIN_MAP = {
   "cosmos": "atom",
   "osmosis": "osmo",
@@ -1489,7 +1398,7 @@ async function showAiExplanation(uiChain, flowId) {
   // Fetch / use cache
   let result = aiExplanationCache[flowId];
   if (!result) {
-    result = await fetchExplanation(chainId, "7d");
+    result = await fetchExplanation(chainId, state.period);
     if (result?.ok) aiExplanationCache[flowId] = result;
   }
   
@@ -1514,7 +1423,7 @@ async function showAiExplanation(uiChain, flowId) {
          </div>
          ${result.news.slice(0,5).map(n => `
            <div class="news-item">
-             <a href="${n.url}" target="_blank" rel="noopener">${n.title}</a>
+             <a href="${/^https?:/i.test(n.url) ? esc(n.url) : '#'}" target="_blank" rel="noopener">${esc(n.title)}</a>
              <div class="news-item-date">${n.date ? new Date(n.date).toLocaleDateString('el-GR', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</div>
            </div>
          `).join("")}
@@ -1570,10 +1479,11 @@ async function showAiExplanation(uiChain, flowId) {
   }
   
   // Format explanation: split on double newlines into paragraphs
-  const paragraphs = result.explanation.split(/\n\n+/).filter(p => p.trim());
+  const safeText = esc(result.explanation);
+  const paragraphs = safeText.split(/\n\n+/).filter(p => p.trim());
   const explanationHtml = paragraphs.length > 1
     ? paragraphs.map(p => `<p>${p.trim().replace(/\n/g, ' ')}</p>`).join("")
-    : `<p>${result.explanation.replace(/\n/g, ' ')}</p>`;
+    : `<p>${safeText.replace(/\n/g, ' ')}</p>`;
   
   content.innerHTML = `
     ${verdictBlock}
@@ -1584,666 +1494,140 @@ async function showAiExplanation(uiChain, flowId) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   STATE
+   STATE + HELPERS
 ═══════════════════════════════════════════════════════════ */
-const state = {
-  chain: "all",
-  period: "7d",       // 24h | 7d
-  expandedSignal: null,
-};
-
-/* ════════════════════════════════════════════════════════════
-   RENDER
-═══════════════════════════════════════════════════════════ */
+const state = { chain: "all", period: "7d", day: null, allMovers: false };
 const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+let PRICES = {};           // chain_id -> EUR
+let WHALES = [];
+const IDS = ["cosmos","osmosis","juno-network"];
+const COLOR = { "cosmos":"#3987e5", "osmosis":"#9085e9", "juno-network":"#d95926" };
+const CATS = [["exchange_delta","Exchanges"],["staking_provider_delta","Staking providers"],["independent_delta","Independent"],["foundation_delta","Foundation"]];
 
-function fmtNum(n){
-  const a = Math.abs(n);
-  if (a>=1e9) return (n/1e9).toFixed(2)+"B";
-  if (a>=1e6) return (n/1e6).toFixed(2)+"M";
-  if (a>=1e3) return (n/1e3).toFixed(1)+"k";
-  return Math.round(n).toString();
+async function loadPrices(){
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/prices_cache?select=coin_id,price_eur&coin_id=in.(${IDS.join(",")})`, { headers: SB_HEADERS });
+    if (!r.ok) return;
+    (await r.json()).forEach(p => { PRICES[p.coin_id] = parseFloat(p.price_eur) || 0; });
+  } catch(e) { console.error("[loadPrices]", e); }
 }
-function fmtFull(n){ return n.toLocaleString("en-US"); }
-function fmtEur(n){ return "€"+fmtFull(Math.round(n)); }
-function trunc(a){ return a.length>26 ? a.slice(0,12)+"…"+a.slice(-6) : a; }
+const meta = id => CHAINS[CHAIN_MAP[id]] || { name:id, sym:id.toUpperCase() };
+const eur = (id, n) => (n || 0) * (PRICES[id] || 0);
+const short = n => { const a = Math.abs(n); return a >= 1e6 ? (a/1e6).toFixed(2)+"M" : a >= 1e4 ? Math.round(a/1e3)+"k" : a >= 1e3 ? (a/1e3).toFixed(1)+"k" : Math.round(a).toString(); };
+const sign = n => Math.round(n) === 0 ? "" : n > 0 ? "+" : "−";
+const money = n => "€" + short(n);
+const tone = n => Math.round(n) === 0 ? "flat" : n > 0 ? "up" : "down";
+// More stake on exchange validators is the warning sign, so its colour is the other way round
+const catTone = (key, v) => tone(key === "exchange_delta" ? -v : v);
+const activeIds = () => state.chain === "all" ? IDS : [UI_TO_CHAIN_ID[state.chain]];
+const flows = () => (BACKEND_SIGNALS || []).filter(s => s.period === state.period && activeIds().includes(UI_TO_CHAIN_ID[s.chain]));
+const net = s => CATS.reduce((a,c) => a + (s[c[0]] || 0), 0);
+const dayLbl = d => new Date(d + "T12:00:00").toLocaleDateString("el-GR", { day:"numeric", month:"short" });
+const havePrices = () => activeIds().every(id => PRICES[id] > 0);
 
-function logoColorVar(c){
-  return ({
-    gold:    "linear-gradient(135deg, rgba(245,194,74,0.25), rgba(245,194,74,0.07))",
-    purple:  "linear-gradient(135deg, rgba(167,139,250,0.25), rgba(167,139,250,0.07))",
-    blue:    "linear-gradient(135deg, rgba(100,181,255,0.25), rgba(100,181,255,0.07))",
-    green:   "linear-gradient(135deg, rgba(125,214,125,0.25), rgba(125,214,125,0.07))",
-    unknown: "linear-gradient(135deg, rgba(231,228,216,0.12), rgba(231,228,216,0.04))",
-  }[c]||"rgba(255,255,255,0.05)");
-}
-function logoTextColor(c){
-  return ({gold:"#f5c24a",purple:"#c39bff",blue:"#9bc8ff",green:"#9be9c5",unknown:"rgba(231,228,216,0.6)"}[c]||"#fff");
-}
-
-/* ───────── sparkline svg ───────── */
-function sparkSvg(points, tone){
-  const w=120, h=30, pad=2;
-  const min=Math.min(...points), max=Math.max(...points);
-  const range = max-min || 1;
-  const step = (w-pad*2)/(points.length-1);
-  const xs = points.map((p,i)=>pad+i*step);
-  const ys = points.map(p=> pad + (1-(p-min)/range) * (h-pad*2));
-  const path = xs.map((x,i)=> (i===0?`M${x},${ys[i]}`:`L${x},${ys[i]}`)).join("");
-  const area = path + ` L${xs[xs.length-1]},${h} L${xs[0]},${h} Z`;
-  const color = tone==="bullish" ? "#7dd67d" : tone==="bearish" ? "#ff5f6d" : "#a0a3ad";
-  const id = "g"+Math.random().toString(36).slice(2,7);
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0%" stop-color="${color}" stop-opacity="0.3"/>
-        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <path d="${area}" fill="url(#${id})" />
-    <path d="${path}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`;
-}
-
-/* ───────── signals ───────── */
-/* ───────── network stats bar ───────── */
+/* ───────── summary tiles ───────── */
+// Different tokens are never added together: totals across chains are in EUR.
 function renderStats(){
-  const root = $("#statsBar");
-  if (!root) return;
-  
-  const period = state.period || "7d";
-  
-  // Filter data based σε state.chain
-  let flowsToUse = (BACKEND_SIGNALS || []).filter(s => s.period === period);
-  let statsToUse = NETWORK_STATS || [];
-  let unbondingsToUse = UNBONDINGS || [];
-  
-  if (state.chain !== "all") {
-    const chainId = UI_TO_CHAIN_ID[state.chain];
-    if (chainId) {
-      flowsToUse = flowsToUse.filter(s => s.chain === state.chain);
-      statsToUse = statsToUse.filter(s => s.chain_id === chainId);
-      unbondingsToUse = unbondingsToUse.filter(u => u.chain_id === chainId);
-    }
-  }
-  
-  // Aggregate values (sum από όλα τα chains αν "all")
-  let exchangeFlow = 0, stakingFlow = 0, independentFlow = 0;
-  for (const f of flowsToUse) {
-    exchangeFlow += f.exchange_delta || 0;
-    stakingFlow += f.staking_provider_delta || 0;
-    independentFlow += f.independent_delta || 0;
-  }
-  
-  // Unbondings total + peak
-  let unbondingsTotal = 0;
-  const dailyMap = new Map(); // unlock_date -> total amount
-  for (const u of unbondingsToUse) {
-    unbondingsTotal += u.amount_atom || 0;
-    const cur = dailyMap.get(u.unlock_date) || 0;
-    dailyMap.set(u.unlock_date, cur + (u.amount_atom || 0));
-  }
-  
-  // Peak date
-  let peakDate = null, peakAmount = 0;
-  for (const [date, amt] of dailyMap.entries()) {
-    if (amt > peakAmount) { peakDate = date; peakAmount = amt; }
-  }
-  
-  // Determine display symbol
-  const sym = state.chain === "all" ? "ATOM" : (CHAINS[state.chain]?.sym || state.chain.toUpperCase());
-  const isAllChains = state.chain === "all";
-  
-  // ─────────────────────────────────────────
-  // Helper για format numbers
-  // ─────────────────────────────────────────
-  const fmtSigned = (n) => {
-    const abs = Math.abs(n);
-    let s = "";
-    if (abs >= 1e6) s = (abs/1e6).toFixed(2) + "M";
-    else if (abs >= 1e3) s = (abs/1e3).toFixed(0) + "k";
-    else s = Math.round(abs).toString();
-    return (n >= 0 ? "+" : "−") + s;
-  };
-  
-  const fmtUnsigned = (n) => {
-    const abs = Math.abs(n);
-    if (abs >= 1e6) return (abs/1e6).toFixed(2) + "M";
-    if (abs >= 1e3) return (abs/1e3).toFixed(0) + "k";
-    return Math.round(abs).toString();
-  };
-  
-  // ─────────────────────────────────────────
-  // No data state
-  // ─────────────────────────────────────────
-  if (flowsToUse.length === 0 && statsToUse.length === 0 && unbondingsToUse.length === 0) {
-    root.innerHTML = `
-      <div class="stat" style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted)">
-        <div style="font-size:13px;margin-bottom:6px">Waiting for first data cycle</div>
-        <div style="font-size:11px;color:var(--dim)">Crons run every 6h. Next analysis tomorrow.</div>
-      </div>
-    `;
-    return;
-  }
-  
-  // ─────────────────────────────────────────
-  // 4 cards
-  // ─────────────────────────────────────────
-  // 1. Exchange flow — bearish if positive (money flowing TO exchanges)
-  // 2. Staking providers flow
-  // 3. Independent flow — bullish if positive (decentralization)
-  // 4. 21-day unlocks total
-  
-  const exchangeClass = exchangeFlow > 5000 ? "red" : exchangeFlow < -5000 ? "green" : "gold";
-  const exchangeHint = exchangeFlow > 5000 
-    ? "<span style='color:var(--red)'>bearish signal</span>" 
-    : exchangeFlow < -5000 
-    ? "<span style='color:var(--green)'>bullish signal</span>"
-    : "neutral";
-  
-  const independentClass = independentFlow > 5000 ? "green" : independentFlow < -5000 ? "red" : "gold";
-  const independentHint = independentFlow > 5000 
-    ? "<span style='color:var(--green)'>decentralizing</span>" 
-    : independentFlow < -5000 
-    ? "<span style='color:var(--red)'>concentrating</span>"
-    : "neutral";
-  
-  const stakingClass = stakingFlow > 5000 ? "green" : stakingFlow < -5000 ? "gold" : "gold";
-  const stakingHint = stakingFlow > 5000 
-    ? "<span style='color:var(--green)'>retail growth</span>" 
-    : stakingFlow < -5000 
-    ? "<span style='color:var(--muted)'>migration out</span>"
-    : "stable";
-  
-  // Period label
-  const periodLabel = period === "7d" ? "7d" : "24h";
-  
-  // Unlock card — only show αν έχουμε data
-  let unlocksHtml = "";
-  if (unbondingsTotal > 0) {
-    const peakLabel = peakDate ? new Date(peakDate).toLocaleDateString('el-GR', { day: 'numeric', month: 'short' }) : "—";
-    unlocksHtml = `
-      <div class="stat gold">
-        <div class="accent"></div>
-        <div class="lbl">
-          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/></svg>
-          21d unlocks
-        </div>
-        <div class="val mono">${fmtUnsigned(unbondingsTotal)}</div>
-        <div class="delta">${sym} · peak: <span style="color:var(--gold-light)">${peakLabel}</span> ${peakAmount > 0 ? '(' + fmtUnsigned(peakAmount) + ')' : ''}</div>
-      </div>
-    `;
-  } else {
-    unlocksHtml = `
-      <div class="stat gold">
-        <div class="accent"></div>
-        <div class="lbl">
-          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/></svg>
-          21d unlocks
-        </div>
-        <div class="val mono" style="color:var(--muted)">—</div>
-        <div class="delta">no unlock data yet</div>
-      </div>
-    `;
-  }
-  
-  // Build cards
-  root.innerHTML = `
-    <div class="stat ${exchangeClass}">
-      <div class="accent"></div>
-      <div class="lbl">
-        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v16M5 13l7 7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Exchange flow
-      </div>
-      <div class="val mono">${flowsToUse.length > 0 ? fmtSigned(exchangeFlow) : '—'}</div>
-      <div class="delta">${sym} · ${periodLabel} · ${flowsToUse.length > 0 ? exchangeHint : '<span style="color:var(--muted)">no flow data</span>'}</div>
-    </div>
-    <div class="stat ${stakingClass}">
-      <div class="accent"></div>
-      <div class="lbl">
-        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h18M3 6h18M3 18h18" stroke-linecap="round"/></svg>
-        Staking providers
-      </div>
-      <div class="val mono">${flowsToUse.length > 0 ? fmtSigned(stakingFlow) : '—'}</div>
-      <div class="delta">${sym} · ${periodLabel} · ${flowsToUse.length > 0 ? stakingHint : '<span style="color:var(--muted)">no flow data</span>'}</div>
-    </div>
-    <div class="stat ${independentClass}">
-      <div class="accent"></div>
-      <div class="lbl">
-        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" stroke-linecap="round"/></svg>
-        Independent
-      </div>
-      <div class="val mono">${flowsToUse.length > 0 ? fmtSigned(independentFlow) : '—'}</div>
-      <div class="delta">${sym} · ${periodLabel} · ${flowsToUse.length > 0 ? independentHint : '<span style="color:var(--muted)">no flow data</span>'}</div>
-    </div>
-    ${unlocksHtml}
-  `;
+  const f = flows(), single = state.chain !== "all", id = UI_TO_CHAIN_ID[state.chain];
+  const total = key => f.reduce((a,s) => a + (single ? (s[key]||0) : eur(UI_TO_CHAIN_ID[s.chain], s[key])), 0);
+  const un = (UNBONDINGS || []).filter(u => activeIds().includes(u.chain_id));
+  const byDay = {};
+  un.forEach(u => { byDay[u.unlock_date] = (byDay[u.unlock_date] || 0) + (single ? u.amount_atom : eur(u.chain_id, u.amount_atom)); });
+  const unTotal = Object.values(byDay).reduce((a,b)=>a+b, 0);
+  const peak = Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  const fmt = n => single ? short(n) + " " + meta(id).sym : money(n);
+  const ok = single || havePrices();
+  const tile = (label, value, cls, sub) => `<div class="tile"><div class="tl">${label}</div><div class="tv ${cls}">${value}</div><div class="ts">${sub}</div></div>`;
+  const signed = key => { const v = total(key); return !f.length || !ok ? ["—","flat"] : [sign(v) + fmt(v), catTone(key, v)]; };
+  const a = f.length && ok ? f.reduce((x,s) => x + (single ? net(s) : eur(UI_TO_CHAIN_ID[s.chain], net(s))), 0) : null;
+  const ex = signed("exchange_delta");
+  $("#statsBar").innerHTML =
+      tile("Καθαρή μεταβολή stake", a === null ? "—" : sign(a) + fmt(a), a === null ? "flat" : tone(a), state.period + " · όλες οι κατηγορίες")
+    + tile("Stake σε exchanges", ex[0], ex[1], state.period + " · validators ανταλλακτηρίων")
+    + tile("Unlocks 21 ημερών", un.length && ok ? fmt(unTotal) : "—", "gold", "tokens που αποδεσμεύονται")
+    + tile("Μεγαλύτερη ημέρα", peak && ok ? dayLbl(peak[0]) : "—", "gold", peak && ok ? fmt(peak[1]) : "");
 }
 
+/* ───────── one card per chain ───────── */
 function renderSignals(){
   const root = $("#signals");
-  if (!root) return;
-  // Use backend signals αν είναι loaded και έχει data
-  const period = state.period || "7d";
-  let sourceSignals = (BACKEND_SIGNALS && BACKEND_SIGNALS.length > 0) 
-    ? BACKEND_SIGNALS.filter(s => s.period === period)
-    : [];
-  
-  // Loading state αν δεν έχουμε ακόμα δεδομένα
-  if (BACKEND_SIGNALS === null) {
-    root.innerHTML = `<div class="empty"><div class="ic"><div style="width:14px;height:14px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></div></div><div class="h">Loading signals...</div></div>`;
-    return;
-  }
-  
-  const filtered = state.chain==="all" ? sourceSignals : sourceSignals.filter(s=>s.chain===state.chain);
-  if (!filtered.length){ 
-    root.innerHTML = emptyState(
-      `No signals for ${period} window`, 
-      "Waiting for cron to generate analysis. First snapshot needed."
-    ); 
-    return; 
-  }
-  root.innerHTML = filtered.map(s=>{
-    const c = CHAINS[s.chain] || { name: s.chain.toUpperCase(), sym: s.chain.toUpperCase(), cls: s.chain };
-    const isOpen = state.expandedSignal===s.id;
-    const hasFlowId = s.flow_id !== undefined;
-    return `
-      <div class="signal-row ${isOpen?"expanded":""}" data-sig="${s.id}">
-        <div class="chain-logo ${c.cls}">${c.sym.slice(0,3)}</div>
-        <div>
-          <div class="signal-name">${c.name} <span style="color:var(--dim);font-weight:400">· ${c.sym}</span></div>
-          <div class="signal-sub">${s.label}</div>
-        </div>
-        <span class="badge ${s.verdict}">${s.verdict}</span>
-        ${sparkSvg(s.spark, s.verdict)}
-        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-      <div class="signal-detail">
-        ${Object.entries(s.notes).map(([k,v])=>`<div class="kv"><div class="k">${k}</div><div class="v mono">${v}</div></div>`).join("")}
-        ${hasFlowId ? `
-          <div style="grid-column:1/-1;margin-top:10px;display:flex;gap:8px;align-items:center;">
-            <button class="why-btn" data-chain="${s.chain}" data-flow="${s.flow_id}" 
-              style="background:linear-gradient(135deg,rgba(245,194,74,0.15),rgba(245,194,74,0.05));border:1px solid rgba(245,194,74,0.3);color:var(--gold-light);padding:7px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'Space Grotesk',sans-serif;transition:all 0.2s;"
-              onmouseover="this.style.background='linear-gradient(135deg,rgba(245,194,74,0.25),rgba(245,194,74,0.1))'"
-              onmouseout="this.style.background='linear-gradient(135deg,rgba(245,194,74,0.15),rgba(245,194,74,0.05))'">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" stroke-linecap="round"/></svg>
-              <span>Γιατί συμβαίνει αυτό;</span>
-            </button>
-            <span style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;">AI · ${s.period || "7d"}</span>
-          </div>
-        ` : ""}
-      </div>
-    `;
+  if (BACKEND_SIGNALS === null) { root.innerHTML = `<div class="card empty">Φόρτωση…</div>`; return; }
+  const f = flows();
+  if (!f.length) { root.innerHTML = `<div class="card empty">Δεν υπάρχει ακόμα ανάλυση για ${state.period}.</div>`; return; }
+  root.innerHTML = f.sort((a,b)=>IDS.indexOf(UI_TO_CHAIN_ID[a.chain]) - IDS.indexOf(UI_TO_CHAIN_ID[b.chain])).map(s => {
+    const id = UI_TO_CHAIN_ID[s.chain], m = meta(id), n = net(s);
+    const max = Math.max(1, ...CATS.map(c => Math.abs(s[c[0]] || 0)));
+    const conf = Math.max(0, Math.min(100, +s.confidence || 0));
+    const rows = CATS.filter(c => Math.abs(s[c[0]] || 0) >= 1).map(c => {
+      const v = s[c[0]], w = Math.abs(v) / max * 50;
+      return `<div class="fr"><span>${c[1]}</span><div class="fb"><i class="${catTone(c[0], v)}" style="${v>0?"left":"right"}:50%;width:${w}%"></i></div><b class="${catTone(c[0], v)}">${sign(v)}${short(v)}</b></div>`;
+    }).join("") || `<div class="ts">Χωρίς κίνηση</div>`;
+    return `<article class="card chain" style="--c:${COLOR[id]}">
+      <header><span class="cdot">${m.sym.slice(0,1)}</span><div><h3>${m.name}</h3><small>${PRICES[id] ? "€" + PRICES[id].toFixed(PRICES[id] < 0.1 ? 4 : 2) + " / " : ""}${m.sym}</small></div>
+        <span class="badge ${esc(s.verdict)}">${esc(s.verdict)}</span></header>
+      <div class="conf"><div><i class="${esc(s.verdict)}" style="width:${conf}%"></i></div><span>ένταση σήματος ${conf}%</span></div>
+      <div class="netline"><b class="${tone(n)}">${sign(n)}${short(n)} ${m.sym}</b><span>${PRICES[id] ? sign(n) + money(eur(id,n)) : ""} · καθαρή μεταβολή ${state.period}</span></div>
+      ${rows}
+      <footer><span><em class="up">▲ ${+s.validators_gaining}</em> <em class="down">▼ ${+s.validators_losing}</em> validators</span>
+        <button class="why-btn" data-chain="${s.chain}" data-flow="${esc(s.flow_id)}">Γιατί; (AI)</button></footer>
+    </article>`;
   }).join("");
-
-  $$(".signal-row", root).forEach(row=>{
-    row.addEventListener("click", ()=>{
-      const id = row.dataset.sig;
-      state.expandedSignal = state.expandedSignal===id ? null : id;
-      renderSignals();
-    });
-  });
-  
-  // Why? button click handlers (dont propagate to row)
-  $$(".why-btn", root).forEach(btn=>{
-    btn.addEventListener("click", e=>{
-      e.stopPropagation();
-      showAiExplanation(btn.dataset.chain, btn.dataset.flow);
-    });
-  });
+  $$(".why-btn", root).forEach(b => b.onclick = () => showAiExplanation(b.dataset.chain, b.dataset.flow));
 }
 
-/* ───────── movements ───────── */
-function arrowIcon(dir){
-  if (dir==="in") return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v14M5 11l7 7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  if (dir==="out") return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20V6M5 13l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-}
-function dirLabel(dir){
-  if(dir==="in")  return `<span class="mono" style="color:var(--red)">+IN</span>`;
-  if(dir==="out") return `<span class="mono" style="color:var(--green)">−OUT</span>`;
-  return `<span class="mono" style="color:var(--green)">+ACC</span>`;
-}
-/* ───────── top movers (validators) ───────── */
+/* ───────── top movers ───────── */
 function renderMovers(){
-  const root = $("#movers");
-  if (!root) return;
-  
-  // Get current period from state
-  const period = state.period || "7d";
-  
-  // Filter signals που έχουν matching period
-  let sigs = (BACKEND_SIGNALS || []).filter(s => s.period === period);
-  if (state.chain !== "all") {
-    sigs = sigs.filter(s => s.chain === state.chain);
-  }
-  
-  // Combine top_gainers + top_losers from όλα τα signals
-  let movers = [];
-  for (const s of sigs) {
-    (s.top_gainers || []).forEach(g => movers.push({ ...g, sym: (CHAINS[s.chain]?.sym || s.chain.toUpperCase()), chain: s.chain, kind: "gain" }));
-    (s.top_losers || []).forEach(l => movers.push({ ...l, sym: (CHAINS[s.chain]?.sym || s.chain.toUpperCase()), chain: s.chain, kind: "loss" }));
-  }
-  
-  // Sort by absolute delta_atom desc
-  movers.sort((a,b) => Math.abs(b.delta_atom) - Math.abs(a.delta_atom));
-  movers = movers.slice(0, 20);
-  
-  if (!movers.length) {
-    root.innerHTML = emptyState("No movers data yet", "Waiting for analyze-validator-flows to run.");
-    return;
-  }
-  
-  const VISIBLE_INITIAL = 10;
-  const isExpanded = state.moversExpanded === true;
-  const hasMore = movers.length > VISIBLE_INITIAL;
-  const visibleMovers = isExpanded ? movers : movers.slice(0, VISIBLE_INITIAL);
-  
-  const categoryColors = {
-    "exchange": { bg: "rgba(245,194,74,0.1)", color: "#f5c24a" },
-    "staking_provider": { bg: "rgba(125,214,125,0.1)", color: "#7dd67d" },
-    "independent": { bg: "rgba(167,139,250,0.1)", color: "#a78bfa" },
-    "foundation": { bg: "rgba(100,181,255,0.1)", color: "#64b5ff" },
-  };
-  
-  root.innerHTML = visibleMovers.map(m => {
-    const cat = categoryColors[m.category] || categoryColors.independent;
-    const isGain = m.kind === "gain";
-    const sign = isGain ? "+" : "−";
-    const arrowColor = isGain ? "var(--green)" : "var(--red)";
-    const formattedAtom = Math.abs(m.delta_atom) >= 1000
-      ? (Math.abs(m.delta_atom) / 1000).toFixed(0) + "k"
-      : Math.round(Math.abs(m.delta_atom));
-    return `
-      <div class="mover-row">
-        <div class="mover-arrow" style="color:${arrowColor}">
-          ${isGain
-            ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-            : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7 7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-          }
-        </div>
-        <div class="mover-name">
-          <div class="mover-title">${m.moniker}${m.volatile && m.appearances >= 2 ? ` <span class="mover-vol" title="Appeared in ${m.appearances} snapshots — moving across days">↻</span>` : ''}</div>
-          <div class="mover-tag" style="background:${cat.bg};color:${cat.color}">${m.category.replace("_"," ")}</div>
-        </div>
-        <div class="mover-amount mono" style="color:${arrowColor}">
-          ${sign}${formattedAtom} ${m.sym}
-          <div class="mover-pct mono" style="color:var(--muted);font-size:10.5px;font-weight:400">${m.delta_pct >= 0 ? '+' : ''}${m.delta_pct.toFixed(2)}%</div>
-        </div>
-      </div>
-    `;
-  }).join("") + (hasMore ? `
-    <button class="movers-expand" id="moversExpandBtn" type="button">
-      ${isExpanded
-        ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg> Show less`
-        : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Show ${movers.length - VISIBLE_INITIAL} more`
-      }
-    </button>
-  ` : "");
-  
-  // Wire up expand button
-  const expandBtn = $("#moversExpandBtn");
-  if (expandBtn) {
-    expandBtn.addEventListener("click", () => {
-      state.moversExpanded = !state.moversExpanded;
-      renderMovers();
+  const list = [];
+  flows().forEach(s => {
+    const id = UI_TO_CHAIN_ID[s.chain];
+    [...s.top_gainers, ...s.top_losers].forEach(v => {
+      const d = Number(v.delta_atom) || 0;
+      // top_losers may carry positive numbers: direction comes from the list it is in
+      const signed = s.top_losers.includes(v) ? -Math.abs(d) : Math.abs(d);
+      list.push({ v, id, d: signed, rank: PRICES[id] ? eur(id, Math.abs(d)) : Math.abs(d) });
     });
-  }
+  });
+  list.sort((a,b)=>b.rank-a.rank);
+  const limit = state.allMovers ? 10 : 5;
+  const col = (title, items) => `<div><h4>${title}</h4>${items.slice(0,limit).map(x => {
+    const pct = Number(x.v.delta_pct);
+    return `<div class="mv"><span class="cdot sm" style="--c:${COLOR[x.id]}">${meta(x.id).sym.slice(0,1)}</span>
+      <div class="mn"><div>${esc(x.v.moniker)}</div><small>${esc(String(x.v.category||"").replace("_"," "))}</small></div>
+      <div class="ma"><b class="${tone(x.d)}">${sign(x.d)}${short(x.d)} ${meta(x.id).sym}</b><small>${PRICES[x.id] ? money(eur(x.id,x.d)) : ""}${isFinite(pct) ? " · " + Math.abs(pct).toFixed(2) + "%" : ""}</small></div></div>`;
+  }).join("") || `<div class="ts">—</div>`}</div>`;
+  const up = list.filter(x=>x.d>0), dn = list.filter(x=>x.d<0);
+  $("#movers").innerHTML = `<div class="mcols">${col("▲ Κέρδισαν stake", up)}${col("▼ Έχασαν stake", dn)}</div>`
+    + (up.length > 5 || dn.length > 5 ? `<button class="more" id="more">${state.allMovers ? "Λιγότερα" : "Περισσότερα"}</button>` : "");
+  const b = $("#more"); if (b) b.onclick = () => { state.allMovers = !state.allMovers; renderMovers(); };
 }
 
-/* ───────── category breakdown (validators) ───────── */
-function renderCategoryBreakdown(){
-  const root = $("#categoryBreakdown");
-  const countEl = $("#totalValidatorsCount");
-  if (!root) return;
-  
-  const period = state.period || "7d";
-  let sigs = (BACKEND_SIGNALS || []).filter(s => s.period === period);
-  if (state.chain !== "all") {
-    sigs = sigs.filter(s => s.chain === state.chain);
-  }
-  
-  if (!sigs.length) {
-    root.innerHTML = `<div class="empty" style="padding:20px 14px"><div class="s">No flow data yet — first analysis runs tomorrow</div></div>`;
-    if (countEl) countEl.textContent = "—";
-    return;
-  }
-  
-  // Aggregate από όλα τα chains: counts of validators per category
-  // + total deltas per category
-  const counts = { exchange: 0, staking_provider: 0, independent: 0, foundation: 0 };
-  const deltas = { exchange: 0, staking_provider: 0, independent: 0, foundation: 0 };
-  let totalValidators = 0;
-  
-  for (const s of sigs) {
-    totalValidators += (s.validators_gaining || 0) + (s.validators_losing || 0);
-    
-    // From top_gainers/losers count distinct validators per category
-    [...(s.top_gainers || []), ...(s.top_losers || [])].forEach(v => {
-      const cat = v.category || "independent";
-      counts[cat] = (counts[cat] || 0) + 1;
-    });
-    
-    // Sum deltas από τα flow data (πιο reliable)
-    deltas.exchange += s.exchange_delta || 0;
-    deltas.staking_provider += s.staking_provider_delta || 0;
-    deltas.independent += s.independent_delta || 0;
-    deltas.foundation += (s.foundation_delta || 0);
-  }
-  
-  if (countEl) countEl.textContent = `${totalValidators} active validators`;
-  
-  const categoryMeta = {
-    "exchange":         { label: "EXCHANGE",    color: "#f5c24a" },
-    "staking_provider": { label: "STAKING",     color: "#7dd67d" },
-    "independent":      { label: "INDEPENDENT", color: "#a78bfa" },
-    "foundation":       { label: "FOUNDATION",  color: "#64b5ff" },
-  };
-  
-  // Calculate total absolute flow across categories (for percentage)
-  const totalAbsFlow = Math.abs(deltas.exchange) + Math.abs(deltas.staking_provider) + 
-                       Math.abs(deltas.independent) + Math.abs(deltas.foundation);
-  
-  // Get the symbol — if multi-chain, use ATOM as base
-  const sym = state.chain === "all" ? "ATOM" : (CHAINS[state.chain]?.sym || state.chain.toUpperCase());
-  
-  // Format delta for display
-  const fmtD = (n) => {
-    const abs = Math.abs(n);
-    let s;
-    if (abs >= 1e6) s = (abs/1e6).toFixed(2) + "M";
-    else if (abs >= 1e3) s = (abs/1e3).toFixed(0) + "k";
-    else s = Math.round(abs).toString();
-    return (n >= 0 ? "+" : "−") + s;
-  };
-  
-  root.innerHTML = Object.entries(categoryMeta).map(([key, meta]) => {
-    const count = counts[key] || 0;
-    const delta = deltas[key] || 0;
-    const absDelta = Math.abs(delta);
-    const pct = totalAbsFlow > 0 ? (absDelta / totalAbsFlow) * 100 : 0;
-    const isPositive = delta > 0;
-    const isNegative = delta < 0;
-    const deltaColor = delta > 5000 ? "var(--green)" : delta < -5000 ? "var(--red)" : "var(--muted)";
-    const barColor = isPositive ? "var(--green)" : isNegative ? "var(--red)" : "var(--muted)";
-    
-    // Show "—" if no movement at all
-    if (absDelta < 1 && count === 0) {
-      return `
-        <div class="cat-row-v2">
-          <div class="cat-row-top">
-            <div class="cat-label">
-              <span class="cat-dot" style="background:${meta.color}"></span>
-              <span class="cat-name">${meta.label}</span>
-            </div>
-            <div class="cat-stats">
-              <span class="cat-pct-empty">—</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-    
-    return `
-      <div class="cat-row-v2">
-        <div class="cat-row-top">
-          <div class="cat-label">
-            <span class="cat-dot" style="background:${meta.color}"></span>
-            <span class="cat-name">${meta.label}</span>
-            <span class="cat-validators-count">${count} validator${count !== 1 ? 's' : ''}</span>
-          </div>
-          <div class="cat-stats">
-            <span class="cat-delta mono" style="color:${deltaColor}">${fmtD(delta)} ${sym}</span>
-            <span class="cat-pct mono">${pct.toFixed(0)}%</span>
-          </div>
-        </div>
-        <div class="cat-bar-track">
-          <div class="cat-bar-fill" style="width:${pct}%;background:${barColor};"></div>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-/* ───────── 21-day unlock forecast (bar chart) ───────── */
+/* ───────── unlock calendar ───────── */
 function renderUnlockForecast(){
-  const root = $("#unlockForecast");
-  const labelEl = $("#unlockTotalLabel");
-  if (!root) return;
-  
-  let unbondings = UNBONDINGS || [];
-  if (state.chain !== "all") {
-    const chainId = UI_TO_CHAIN_ID[state.chain];
-    if (chainId) unbondings = unbondings.filter(u => u.chain_id === chainId);
-  }
-  
-  if (!unbondings.length) {
-    root.innerHTML = `<div class="empty" style="padding:20px"><div class="h">No upcoming unlocks</div><div class="s">Data refreshes every 6 hours</div></div>`;
-    if (labelEl) labelEl.textContent = "—";
-    return;
-  }
-  
-  // Aggregate ανά date (αν "all" chains, sum amounts ανά date)
-  const byDate = new Map();
-  for (const u of unbondings) {
-    const cur = byDate.get(u.unlock_date);
-    const isChainAll = state.chain === "all";
-    if (!cur) {
-      byDate.set(u.unlock_date, {
-        date: u.unlock_date,
-        amounts: { [u.chain_id]: u.amount_atom },
-        total: u.amount_atom,
-        validators: u.validator_count || 0,
-      });
-    } else {
-      cur.amounts[u.chain_id] = u.amount_atom;
-      cur.total += u.amount_atom;
-      cur.validators += (u.validator_count || 0);
-    }
-  }
-  
-  // Convert to sorted array (by date ascending)
-  const days = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-  if (!days.length) {
-    root.innerHTML = `<div class="empty" style="padding:20px"><div class="s">No data</div></div>`;
-    return;
-  }
-  
-  const total = days.reduce((s, d) => s + d.total, 0);
-  const maxAmount = Math.max(...days.map(d => d.total));
-  
-  // Update label
-  const sym = state.chain === "all" ? "" : (CHAINS[state.chain]?.sym || "");
-  const fmtTotal = total >= 1e6 ? (total/1e6).toFixed(2) + "M" : total >= 1e3 ? (total/1e3).toFixed(0) + "k" : Math.round(total);
-  if (labelEl) labelEl.textContent = `${fmtTotal}${sym ? ' ' + sym : ''} unlocking next 21d`;
-  
-  // Chain colors
-  const chainColors = {
-    "cosmos":       "#6f7390",
-    "osmosis":      "#a78bfa",  
-    "juno-network": "#ff6b6b",
-  };
-  
-  // Render bars
-  const bars = days.slice(0, 21).map(d => {
-    const widthPct = (d.total / maxAmount) * 100;
-    const dateObj = new Date(d.date);
-    const dayLabel = dateObj.toLocaleDateString('el-GR', { day: 'numeric', month: 'short' });
-    const dayShort = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
-    
-    // Multi-color bar αν multiple chains
-    let barFill = "";
-    if (state.chain === "all") {
-      // Stacked bar
-      let cumPct = 0;
-      const segments = Object.entries(d.amounts).map(([chain, amt]) => {
-        const segPct = (amt / d.total) * 100;
-        const color = chainColors[chain] || "#888";
-        const html = `<div style="width:${segPct}%;background:${color};height:100%"></div>`;
-        cumPct += segPct;
-        return html;
-      });
-      barFill = `<div style="width:${widthPct}%;height:18px;display:flex;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.05) inset">${segments.join('')}</div>`;
-    } else {
-      const chainId = UI_TO_CHAIN_ID[state.chain];
-      const color = chainColors[chainId] || "#f5c24a";
-      barFill = `<div style="width:${widthPct}%;height:18px;background:${color};border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,0.05) inset"></div>`;
-    }
-    
-    const amtFmt = d.total >= 1e6 ? (d.total/1e6).toFixed(2) + "M" : d.total >= 1e3 ? (d.total/1e3).toFixed(0) + "k" : Math.round(d.total);
-    const isPeak = d.total === maxAmount;
-    
-    // Find whales for this date (filtered by current chain)
-    let dayWhales = (WHALES || []).filter(w => w.unlock_date === d.date);
-    if (state.chain !== "all") {
-      const chainId = UI_TO_CHAIN_ID[state.chain];
-      if (chainId) dayWhales = dayWhales.filter(w => w.chain_id === chainId);
-    }
-    const hasHugeWhale = dayWhales.some(w => parseFloat(w.amount_atom) > 300000);
-    const whaleBtn = dayWhales.length 
-      ? `<button class="whale-toggle ${hasHugeWhale ? 'huge' : ''}" data-date="${d.date}" title="${dayWhales.length} whale${dayWhales.length>1?'s':''} unbonding">🐋 ${dayWhales.length}</button>`
-      : '';
-    
-    return `
-      <div class="unlock-row" ${isPeak ? 'style="background:rgba(245,194,74,0.04)"' : ''}>
-        <div class="unlock-date">
-          <div class="unlock-day mono">${dayLabel}</div>
-          <div class="unlock-weekday">${dayShort}</div>
-        </div>
-        <div class="unlock-bar-wrap">
-          ${barFill}
-        </div>
-        <div class="unlock-amount mono">
-          ${amtFmt}${sym ? ' ' + sym : ''}
-          ${whaleBtn}
-          ${isPeak ? '<span class="peak-badge">PEAK</span>' : ''}
-        </div>
-      </div>
-      ${dayWhales.length ? `<div class="whale-expand" id="whale-exp-${d.date}" style="display:none">${renderDayWhales(dayWhales)}</div>` : ''}
-    `;
-  }).join("");
-  
-  // Legend (only αν all chains)
-  let legend = "";
-  if (state.chain === "all") {
-    const usedChains = [...new Set(unbondings.map(u => u.chain_id))];
-    legend = `
-      <div style="display:flex;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair-2);font-size:10.5px;color:var(--muted);justify-content:flex-end">
-        ${usedChains.map(c => {
-          const color = chainColors[c] || "#888";
-          const sym = CHAINS[CHAIN_MAP[c]]?.sym || c.toUpperCase();
-          return `<div style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${color}"></span>${sym}</div>`;
-        }).join('')}
-      </div>
-    `;
-  }
-  
-  root.innerHTML = `<div class="unlock-list">${bars}</div>${legend}`;
+  const root = $("#unlockForecast"), single = state.chain !== "all";
+  const un = (UNBONDINGS || []).filter(u => activeIds().includes(u.chain_id));
+  if (!un.length || !(single || havePrices())) { root.innerHTML = `<div class="empty">Δεν υπάρχουν δεδομένα unlocks.</div>`; $("#unlockTotalLabel").textContent = ""; return; }
+  const val = (id, n) => single ? n : eur(id, n);
+  const fmt = n => single ? short(n) + " " + meta(UI_TO_CHAIN_ID[state.chain]).sym : money(n);
+  const start = new Date(); start.setHours(12,0,0,0);
+  const days = Array.from({length:22}, (_,i) => { const d = new Date(start); d.setDate(d.getDate()+i);
+    const key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const rows = un.filter(u => u.unlock_date === key);
+    return { key, d, rows, total: rows.reduce((a,u)=>a+val(u.chain_id,u.amount_atom),0), whales: WHALES.filter(w => w.unlock_date === key && activeIds().includes(w.chain_id)) }; });
+  const max = Math.max(1, ...days.map(x=>x.total));
+  if (!days.some(x => x.key === state.day)) state.day = days.reduce((a,b)=>b.total>a.total?b:a).key;
+  $("#unlockTotalLabel").textContent = fmt(days.reduce((a,x)=>a+x.total,0)) + " σύνολο";
+  const sel = days.find(x=>x.key===state.day);
+  root.innerHTML = `<div class="cal">${days.map(x => `<button class="day ${x.key===state.day?"on":""}" data-d="${x.key}" title="${dayLbl(x.key)} · ${fmt(x.total)}">
+      <span class="wh">${x.whales.length ? "🐋" : ""}</span>
+      <span class="stack" style="height:${x.total ? Math.max(3, x.total/max*130) : 0}px">${IDS.map(id => { const r = x.rows.filter(u=>u.chain_id===id).reduce((a,u)=>a+val(id,u.amount_atom),0); return r ? `<i style="flex:${r};background:${COLOR[id]}"></i>` : ""; }).join("")}</span>
+      <small>${x.d.getDate()}</small></button>`).join("")}</div>
+    <div class="legend">${activeIds().map(id=>`<span><i style="background:${COLOR[id]}"></i>${meta(id).sym}</span>`).join("")}</div>
+    <div class="detail"><div class="dh"><b>${dayLbl(sel.key)}</b><span>${fmt(sel.total)}</span></div>
+      ${sel.rows.map(u=>`<div class="dr"><span><i style="background:${COLOR[u.chain_id]}"></i>${meta(u.chain_id).sym}</span><b>${short(u.amount_atom)} ${meta(u.chain_id).sym}</b></div>`).join("")}
+      ${sel.whales.length ? `<div class="whale-list">${renderDayWhales(sel.whales)}</div>` : ""}</div>`;
+  $$(".day", root).forEach(b => b.onclick = () => { state.day = b.dataset.d; renderUnlockForecast(); });
 }
-
-/* ───────── Whale unbondings (inline expand per day) ───────── */
-let WHALES = [];
 
 const MINTSCAN_CHAIN_PATH = {
   "cosmos": "cosmos",
@@ -2289,147 +1673,34 @@ function renderDayWhales(whales){
       <div class="whale-row ${isHuge ? 'huge' : ''}">
         <span class="whale-icon">${icon}</span>
         <div style="min-width:0">
-          <div class="whale-addr">${addrShort}</div>
-          <a href="${mintscanUrl}" target="_blank" rel="noopener noreferrer" class="whale-mintscan-link">View on Mintscan ↗</a>
+          <div class="whale-addr">${esc(addrShort)}</div>
+          <a href="${esc(mintscanUrl)}" target="_blank" rel="noopener noreferrer" class="whale-mintscan-link">View on Mintscan ↗</a>
         </div>
         <div class="whale-amount">${amtFmt} ${sym}</div>
       </div>`;
   }).join("");
 }
 
-// Click handler για whale toggle buttons (delegated)
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".whale-toggle");
-  if (!btn) return;
-  const date = btn.dataset.date;
-  const exp = document.getElementById(`whale-exp-${date}`);
-  if (!exp) return;
-  const open = exp.style.display !== "none";
-  exp.style.display = open ? "none" : "block";
-  btn.classList.toggle("active", !open);
+/* ───────── wiring ───────── */
+function renderAll(){ renderStats(); renderSignals(); renderMovers(); renderUnlockForecast(); }
+$$("#chainFilter button").forEach(b => b.onclick = () => {
+  $$("#chainFilter button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  state.chain = b.dataset.chain; state.allMovers = false; state.day = null; renderAll();
 });
-
-function emptyState(h, s){
-  return `<div class="empty">
-    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5" stroke-linecap="round"/></svg></div>
-    <div class="h">${h}</div>
-    ${s?`<div class="s">${s}</div>`:""}
-  </div>`;
-}
-
-/* ════════════════════════════════════════════════════════════
-   COPY / TOAST
-═══════════════════════════════════════════════════════════ */
-function copy(text){
-  navigator.clipboard?.writeText(text).then(()=>showToast("Copied address"));
-}
-let toastTimer;
-function showToast(msg){
-  $("#toastMsg").textContent = msg;
-  $("#toast").classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>$("#toast").classList.remove("show"), 1800);
-}
-
-/* ════════════════════════════════════════════════════════════
-   WIRING
-═══════════════════════════════════════════════════════════ */
-// chain filter
-$$("#chainFilter button").forEach(b=>{
-  b.addEventListener("click", ()=>{
-    $$("#chainFilter button").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");
-    state.chain = b.dataset.chain;
-    state.expandedSignal = null;
-    state.moversExpanded = false;
-    renderStats();
-    renderSignals();
-    renderMovers();
-    renderCategoryBreakdown();
-    renderUnlockForecast();
-
-  });
+$$("#periodToggle button").forEach(b => b.onclick = () => {
+  $$("#periodToggle button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  state.period = b.dataset.period; state.allMovers = false; renderAll();
 });
-
-// period toggle (24h / 7d)
-$$("#periodToggle button").forEach(b=>{
-  b.addEventListener("click", ()=>{
-    $$("#periodToggle button").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");
-    state.period = b.dataset.period;
-    state.moversExpanded = false;
-    $("#signalsWindow").textContent = `${state.period} window`;
-    renderStats();
-    renderSignals();
-    renderMovers();
-    renderCategoryBreakdown();
-  });
-});
-
-/* ════════════════════════════════════════════════════════════
-   INIT
-═══════════════════════════════════════════════════════════ */
-// Default state
-state.period = "7d";
-
-// Render αμέσως με placeholder
 renderSignals();
-renderStats();
-
-// Then async-load όλα τα data σε parallel
 (async function loadAll() {
-  await Promise.all([
-    loadBackendSignals(),
-    loadNetworkStats(),
-    loadUnbondings(),
-  ]);
-  
-  const counts = {
-    signals: (BACKEND_SIGNALS || []).length,
-    stats: (NETWORK_STATS || []).length,
-    unbondings: (UNBONDINGS || []).length,
-  };
-  console.log(`[GGWALL] Loaded:`, counts);
-  
-  // Update tracked validators count
-  const trackedEl = $("#trackedCount");
-  if (trackedEl) {
-    // Count distinct validators from movers
-    const allValidators = new Set();
-    (BACKEND_SIGNALS || []).forEach(s => {
-      (s.top_gainers || []).forEach(v => allValidators.add(v.address));
-      (s.top_losers || []).forEach(v => allValidators.add(v.address));
-    });
-    if (NETWORK_STATS) {
-      // Use approx total from chain stats — fallback to fixed
-      trackedEl.textContent = "315"; // total validators tracked
-    }
+  await Promise.all([loadBackendSignals(), loadNetworkStats(), loadUnbondings(), loadPrices()]);
+  if ((NETWORK_STATS || []).length) {
+    $("#chainsCount").textContent = NETWORK_STATS.length;
+    const mins = Math.max(0, Math.round((Date.now() - new Date(NETWORK_STATS[0].snapshot_at).getTime()) / 60000));
+    $(".updated .mono").textContent = mins < 60 ? `${mins}m` : `${Math.floor(mins/60)}h ${mins%60}m`;
   }
-  
-  const chainsEl = $("#chainsCount");
-  if (chainsEl) {
-    const chainCount = (NETWORK_STATS || []).length || 3;
-    chainsEl.textContent = chainCount;
-  }
-  
-  // Update "updated X ago"
-  const updatedEl = document.querySelector(".updated .mono");
-  if (updatedEl && (NETWORK_STATS || []).length > 0) {
-    const latest = NETWORK_STATS[0].snapshot_at;
-    const minsAgo = Math.round((Date.now() - new Date(latest).getTime()) / 60000);
-    if (minsAgo < 1) updatedEl.textContent = "just now";
-    else if (minsAgo < 60) updatedEl.textContent = `${minsAgo}m`;
-    else updatedEl.textContent = `${Math.round(minsAgo/60)}h ${minsAgo%60}m`;
-  }
-  
-  renderStats();
-  renderSignals();
-  renderMovers();
-  renderCategoryBreakdown();
-  renderUnlockForecast();
-
+  renderAll();
 })();
-
 </script>
 </body>
 </html>
