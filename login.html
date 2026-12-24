@@ -3727,10 +3727,9 @@ async function _validateCachedUsersAgainstDB(){
   _checkExistingSession();
 })();
 </script>
-<!-- ══ Christmas decoration (PIN screen only). Follows "Γραφικό κάρτας" from the profile settings ══ -->
+<!-- ══ Christmas decoration (all login screens). Follows "Γραφικό κάρτας" from the profile settings ══ -->
 <style id="gg-xmas-css">
-#gg-xmas{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none;}
-body:has(#screen-returning.active) #gg-xmas{display:block;}
+#gg-xmas{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
 #gg-xmas .snow{position:absolute;inset:0;background-repeat:repeat;background-size:420px 420px;animation:ggxSnow 24s linear infinite;}
 #gg-xmas .snow.near{background-size:560px 560px;animation:ggxSnowNear 17s linear infinite;}
 @keyframes ggxSnow{to{background-position:0 420px;}}
@@ -3742,6 +3741,7 @@ body:has(#screen-returning.active) #gg-xmas{display:block;}
 #gg-xmas .sleigh{position:absolute;top:8vh;left:-320px;width:clamp(150px,15vw,300px);color:#f5c24a;opacity:.85;animation:ggxSleigh 30s linear infinite;}
 @keyframes ggxSleigh{0%{left:-320px;transform:translateY(18px);}20%{transform:translateY(-6px);}42%{left:100%;transform:translateY(12px);}100%{left:100%;}}
 .gg-hat{position:absolute;width:42px;height:36px;pointer-events:none;z-index:2;}
+@media (max-width:700px){#gg-xmas .trees{height:78px;bottom:6px;}#gg-xmas .trees.l{left:-12px;}#gg-xmas .trees.r{right:-12px;}}
 @media (prefers-reduced-motion:reduce){#gg-xmas .snow{animation:none;}#gg-xmas .sleigh{display:none;}}
 </style>
 <script>
