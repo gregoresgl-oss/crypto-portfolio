@@ -3261,7 +3261,11 @@ function _showPinCard(cloudUser){
   var av=cloudUser.avatar||'🧑‍💻',ph=null;
   if(av.startsWith('img:')){ph=av.slice(4);av='🧑‍💻';}
   if(cloudUser.photo_url)ph=cloudUser.photo_url;
-  var merged={id:cloudUser.id,name:cloudUser.name,role:cloudUser.role||'viewer',color:cloudUser.color||'#a5b4fc',avatar:av,photo:ph,email:cloudUser.email||'',initials:(cloudUser.name||'??').slice(0,2).toUpperCase(),pin:idx>=0?users[idx].pin:DEFAULT_PIN,_fromCloud:true,device_verified:true};
+  // cloudUser can also be the cached copy, so never drop a photo we already have
+  var old=idx>=0?users[idx]:{};
+  var purl=cloudUser.photo_url||old.photo_url||null;
+  if(!ph)ph=cloudUser.photo||purl||old.photo||null;
+  var merged={photo_url:purl,id:cloudUser.id,name:cloudUser.name,role:cloudUser.role||'viewer',color:cloudUser.color||'#a5b4fc',avatar:av,photo:ph,email:cloudUser.email||'',initials:(cloudUser.name||'??').slice(0,2).toUpperCase(),pin:idx>=0?users[idx].pin:DEFAULT_PIN,_fromCloud:true,device_verified:true};
   if(idx>=0)users[idx]=merged; else users.push(merged);
   saveUsers(users);
   _selectedUserId=merged.id;

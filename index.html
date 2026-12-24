@@ -2267,7 +2267,10 @@ async function syncUsersFromCloud(){
       if (cur && cur.id === c.id) {
         cur.cosmos_addrs = c.cosmos_addrs || "";
         cur.cardano_addrs = c.cardano_addrs || "";
+        if (ph) { cur.photo = ph; cur.photo_url = c.photo_url || null; }
         sessionStorage.setItem("active_user", JSON.stringify(cur));
+        // show the photo right away, also on a device that did not have it yet
+        if (ph && _user && _user.id === c.id && _user.photo !== ph) { _user.photo = ph; _user.photo_url = cur.photo_url; applyActiveUser(_user); }
       }
     } catch(e) {}
     saveUsers(merged);return true;
@@ -3967,7 +3970,7 @@ async function _saveProfile(){
   var np=(document.getElementById("pr-pin-inp")?.value||"").trim();
   if(nm)u.name=nm;
   if(np&&/^[0-9]{4}$/.test(np))u.pin=_obfPin(np);
-  if(_newPhoto)u.photo=_newPhoto;
+  if(_newPhoto)u.photo=(await _compressAvatar(_newPhoto,200,.85))||_newPhoto;   // small enough for browser storage
   var users=getUsers();var idx=users.findIndex(x=>x.id===u.id);
   if(idx>=0)Object.assign(users[idx],{name:u.name,pin:u.pin,photo:u.photo});
   saveUsers(users);sessionStorage.setItem("active_user",JSON.stringify(u));applyActiveUser(u);
@@ -4541,27 +4544,22 @@ async function _unsubscribePush(){try{var reg=await navigator.serviceWorker.read
 async function _syncUserToCloud(user,forcePhoto){
   if(!user||!user.id)return;
   try{
-    var av=user.avatar||"🧑‍💻",pUrl=user.photo_url||null;
-
-    // Handle photo upload
+    // The photo is written ONLY when the user just picked a new one. The background
+    // sync at startup must not touch it, or it replaces the saved photo with the emoji.
+    var photo={};
     if(forcePhoto&&user.photo&&user.photo.startsWith("data:")){
-      var comp=await _compressAvatar(user.photo,64,.7);
-      if(comp){av="img:"+comp;user.avatar=av;}
-      if(!user.photo_url){
-        var up=await _uploadAvatarToStorage(user.id,user.photo);
-        if(up){user.photo_url=up;pUrl=up;
-          // Persist to localStorage immediately
-          var users=getUsers();var idx=users.findIndex(function(x){return x.id===user.id;});
-          if(idx>=0){users[idx].photo_url=up;saveUsers(users);}
-        }
-      }
-    } else if(user.avatar&&user.avatar.startsWith("img:")){
-      av=user.avatar;
+      var comp=await _compressAvatar(user.photo,128,.8);
+      if(comp)photo.avatar="img:"+comp;
+      var up=await _uploadAvatarToStorage(user.id,user.photo);
+      photo.photo_url=up||null;   // null: an older file must not hide the new photo
+      user.photo_url=up||null;
+      var users=getUsers();var idx=users.findIndex(function(x){return x.id===user.id;});
+      if(idx>=0){users[idx].photo_url=user.photo_url;saveUsers(users);}
+      sessionStorage.setItem("active_user",JSON.stringify(user));
     }
 
     // Try full payload first
-    var payload={id:user.id,name:user.name,role:user.role||"viewer",avatar:av,color:user.color||"#a5b4fc",app_id:"ggwall"};
-    if(pUrl)payload.photo_url=pUrl;
+    var payload=Object.assign({id:user.id,name:user.name,role:user.role||"viewer",color:user.color||"#a5b4fc",app_id:"ggwall"},photo);
     if(user.email)payload.email=user.email;
     // ΣΗΜΑΝΤΙΚΟ: μη στέλνεις cosmos_addrs εδώ — αποθηκεύονται μόνο από _saveWallet
     // Αν υπάρχουν ήδη στο user object, τα συμπεριλαμβάνουμε
