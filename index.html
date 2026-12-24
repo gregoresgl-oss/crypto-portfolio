@@ -1007,6 +1007,16 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .as-val .as-chg{grid-area:chg;justify-self:end;}
 }
 #staking-content{container-type:inline-size;}
+.pf-wrap{container-type:inline-size;flex-shrink:0;}
+.pf-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+.pf-duo>.card{margin:0;min-width:0;}
+.pf-sum .stk-sum{border:0;padding:0;background:none;}
+@container (min-width:1300px){
+.pf-duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.pf-sum{grid-column:1/-1;}
+.pf-duo>#alloc-card{display:flex;flex-direction:column;}
+.pf-duo>#alloc-card .as-row{flex:1;}
+}
 .stk-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.2fr;gap:12px;align-items:center;}
 .stk-h{padding:0 14px 2px 17px;font-size:9px;letter-spacing:2px;color:var(--muted);text-align:right;}
 .stk-row{padding:10px 14px;margin-top:8px;border-radius:12px;border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 45%),var(--inline-tint-soft);}
@@ -2196,10 +2206,12 @@ function _shouldShow(coinId){
   var val=((ud.staked||0)+(ud.liquid||0))*p;
   return val>=_minDisplayEur||_minDisplayEur===0;
 }
-function _fmt(v){if(isNaN(v)||v===null||v===undefined)return"—";v=Number(v);if(Math.abs(v)>=1000)return(v/1000).toFixed(1)+"k€";if(Math.abs(v)>=100)return v.toFixed(0)+"€";if(Math.abs(v)>=1)return v.toFixed(2)+"€";return v.toFixed(4)+"€";}
-function _fmtExact(v){if(isNaN(v)||v===null||v===undefined)return"—";v=Number(v);return v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")+"€";}
-function _fmtP(v){if(!v)return"—";if(v>=1000)return v.toFixed(0)+"€";if(v>=1)return v.toFixed(2)+"€";if(v>=0.01)return v.toFixed(4)+"€";return v.toFixed(6)+"€";}
-function _fmtC(v,s){if(!v)return"—";return v.toFixed(v<0.01?4:2)+" "+(s||"");}
+// one number style for the whole page
+function _num(v,d){return Number(v).toLocaleString('el-GR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function _fmt(v){if(isNaN(v)||v===null||v===undefined)return"—";v=Number(v);if(Math.abs(v)>=1000)return _num((v/1000),1)+"k€";if(Math.abs(v)>=100)return _num(v,0)+"€";if(Math.abs(v)>=1)return _num(v,2)+"€";return _num(v,4)+"€";}
+function _fmtExact(v){if(isNaN(v)||v===null||v===undefined)return"—";v=Number(v);return _num(v,2)+"€";}
+function _fmtP(v){if(!v)return"—";if(v>=1000)return _num(v,0)+"€";if(v>=1)return _num(v,2)+"€";if(v>=0.01)return _num(v,4)+"€";return _num(v,6)+"€";}
+function _fmtC(v,s){if(!v)return"—";return _num(v,v<0.01?4:2)+" "+(s||"");}
 function _esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 
 // ─── applyActiveUser ──────────────────────────────────────────────
@@ -2442,6 +2454,7 @@ function _renderPortfolio(main,right){
     var el=_buildWidget(wid,{total,liquid,staked,rewards,delta24h,pct24h});
     if(el)main.appendChild(el);
   });
+  _pairCards(main);
   // ── RIGHT widgets ──
   if(right){
     right.innerHTML="";
@@ -2467,6 +2480,17 @@ function _hasWidget(id){
   var l=_widgetLayout||DEFAULT_LAYOUT;
   var all=Array.isArray(l)?l.concat(DEFAULT_LAYOUT.right):(l.main||DEFAULT_LAYOUT.main).concat(l.right||DEFAULT_LAYOUT.right);
   return all.indexOf(id)>=0;
+}
+
+function _pairCards(main){
+  var a=main.querySelector(':scope > #alloc-card'),c=main.querySelector(':scope > * > #staking-content'),st=c&&c.parentNode;
+  if(!a||!st||(a.nextElementSibling!==st&&st.nextElementSibling!==a))return;
+  var wrap=document.createElement('div'),duo=document.createElement('div');wrap.className='pf-wrap';duo.className='pf-duo';
+  main.insertBefore(wrap,a.nextElementSibling===st?a:st);wrap.appendChild(duo);
+  var first=a.nextElementSibling===st?a:st;duo.appendChild(first);duo.appendChild(first===a?st:a);
+  // the yearly total spans both columns
+  var sum=st.querySelector('.stk-sum');
+  if(sum){var old=sum.parentNode,box=document.createElement('div');box.className='card pf-sum';box.appendChild(sum);old.remove();duo.appendChild(box);}
 }
 
 function _buildWidget(id,ctx){
@@ -2861,10 +2885,10 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     // Explicit NaN/null/undefined guard — fall back to "—" like _fmt does
     if (v === null || v === undefined || isNaN(v)) return '—';
     v = Number(v);
-    if (v >= 1000)   return (v/1000).toFixed(v >= 10000 ? 0 : 1) + 'k€';
+    if (v >= 1000)   return _num((v/1000),v >= 10000 ? 0 : 1) + 'k€';
     if (v >= 100)    return Math.round(v) + '€';
-    if (v >= 10)     return v.toFixed(0) + '€';
-    return v.toFixed(2) + '€';
+    if (v >= 10)     return _num(v,0) + '€';
+    return _num(v,2) + '€';
   };
   // Money cells: render real values always; blur is purely a CSS class toggle.
   var blurCls = _privacyMode ? ' is-blurred' : '';
@@ -2885,7 +2909,7 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     +     '</div>'
     +     '<div class="hero-delta">'
     +       '<span class="delta-eur gg-money'+blurCls+' '+deltaCls+'">'+deltaSign+_fmt(deltaAbs)+'</span>'
-    +       '<span class="delta-pct '+deltaCls+'">'+pctSign+pctAbs.toFixed(2)+'%</span>'
+    +       '<span class="delta-pct '+deltaCls+'">'+pctSign+_num(pctAbs,2)+'%</span>'
     +       '<span class="delta-suffix">24h</span>'
     +     '</div>'
     +     '<div class="hero-mini-stats" id="hero-mini">'
@@ -2963,7 +2987,7 @@ function _wgtAssets(){
   var el=document.createElement("div");el.className="card as-card";el.id="alloc-card";
   var sym=function(id){return (coinReg[id]&&coinReg[id].sym)||id.toUpperCase();};
   var name=function(id){return (coinReg[id]&&coinReg[id].name)||id;};
-  var chg=function(v){return '<span class="as-chg'+(v<0?' dn':'')+'">'+(v<0?'▼ ':'▲ ')+Math.abs(v).toFixed(2)+'%</span>';};
+  var chg=function(v){return '<span class="as-chg'+(v<0?' dn':'')+'">'+(v<0?'▼ ':'▲ ')+_num(Math.abs(v),2)+'%</span>';};
   var all=activeCoinIds.filter(_shouldShow).map(function(id){
     var ud=userdata[id]||{},raw=(typeof COIN_BRAND!=='undefined'&&COIN_BRAND[id])||'';
     return {id:id,sym:sym(id),val:((ud.staked||0)+(ud.liquid||0))*(prices[id]||0),col:STK_COLORS[sym(id)]||(/^#[0-9a-fA-F]{6}$/.test(raw)?raw:_stkColor(sym(id)))};
@@ -2977,11 +3001,11 @@ function _wgtAssets(){
   }).join('');
   var max=list.length?list[0].val:1;
   el.innerHTML='<div class="as-head"><span class="card-title">ΤΑ ASSETS ΜΟΥ · ΚΑΤΑΝΟΜΗ</span>'+(chips?'<div class="as-mkt">'+chips+'</div>':'')+'</div>'
-    +(total?'<div class="as-stack">'+all.map(function(c){return '<i style="--c:'+c.col+';width:'+(c.val/total*100).toFixed(2)+'%" title="'+_esc(c.sym)+'"></i>';}).join('')+'</div>'
+    +(total?''
     +list.map(function(c){
       return '<div class="as-row" style="--c:'+c.col+'" onclick="_showCoinChart(\''+c.id+'\')">'
         +'<div class="as-coin">'+_asLogo(c.id,c.sym)+'<div style="min-width:0"><div class="asset-name">'+_esc(c.sym)+'</div><div class="asset-sym">'+_esc(name(c.id))+'</div></div></div>'
-        +'<div class="as-bar"><div class="as-track"><i style="width:'+(c.val/max*100).toFixed(1)+'%"></i></div><span class="as-pct">'+(c.val/total*100).toFixed(1)+'%</span></div>'
+        +'<div class="as-bar"><div class="as-track"><i style="width:'+(c.val/max*100).toFixed(1)+'%"></i></div><span class="as-pct">'+_num((c.val/total*100),1)+'%</span></div>'
         +'<div class="as-val"><span class="as-eur">'+_fmt(c.val)+'</span>'+chg(changes[c.id]||0)+'</div>'
         +'<svg class="as-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="rgba(245,194,74,.5)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13 L2 3"/><path d="M2 13 L14 13"/><path d="M5 10 L8 6 L11 9 L13 5"/></svg>'
         +'</div>';
@@ -2997,7 +3021,7 @@ function _buildAllocRows(){
   // colorless bars (see DYM bug: had image URL instead of hex).
   var vals=activeCoinIds.filter(_shouldShow).map((id,i)=>{var ud=userdata[id]||{};var raw=COIN_BRAND[id];var col=(/^#[0-9a-fA-F]{6}$/.test(raw||""))?raw:PAL[i%PAL.length];return{id,sym:coinReg[id]?.sym||id.toUpperCase(),val:((ud.staked||0)+(ud.liquid||0))*(prices[id]||0),col};});
   var tot=vals.reduce((s,v)=>s+v.val,0);if(!tot)return '<div style="font-size:10px;color:var(--muted);text-align:center;padding:8px;">Δεν βρέθηκαν δεδομένα</div>';
-  return vals.sort((a,b)=>b.val-a.val).slice(0,8).map(v=>{var pct=tot?v.val/tot*100:0;return '<div class="alloc-row"><span style="font-size:10px;font-weight:700;width:36px;font-family:JetBrains Mono,monospace;">'+v.sym+'</span><div class="alloc-bar-wrap"><div class="alloc-bar" style="width:'+pct.toFixed(1)+'%;background:'+v.col+'33;border-right:2px solid '+v.col+'"></div></div><span class="alloc-pct">'+pct.toFixed(1)+'%</span></div>';}).join("");
+  return vals.sort((a,b)=>b.val-a.val).slice(0,8).map(v=>{var pct=tot?v.val/tot*100:0;return '<div class="alloc-row"><span style="font-size:10px;font-weight:700;width:36px;font-family:JetBrains Mono,monospace;">'+v.sym+'</span><div class="alloc-bar-wrap"><div class="alloc-bar" style="width:'+pct.toFixed(1)+'%;background:'+v.col+'33;border-right:2px solid '+v.col+'"></div></div><span class="alloc-pct">'+_num(pct,1)+'%</span></div>';}).join("");
 }
 
 function _wgtFearGreed(){
@@ -3039,7 +3063,7 @@ function _buildStakingRows(){
     var logo=logoUrl(s.id);
     var img=logo?'<img class="stk-logo" src="'+logo+'" alt="">':'<span class="stk-logo">'+s.sym.slice(0,2)+'</span>';
     return '<div class="stk-grid stk-row" style="--c:'+_stkColor(s.sym)+'">'
-      +'<div class="stk-coin">'+img+'<div><div><b style="font-size:13px;">'+s.sym+'</b><span class="stk-apr">APR '+s.apr+'%</span></div><div class="stk-sub">'+_fmtC(s.staked,s.sym)+' staked</div></div></div>'
+      +'<div class="stk-coin">'+img+'<div><div><b style="font-size:13px;">'+s.sym+'</b><span class="stk-apr">APR '+Number(s.apr).toLocaleString('el-GR')+'%</span></div><div class="stk-sub">'+_fmtC(s.staked,s.sym)+' staked</div></div></div>'
       +P.map(function(p){
         return '<div class="stk-cell'+(p[1]===365?' y':'')+'"><small>'+p[0]+'</small><b>+'+_stkEur(s.eurDay*p[1])+'</b><span class="stk-sub">+'+_fmtC(s.day*p[1],s.sym)+'</span></div>';
       }).join('')
@@ -3060,7 +3084,7 @@ function _renderMarkets(main,right){
     rows+='<div class="asset-row">'
       +'<div class="asset-logo">'+avHtml+'</div>'
       +'<div style="flex:1;min-width:0;"><div class="asset-name">'+((coinReg[id]&&coinReg[id].sym)||id.toUpperCase())+'</div><div class="asset-sym">'+((coinReg[id]&&coinReg[id].name)||id)+'</div></div>'
-      +'<div class="asset-val"><div class="asset-eur mono">'+_fmtP(p)+'</div><div class="asset-chg mono '+(ch>=0?"text-green":"text-red")+'">'+(ch>=0?"+":"")+ch.toFixed(2)+'%</div></div>'
+      +'<div class="asset-val"><div class="asset-eur mono">'+_fmtP(p)+'</div><div class="asset-chg mono '+(ch>=0?"text-green":"text-red")+'">'+(ch>=0?"+":"")+_num(ch,2)+'%</div></div>'
       +'</div>';
   });
   // ── Discovered tokens — grouped by denom ──────────────────────
@@ -3084,7 +3108,7 @@ function _renderMarkets(main,right){
       var sym=_esc(g.symbol);
       var logo=g.logo_url?('<div style="width:100%;height:100%;border-radius:50%;background:url('+g.logo_url+') center/cover;"></div>'):('<span style="font-size:12px;">🔵</span>');
       var p=prices[g.cg_id||""]||0,ch=changes[g.cg_id||""]||0,wc=g.wallets.length,uid="disc-"+gi;
-      var wRows=g.wallets.map(function(w){return '<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:10px;font-family:JetBrains Mono,monospace;"><span style="color:var(--muted);">'+w.addr.slice(0,12)+'...</span><span>'+w.amount.toFixed(2)+' '+sym+'</span></div>';}).join("");
+      var wRows=g.wallets.map(function(w){return '<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:10px;font-family:JetBrains Mono,monospace;"><span style="color:var(--muted);">'+w.addr.slice(0,12)+'...</span><span>'+_num(w.amount,2)+' '+sym+'</span></div>';}).join("");
       var noPrice='<span style="font-size:8px;background:var(--chip-bg);color:var(--muted);border:1px solid var(--border2);padding:1px 4px;border-radius:3px;font-family:monospace;">no price</span>';
       discRows+='<div class="asset-row" style="background:rgba(245,194,74,.02);cursor:pointer;" onclick="_togDisc(\''+uid+'\')">'
         +'<div class="asset-logo">'+logo+'</div>'
@@ -3095,7 +3119,7 @@ function _renderMarkets(main,right){
           +'</div>'
           +'<div class="asset-sym">'+(g.name||"")+'</div></div>'
         +'<div class="asset-val"><div class="asset-eur mono">'+(p>0?_fmtP(p):"—")+'</div>'
-        +'<div class="asset-chg mono '+(p>0?(ch>=0?"text-green":"text-red"):"")+'">'+( p>0?(ch>=0?"+":"")+ch.toFixed(2)+"%":noPrice)+'</div></div>'
+        +'<div class="asset-chg mono '+(p>0?(ch>=0?"text-green":"text-red"):"")+'">'+( p>0?(ch>=0?"+":"")+_num(ch,2)+"%":noPrice)+'</div></div>'
         +'</div>'
         +'<div id="'+uid+'" style="display:none;padding:6px 14px 10px 58px;background:rgba(96,165,250,.03);border-top:1px solid rgba(96,165,250,.08);">'+wRows+'</div>';
     });
@@ -3221,7 +3245,7 @@ function _adaPool(d){
   var C=2*Math.PI*58, fill=Math.max(0,Math.min(100,sat||0))/100*C;
   var ring='<svg width="140" height="140" viewBox="0 0 150 150" style="flex-shrink:0;"><circle cx="75" cy="75" r="58" fill="none" stroke="rgba(125,140,170,.18)" stroke-width="13"/>'
     +'<circle cx="75" cy="75" r="58" fill="none" stroke="'+col+'" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+fill.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 75 75)"/>'
-    +'<text x="75" y="78" text-anchor="middle" style="fill:var(--cream);font:700 25px \'JetBrains Mono\',monospace;">'+(sat!=null?sat.toFixed(0)+'%':'—')+'</text>'
+    +'<text x="75" y="78" text-anchor="middle" style="fill:var(--cream);font:700 25px \'JetBrains Mono\',monospace;">'+(sat!=null?_num(sat,0)+'%':'—')+'</text>'
     +'<text x="75" y="97" text-anchor="middle" style="fill:var(--muted);font-size:9px;">SATURATION</text></svg>';
   function box(l,v){return '<div style="background:var(--tint-card-bg);border:1px solid var(--tint-card-border);border-radius:10px;padding:10px;"><div style="font-size:9px;color:var(--muted);">'+l+'</div><div class="mono" style="font-size:14px;font-weight:700;color:var(--cream);margin-top:4px;">'+v+'</div></div>';}
   function chip(t,c,bg){return '<span style="display:inline-block;padding:5px 11px;border-radius:20px;font-size:11px;border:1px solid '+c+';color:'+c+';background:'+bg+';">'+t+'</span>';}
@@ -3269,7 +3293,7 @@ function _adaChart(){
   var lo=Math.min.apply(null,v), hi=Math.max.apply(null,v), W=800, H=170;
   var d='M'+v.map(function(x,i){return (i*W/(v.length-1)).toFixed(1)+' '+(H-8-(x-lo)/((hi-lo)||1)*(H-16)).toFixed(1);}).join(' L');
   var ch=(v[v.length-1]/v[0]-1)*100;
-  return '<div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px;"><span>€'+lo.toFixed(4)+' – €'+hi.toFixed(4)+'</span><span class="'+(ch>=0?'text-green':'text-red')+'">'+(ch>=0?'+':'')+ch.toFixed(1)+'% · 30 ημ.</span></div>'
+  return '<div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px;"><span>€'+_num(lo,4)+' – €'+_num(hi,4)+'</span><span class="'+(ch>=0?'text-green':'text-red')+'">'+(ch>=0?'+':'')+_num(ch,1)+'% · 30 ημ.</span></div>'
     +'<svg width="100%" height="170" viewBox="0 0 800 170" preserveAspectRatio="none"><defs><linearGradient id="adaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d9de8" stop-opacity=".35"/><stop offset="1" stop-color="#0d9de8" stop-opacity="0"/></linearGradient></defs>'
     +'<path d="'+d+' L800 170 L0 170Z" fill="url(#adaG)"/><path d="'+d+'" fill="none" stroke="#0d9de8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
 }
@@ -3307,13 +3331,13 @@ function _renderCardano(main,right){
       +'<svg class="ada-orb" viewBox="0 0 400 400">'+orb+'<circle cx="200" cy="200" r="10" fill="#0d9de8"/></svg>'
       +'<div style="position:relative;">'
         +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">'+_adaHead('₳ CARDANO WALLET')+(addr?'<span class="mono" style="font-size:9px;color:var(--muted);">'+_adaEsc(addrShort)+'</span>':'')+'</div>'
-        +'<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;"><span class="mono" style="font-size:44px;font-weight:700;color:var(--cream);">'+_fmtExact(total*p)+'</span><span class="mono '+(ch>=0?'text-green':'text-red')+'" style="font-size:16px;">'+(ch>=0?'▲ +':'▼ ')+ch.toFixed(2)+'%</span></div>'
-        +'<div class="mono" style="font-size:12px;color:var(--muted);">'+total.toFixed(2)+' ADA · €'+p.toFixed(4)+' / ADA</div>'
+        +'<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;"><span class="mono" style="font-size:44px;font-weight:700;color:var(--cream);">'+_fmtExact(total*p)+'</span><span class="mono '+(ch>=0?'text-green':'text-red')+'" style="font-size:16px;">'+(ch>=0?'▲ +':'▼ ')+_num(ch,2)+'%</span></div>'
+        +'<div class="mono" style="font-size:12px;color:var(--muted);">'+_num(total,2)+' ADA · €'+_num(p,4)+' / ADA</div>'
         +'<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(125,140,170,.18);margin:14px 0 10px;max-width:760px;"><u style="width:'+pct(ud.staked||0)+'%;background:linear-gradient(90deg,#1565c0,#0d9de8);"></u><u style="width:'+pct(ud.rewards||0)+'%;min-width:'+(ud.rewards?'4px':'0')+';background:#34d399;"></u></div>'
         +'<div style="display:flex;gap:8px 26px;flex-wrap:wrap;font-size:12px;">'
-          +leg('#0d9de8','Staked',(ud.staked||0).toFixed(2))
-          +leg('#34d399','Rewards','+'+(ud.rewards||0).toFixed(2),' <span class="mono text-green">('+_fmt((ud.rewards||0)*p)+')</span>')
-          +leg('#6b748a','Liquid',(ud.liquid||0).toFixed(2))
+          +leg('#0d9de8','Staked',_num((ud.staked||0),2))
+          +leg('#34d399','Rewards','+'+_num((ud.rewards||0),2),' <span class="mono text-green">('+_fmt((ud.rewards||0)*p)+')</span>')
+          +leg('#6b748a','Liquid',_num((ud.liquid||0),2))
           +(d&&d.withdrawn?leg('#f5c24a','Έχουν αναληφθεί',_adaNum(d.withdrawn,2)):'')
         +'</div>'
       +'</div>'
@@ -3321,7 +3345,7 @@ function _renderCardano(main,right){
     +'<div class="ada-grid">'
       +'<div class="card">'+_adaHead('ΤΟ POOL ΜΟΥ')+_adaPool(d)+'</div>'
       +'<div class="card">'+_adaHead('REWARDS ΑΝΑ EPOCH (ADA)')+_adaBars(d)
-        +'<div style="font-size:11px;color:var(--muted);margin-top:14px;">Εκτίμηση (APR '+apr.toFixed(2)+'%): <b class="mono text-green">+'+_fmt(dailyEur)+'</b> / ημέρα · <b class="mono text-green">+'+_fmt(dailyEur*7)+'</b> / εβδομάδα · <b class="mono text-green">+'+_fmt(dailyEur*365)+'</b> / χρόνο</div></div>'
+        +'<div style="font-size:11px;color:var(--muted);margin-top:14px;">Εκτίμηση (APR '+_num(apr,2)+'%): <b class="mono text-green">+'+_fmt(dailyEur)+'</b> / ημέρα · <b class="mono text-green">+'+_fmt(dailyEur*7)+'</b> / εβδομάδα · <b class="mono text-green">+'+_fmt(dailyEur*365)+'</b> / χρόνο</div></div>'
       +'<div class="card">'+_adaHead('ΤΙΜΗ ADA · 30 ΗΜΕΡΕΣ')+_adaChart()+'</div>'
       +'<div class="card">'+_adaHead('ΤΕΛΕΥΤΑΙΕΣ ΚΙΝΗΣΕΙΣ')+_adaTx()+'</div>'
     +'</div>';
@@ -3378,7 +3402,7 @@ function _refreshUI(){
 function _refreshStakeBadge(){
   var b=document.getElementById("stake-badge");if(!b)return;
   var tot=0;activeCoinIds.forEach(id=>{if(CHAIN_APR[id]&&(userdata[id]?.staked||0)>0){tot+=(userdata[id].staked*CHAIN_APR[id]/100/365)*(prices[id]||0);}});
-  if(tot>0){b.textContent="+"+tot.toFixed(2)+"€/d";b.style.display="";}else b.style.display="none";
+  if(tot>0){b.textContent="+"+_num(tot,2)+"€/d";b.style.display="";}else b.style.display="none";
 }
 
 // ─── Addresses ────────────────────────────────────────────────────
@@ -3627,9 +3651,9 @@ async function loadPortfolioHistory(days){
     if(sp)sp.style.display="none";
     if(_phChart&&typeof _phChart.destroy==="function"){_phChart.destroy();_phChart=null;}
 
-    _phChart=new Chart(canv,{type:"line",data:{labels,datasets:[{data:vals,borderColor:_chartColors().gold,borderWidth:2.5,tension:.4,fill:"origin",backgroundColor:ctx=>{var chart=ctx.chart;var{ctx:cx,chartArea}=chart;if(!chartArea)return null;var cc=_chartColors();var g=cx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);g.addColorStop(0,cc.gradTop);g.addColorStop(0.5,cc.gradMid);g.addColorStop(1,cc.gradBot);return g;},pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:_chartColors().gold}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600,easing:"easeOutQuart"},interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:_chartColors().tooltipBg,titleColor:_chartColors().gold,bodyColor:_chartColors().text,borderColor:_chartColors().goldBorder,borderWidth:1,padding:10,titleFont:{family:"JetBrains Mono",size:10,weight:"600"},bodyFont:{family:"JetBrains Mono",size:11},callbacks:{label:ctx=>{var v=ctx.parsed.y;return Math.round(v).toLocaleString('el-GR')+'€';}}}},layout:{padding:{left:0,right:4,top:5,bottom:0}},scales:{x:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:9,family:"JetBrains Mono"},maxTicksLimit:(function(){var isMobile=window.innerWidth<=860;if(_phDays===1)return isMobile?4:6;if(_phDays<=7)return isMobile?5:7;if(_phDays<=30)return isMobile?5:8;if(_phDays<=60)return isMobile?4:6;if(_phDays<=90)return isMobile?4:6;return isMobile?5:6;})(),maxRotation:0,align:'inner'}},y:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:9,family:"JetBrains Mono"},callback:function(v){var isMobile=window.innerWidth<=860;if(isMobile&&v>=1000)return (v%1000===0)?(v/1000)+'k':(v/1000).toFixed(1)+'k';return Math.round(v).toLocaleString('el-GR')+'€';},maxTicksLimit:5},position:"right"}}}});
+    _phChart=new Chart(canv,{type:"line",data:{labels,datasets:[{data:vals,borderColor:_chartColors().gold,borderWidth:2.5,tension:.4,fill:"origin",backgroundColor:ctx=>{var chart=ctx.chart;var{ctx:cx,chartArea}=chart;if(!chartArea)return null;var cc=_chartColors();var g=cx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);g.addColorStop(0,cc.gradTop);g.addColorStop(0.5,cc.gradMid);g.addColorStop(1,cc.gradBot);return g;},pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:_chartColors().gold}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600,easing:"easeOutQuart"},interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:_chartColors().tooltipBg,titleColor:_chartColors().gold,bodyColor:_chartColors().text,borderColor:_chartColors().goldBorder,borderWidth:1,padding:10,titleFont:{family:"JetBrains Mono",size:10,weight:"600"},bodyFont:{family:"JetBrains Mono",size:11},callbacks:{label:ctx=>{var v=ctx.parsed.y;return Math.round(v).toLocaleString('el-GR')+'€';}}}},layout:{padding:{left:0,right:4,top:5,bottom:0}},scales:{x:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:9,family:"JetBrains Mono"},maxTicksLimit:(function(){var isMobile=window.innerWidth<=860;if(_phDays===1)return isMobile?4:6;if(_phDays<=7)return isMobile?5:7;if(_phDays<=30)return isMobile?5:8;if(_phDays<=60)return isMobile?4:6;if(_phDays<=90)return isMobile?4:6;return isMobile?5:6;})(),maxRotation:0,align:'inner'}},y:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:9,family:"JetBrains Mono"},callback:function(v){var isMobile=window.innerWidth<=860;if(isMobile&&v>=1000)return (v%1000===0)?(v/1000)+'k':_num((v/1000),1)+'k';return Math.round(v).toLocaleString('el-GR')+'€';},maxTicksLimit:5},position:"right"}}}});
 
-    if(vals.length>=2){var first=vals[0],last=vals[vals.length-1],chg=first?(last-first)/first*100:0;var cl=document.getElementById("ph-chg");if(cl){cl.textContent=(chg>=0?"+":"")+chg.toFixed(2)+"%";cl.className="mono "+(chg>=0?"text-green":"text-red");}}
+    if(vals.length>=2){var first=vals[0],last=vals[vals.length-1],chg=first?(last-first)/first*100:0;var cl=document.getElementById("ph-chg");if(cl){cl.textContent=(chg>=0?"+":"")+_num(chg,2)+"%";cl.className="mono "+(chg>=0?"text-green":"text-red");}}
   }catch(e){if(sp)sp.style.display="none";console.warn("[ph]",e.message);}
   _phLoading=false;
 }
@@ -3659,7 +3683,7 @@ async function loadHistoricalData(days){
     var cmpLabels=allTs.map(function(t){var dt=new Date(t);return _cmpRange===1?dt.toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"}):dt.toLocaleDateString("el-GR",{day:"numeric",month:"short"});});
     var isMobile=window.innerWidth<=600;
     var maxTicks=isMobile?(_cmpRange===1?4:_cmpRange<=7?5:_cmpRange<=30?5:6):(_cmpRange===1?6:_cmpRange<=7?7:_cmpRange<=30?8:10);
-    _cmpChart=new Chart(canv,{type:"line",data:{labels:cmpLabels,datasets:datasets},options:{responsive:true,maintainAspectRatio:false,animation:{duration:500,easing:"easeOutQuart"},interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:_chartColors().tooltipBg,titleColor:_chartColors().gold,bodyColor:_chartColors().text,borderColor:_chartColors().goldBorder,borderWidth:1,padding:isMobile?8:10,titleFont:{family:"JetBrains Mono",size:10,weight:"600"},bodyFont:{family:"JetBrains Mono",size:isMobile?10:11},callbacks:{label:function(ctx){var v=ctx.parsed.y;if(v===null||v===undefined)return null;var sign=v>=0?"+":"";return ctx.dataset.label+": "+sign+v.toFixed(2)+"%";}}}},scales:{x:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:isMobile?8:9,family:"JetBrains Mono"},maxTicksLimit:maxTicks,autoSkip:true,maxRotation:0}},y:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:isMobile?8:9,family:"JetBrains Mono"},callback:function(v){return (v>=0?"+":"")+v.toFixed(0)+"%";},maxTicksLimit:isMobile?4:5},position:"right"}}}});
+    _cmpChart=new Chart(canv,{type:"line",data:{labels:cmpLabels,datasets:datasets},options:{responsive:true,maintainAspectRatio:false,animation:{duration:500,easing:"easeOutQuart"},interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:_chartColors().tooltipBg,titleColor:_chartColors().gold,bodyColor:_chartColors().text,borderColor:_chartColors().goldBorder,borderWidth:1,padding:isMobile?8:10,titleFont:{family:"JetBrains Mono",size:10,weight:"600"},bodyFont:{family:"JetBrains Mono",size:isMobile?10:11},callbacks:{label:function(ctx){var v=ctx.parsed.y;if(v===null||v===undefined)return null;var sign=v>=0?"+":"";return ctx.dataset.label+": "+sign+_num(v,2)+"%";}}}},scales:{x:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:isMobile?8:9,family:"JetBrains Mono"},maxTicksLimit:maxTicks,autoSkip:true,maxRotation:0}},y:{grid:{color:_chartColors().grid},ticks:{color:_chartColors().muted,font:{size:isMobile?8:9,family:"JetBrains Mono"},callback:function(v){return (v>=0?"+":"")+_num(v,0)+"%";},maxTicksLimit:isMobile?4:5},position:"right"}}}});
     _buildCmpLegend(datasets);
   }catch(e){console.warn("[cmp]",e.message);}
 }
@@ -3675,7 +3699,7 @@ function _buildCmpLegend(datasets){
     var pill=document.createElement("div");
     pill.className="cmp-pill"+(_cmpVisible[id]?"":" muted");
     pill.dataset.id=id;
-    pill.innerHTML='<span class="cmp-dot" style="background:'+CMP_COLORS[id]+';"></span><span>'+ds.label+'</span><span class="cmp-pct '+pctClass+'">'+sign+lastVal.toFixed(2)+'%</span>';
+    pill.innerHTML='<span class="cmp-dot" style="background:'+CMP_COLORS[id]+';"></span><span>'+ds.label+'</span><span class="cmp-pct '+pctClass+'">'+sign+_num(lastVal,2)+'%</span>';
     pill.addEventListener("click",function(){
       _cmpVisible[id]=!_cmpVisible[id];
       _saveCmpVis();
@@ -4142,7 +4166,7 @@ async function _renderPriceAlerts(){
     let pctClass = 'flat', pctTxt = '—';
     if(pct !== undefined && !isNaN(pct)){
       pctClass = pct > 0.5 ? 'up' : pct < -0.5 ? 'down' : 'flat';
-      pctTxt = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+      pctTxt = (pct >= 0 ? '+' : '') + _num(pct,1) + '%';
     }
     const ring = firedMap[c.id] ? '<span class="ring">🔔</span>' : '';
     return `
@@ -4709,7 +4733,7 @@ function _showCoinChart(coinId){
           +'</div>'
           +'<div style="display:flex;align-items:baseline;gap:7px;margin-top:4px;flex-wrap:wrap;">'
             +'<span style="font-size:24px;font-weight:700;color:var(--text);font-family:\'JetBrains Mono\',monospace;letter-spacing:-.5px;">'+_fmtP(price)+'</span>'
-            +'<span style="font-size:12px;font-weight:600;color:'+(ch>=0?'#7dd67d':'#ff5f6d')+';font-family:\'JetBrains Mono\',monospace;">'+(ch>=0?'+':'')+ch.toFixed(2)+'%</span>'
+            +'<span style="font-size:12px;font-weight:600;color:'+(ch>=0?'#7dd67d':'#ff5f6d')+';font-family:\'JetBrains Mono\',monospace;">'+(ch>=0?'+':'')+_num(ch,2)+'%</span>'
             +'<span style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">24h</span>'
           +'</div>'
         +'</div>'
@@ -4717,7 +4741,7 @@ function _showCoinChart(coinId){
       +(hasHoldings?'<div style="text-align:right;flex-shrink:0;">'
         +'<div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Holdings</div>'
         +'<div style="font-size:16px;font-weight:700;color:#7dd67d;font-family:\'JetBrains Mono\',monospace;">'+_fmtExact(val)+'</div>'
-        +'<div style="font-size:11px;color:var(--muted);font-family:\'JetBrains Mono\',monospace;">'+amt.toFixed(2)+' '+sym+'</div>'
+        +'<div style="font-size:11px;color:var(--muted);font-family:\'JetBrains Mono\',monospace;">'+_num(amt,2)+' '+sym+'</div>'
       +'</div>':'')
       +'<button onclick="document.querySelectorAll(\'.coin-chart-overlay\').forEach(function(el){el.remove();});if(_coinChart){_coinChart.destroy();_coinChart=null;}" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:0;line-height:1;align-self:flex-start;flex-shrink:0;">✕</button>'
     +'</div>'
@@ -4802,7 +4826,7 @@ async function _loadCoinChartData(){
       document.getElementById('cc-low').textContent=_fmtP(lo);
       document.getElementById('cc-high').textContent=_fmtP(hi);
       var ccCh=document.getElementById('cc-change');
-      ccCh.textContent=(changePct>=0?'+':'')+changePct.toFixed(2)+'%';
+      ccCh.textContent=(changePct>=0?'+':'')+_num(changePct,2)+'%';
       ccCh.style.color=changePct>=0?'#7dd67d':'#ff5f6d';
       document.getElementById('cc-avg').textContent=_fmtP(avg);
       // Compute S/R logic:
@@ -4845,14 +4869,14 @@ async function _loadCoinChartData(){
       var resHtml='<div><div style="font-size:9px;color:#ff5f6d;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Resistance</div><div style="display:flex;flex-direction:column;gap:3px;">';
       srLevels.resistance.forEach(function(lv){
         var pct=refP>0?((lv-refP)/refP*100):0;
-        resHtml+='<div style="font-size:11px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;">'+_fmtP(lv)+' <span style="color:var(--muted);font-size:9px;">'+(pct>=0?'+':'')+pct.toFixed(0)+'%</span></div>';
+        resHtml+='<div style="font-size:11px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;">'+_fmtP(lv)+' <span style="color:var(--muted);font-size:9px;">'+(pct>=0?'+':'')+_num(pct,0)+'%</span></div>';
       });
       if(!srLevels.resistance.length)resHtml+='<div style="font-size:11px;color:var(--muted);">—</div>';
       resHtml+='</div></div>';
       var supHtml='<div><div style="font-size:9px;color:#7dd67d;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Support</div><div style="display:flex;flex-direction:column;gap:3px;">';
       srLevels.support.forEach(function(lv){
         var pct=refP>0?((lv-refP)/refP*100):0;
-        supHtml+='<div style="font-size:11px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;">'+_fmtP(lv)+' <span style="color:var(--muted);font-size:9px;">'+pct.toFixed(0)+'%</span></div>';
+        supHtml+='<div style="font-size:11px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;">'+_fmtP(lv)+' <span style="color:var(--muted);font-size:9px;">'+_num(pct,0)+'%</span></div>';
       });
       if(!srLevels.support.length)supHtml+='<div style="font-size:11px;color:var(--muted);">—</div>';
       supHtml+='</div></div>';
@@ -4968,7 +4992,7 @@ async function _loadCoinChartData(){
             ticks:{
               color:_chartColors().muted,
               font:{size:9,family:'JetBrains Mono'},
-              callback:function(v){var isMobile=window.innerWidth<=860;if(isMobile&&v>=1000)return (v%1000===0)?(v/1000)+'k':(v/1000).toFixed(1)+'k';return _fmtP(v);},
+              callback:function(v){var isMobile=window.innerWidth<=860;if(isMobile&&v>=1000)return (v%1000===0)?(v/1000)+'k':_num((v/1000),1)+'k';return _fmtP(v);},
               maxTicksLimit:5,
               padding:2
             },
