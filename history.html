@@ -6,6 +6,32 @@
 <title>GGWALL · History</title>
 
 <!-- ═══ MAINTENANCE CHECK (auto-redirect if active) ═══ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script id="gg-session">
+/* Πριν από κάθε αίτημα στη βάση: αν η σύνδεση έχει λήξει, ανανέωσέ την. */
+(function(){
+  var SB='https://rzrxulubttnjtxziodib.supabase.co', KEY='sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';
+  var orig=window.fetch.bind(window), own=null;
+  function client(){
+    try{ if(typeof _sb!=='undefined') return _sb; }catch(e){}
+    if(!own) own=window.supabase.createClient(SB,KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
+    return own;
+  }
+  window.fetch=async function(input,init){
+    var url=typeof input==='string'?input:String((input&&input.url)||input);
+    if(init&&init.headers&&(url.indexOf(SB+'/rest/')===0||url.indexOf(SB+'/functions/')===0)){
+      try{
+        var h=new Headers(init.headers);
+        if((h.get('Authorization')||'').indexOf('Bearer eyJ')===0){
+          var s=(await client().auth.getSession()).data.session;
+          if(s){ h.set('Authorization','Bearer '+s.access_token); init=Object.assign({},init,{headers:h}); }
+        }
+      }catch(e){ console.warn('[session]',e); }
+    }
+    return orig(input,init);
+  };
+})();
+</script>
 <script>
 (function(){
   if (location.pathname.endsWith('/maintenance.html')) return;
