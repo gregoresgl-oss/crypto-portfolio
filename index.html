@@ -546,6 +546,27 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   --hero-accent-wash: transparent;
 }
 
+/* ── Altseason score (inside hero card, desktop only) ── */
+#hero-alt{position:absolute;top:0;bottom:0;left:350px;right:180px;z-index:2;display:none;container-type:inline-size;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;pointer-events:none;}
+#hero-alt.ready{display:block;}
+#hero-alt .alt-in{height:100%;display:flex;align-items:center;justify-content:center;gap:26px;}
+#hero-alt .alt-label{font-size:11px;font-weight:500;letter-spacing:.22em;color:#8A8A93;white-space:nowrap;}
+#hero-alt .alt-score{font-size:44px;font-weight:300;line-height:1;margin-top:6px;color:var(--text);}
+#hero-alt .alt-score small{font-size:13px;color:#8A8A93;margin-left:3px;}
+#hero-alt .alt-bar{flex:1;max-width:320px;min-width:0;}
+#hero-alt .alt-zone{font-size:10px;letter-spacing:.2em;text-align:right;color:var(--muted);margin-bottom:9px;}
+#hero-alt .alt-track{position:relative;height:5px;border-radius:3px;background:linear-gradient(90deg,#e89444 0 25%,rgba(138,138,147,.28) 25% 75%,#4ade80 75%);}
+#hero-alt .alt-track i{position:absolute;top:-4px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(245,194,74,.45);}
+#hero-alt .alt-ends{display:flex;justify-content:space-between;font-size:9px;color:#8A8A93;margin-top:8px;white-space:nowrap;}
+#hero-alt .alt-fac{display:grid;grid-template-columns:auto 60px 20px;gap:5px 9px;align-items:center;font-size:10px;color:#8A8A93;white-space:nowrap;}
+#hero-alt .alt-fac .t{height:3px;border-radius:2px;background:rgba(138,138,147,.2);}
+#hero-alt .alt-fac .t b{display:block;height:3px;border-radius:2px;background:var(--gold-deep);}
+#hero-alt .alt-fac .v{text-align:right;color:var(--text);}
+@container (max-width:560px){#hero-alt .alt-fac{display:none;}}
+@container (max-width:250px){#hero-alt .alt-bar{display:none;}}
+@container (max-width:130px){#hero-alt .alt-in{display:none;}}
+@media (max-width:860px){#hero-alt.ready{display:none;}}
+
 /* Orbital rings (bottom-right) — echo of GGWALL logo */
 .hero-orbit{
   position:absolute;
@@ -2356,6 +2377,41 @@ function _updatePrivacyIcon(){
   btn.setAttribute('aria-label', _privacyMode ? 'Show amounts' : 'Hide amounts');
 }
 
+// ── Altseason score (row written daily by fetch-altseason) ──
+var _altRow = null, _altAt = 0;
+function _altPaint(box){
+  var r = _altRow;
+  if(!box || !r || r.score === null || r.score === undefined) return;
+  var s = Math.max(0, Math.min(100, Math.round(Number(r.score))));
+  var zone = s >= 75 ? 'ALT SEASON' : (s <= 25 ? 'BITCOIN SEASON' : 'ΟΥΔΕΤΕΡΟ');
+  var fac = [['Εύρος alts',r.breadth],['ETH / BTC',r.ethbtc],['BTC dom.',r.dom],['Stablecoins',r.stables]].map(function(f){
+    var ok = f[1] !== null && f[1] !== undefined;
+    var v = ok ? Math.max(0, Math.min(100, Math.round(Number(f[1])))) : 0;
+    return '<span>'+f[0]+'</span><span class="t"><b style="width:'+v+'%"></b></span><span class="v">'+(ok ? v : '—')+'</span>';
+  }).join('');
+  box.innerHTML = '<div class="alt-in">'
+    + '<div><div class="alt-label">ALTSEASON</div><div class="alt-score">'+s+'<small>/100</small></div></div>'
+    + '<div class="alt-bar"><div class="alt-zone">'+zone+'</div><div class="alt-track"><i style="left:'+s+'%"></i></div>'
+    + '<div class="alt-ends"><span>Bitcoin season</span><span>Alt season</span></div></div>'
+    + '<div class="alt-fac">'+fac+'</div></div>';
+  box.classList.add('ready');
+}
+async function _altFill(card){
+  var box = card.querySelector('#hero-alt');
+  _altPaint(box);
+  if(Date.now() - _altAt < 10*60*1000) return;
+  _altAt = Date.now();
+  try{
+    var res = await fetch(_SB_URL+'/rest/v1/altseason_daily?select=score,breadth,ethbtc,dom,stables,day&order=day.desc&limit=1',{headers:_SB_H,signal:AbortSignal.timeout(7000)});
+    if(!res.ok) return;
+    var rows = await res.json();
+    if(!rows || !rows.length) return;
+    _altRow = rows[0];
+    // the card may have been rebuilt while we were waiting
+    _altPaint(document.getElementById('hero-alt') || box);
+  }catch(e){}
+}
+
 function _wgtHero(total,delta24h,pct24h,liquid,rewards){
   var el=document.createElement("div");
   el.id="hero-card";
@@ -2418,6 +2474,7 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     +     '</div>'
     +   '</div>'
     + '</div>'
+    + '<div id="hero-alt"></div>'
     // Orbital rings (bottom-right) — echo of GGWALL logo, brand-coherent backdrop
     + '<svg class="hero-orbit" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'
     +   '<g fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">'
@@ -2433,6 +2490,7 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     + '</div>'
     // Privacy eye toggle (always visible, top-right of hero)
     + '<button id="hero-eye-btn" onclick="togglePrivacy()" title="Απόκρυψη ποσών" aria-label="Hide amounts" type="button"></button>';
+  _altFill(el);
   // Set initial eye icon state — needs to happen after the button is in DOM
   setTimeout(_updatePrivacyIcon, 0);
   return el;
