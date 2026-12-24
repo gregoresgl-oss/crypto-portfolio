@@ -561,7 +561,7 @@ body::before{
               <div class="chip chip-legend"><span class="chip-dot in"></span>In <b id="chip-in">€0</b></div>
               <div class="chip chip-legend"><span class="chip-dot out"></span>Out <b id="chip-out">€0</b></div>
               <div class="chip chip-legend"><span class="chip-dot rew"></span>Rewards <b id="chip-rew">€0</b></div>
-              <div class="chip chip-legend" id="chip-value-wrap" style="display:none;"><span class="chip-dot val"></span>Αξία <b id="chip-value">€0</b></div>
+              <div class="chip chip-legend" id="chip-value-wrap" style="display:none;"><span class="chip-dot val"></span>Αξία τώρα <b id="chip-value">€0</b></div>
             </div>
           </div>
 
@@ -693,11 +693,13 @@ body::before{
           <button class="tab spam-tab" data-type="spam">Spam <span class="spam-count" id="spam-count">0</span></button>
         </div>
         <div class="fright">
+          <input type="search" class="sel" id="tx-search" placeholder="🔍 Αναζήτηση…" autocomplete="off">
+          <select class="sel" id="coin-sel"><option value="all">Όλα τα coins</option></select>
 <select class="sel" id="period-sel">
             <option value="30">30 ημέρες</option>
             <option value="90">90 ημέρες</option>
             <option value="365">Φέτος</option>
-            <option value="all" selected>Όλα</option>
+            <option value="all" selected>Όλος ο χρόνος</option>
           </select>
         </div>
       </div>
@@ -861,8 +863,8 @@ async function init() {
   await loadCustomNames();
   await loadWallets();
   await loadTransactions();
-  await loadBalanceHistory();
   await loadCurrentPrices();
+  await loadCurrentValue();
   render();
   bindFilters();
 }
@@ -885,83 +887,24 @@ async function loadCurrentPrices() {
 // Φέρνει sparse rows από το view daily_balance_history,
 // τα ομαδοποιεί ανά chain, fill-forward balance & price ανά μέρα,
 // και ενοποιεί σε μία daily total value series.
-async function loadBalanceHistory() {
+// Current wallet value: live balances x live prices (same source as Portfolio)
+async function loadCurrentValue() {
+  state.currentValue = 0;
   try {
-    var res = await fetch(SB_URL + '/rest/v1/daily_balance_history?select=chain_id,day,coin_balance,avg_price_eur&order=day.asc', {headers: SB_H});
-    if (!res.ok) {
-      console.warn('[history] balance view fetch failed:', res.status);
-      state.balanceSeries = [];
-      return;
-    }
+    var uid = encodeURIComponent(state.user.id);
+    var res = await fetch(SB_URL + '/rest/v1/balances_cache?user_id=eq.' + uid + '&select=chain_id,liquid,staked', {headers: SB_H});
+    if (!res.ok) throw new Error('balances ' + res.status);
     var rows = await res.json();
-    if (!rows || !rows.length) {
-      state.balanceSeries = [];
-      console.log('[history] balance series empty');
-      return;
-    }
-
-    // Group by chain
-    var byChain = {};
-    rows.forEach(function(r){
-      if (!byChain[r.chain_id]) byChain[r.chain_id] = [];
-      byChain[r.chain_id].push({
-        day: r.day,
-        balance: parseFloat(r.coin_balance) || 0,
-        price: r.avg_price_eur != null ? parseFloat(r.avg_price_eur) : null
-      });
+    var dres = await fetch(SB_URL + '/rest/v1/discovered_tokens?user_id=eq.' + uid + '&amount=gt.0&select=cg_id,amount', {headers: SB_H});
+    var extra = dres.ok ? await dres.json() : [];
+    var total = 0;
+    (rows || []).forEach(function(r){
+      total += ((parseFloat(r.liquid) || 0) + (parseFloat(r.staked) || 0)) * (state.prices[r.chain_id] || 0);
     });
-
-    // Build full date series from earliest day to today
-    var firstDayStr = rows[0].day;
-    var firstDay = new Date(firstDayStr);
-    var todayStr = localDayKey(new Date());
-
-    var allDays = [];
-    for (var d = new Date(firstDay); d.toISOString().slice(0, 10) <= todayStr; d.setUTCDate(d.getUTCDate() + 1)) {
-      allDays.push(d.toISOString().slice(0, 10));
-    }
-
-    // For each chain, fill-forward balance & price
-    var chainSeries = {};
-    Object.keys(byChain).forEach(function(chainId){
-      var pts = byChain[chainId];
-      var ptMap = {};
-      pts.forEach(function(p){ ptMap[p.day] = p; });
-
-      var lastBalance = 0;
-      var lastPrice = null;
-      var filled = [];
-      allDays.forEach(function(day){
-        if (ptMap[day]) {
-          lastBalance = ptMap[day].balance;
-          if (ptMap[day].price != null) lastPrice = ptMap[day].price;
-        }
-        filled.push({ day: day, balance: lastBalance, price: lastPrice });
-      });
-      chainSeries[chainId] = filled;
-    });
-
-    // Sum across chains per day
-    var totalSeries = allDays.map(function(day, idx){
-      var total = 0;
-      Object.keys(chainSeries).forEach(function(chainId){
-        var pt = chainSeries[chainId][idx];
-        if (pt && pt.price != null) {
-          total += pt.balance * pt.price;
-        }
-      });
-      return { day: day, total_value_eur: total };
-    });
-
-    // Drop leading days where total is 0 (no data yet)
-    var firstNonZero = totalSeries.findIndex(function(p){ return p.total_value_eur > 0; });
-    if (firstNonZero > 0) totalSeries = totalSeries.slice(firstNonZero);
-
-    state.balanceSeries = totalSeries;
-    console.log('[history] balance series built:', totalSeries.length, 'days, latest €' + (totalSeries[totalSeries.length-1] || {}).total_value_eur);
+    (extra || []).forEach(function(t){ total += (parseFloat(t.amount) || 0) * (state.prices[t.cg_id] || 0); });
+    state.currentValue = total;
   } catch(e) {
-    console.error('[history] loadBalanceHistory:', e);
-    state.balanceSeries = [];
+    console.error('[history] loadCurrentValue:', e);
   }
 }
 
@@ -1061,9 +1004,15 @@ async function loadValidators() {
 // ──────────── Load transactions ────────────
 async function loadTransactions() {
   try {
-    var res = await fetch(SB_URL + '/rest/v1/transactions?user_id=eq.' + encodeURIComponent(state.user.id) + '&select=*&order=timestamp.desc&limit=2000', {headers: SB_H});
-    var rows = await res.json();
-    state.transactions = rows || [];
+    var PAGE = 1000, rows = [];
+    for (var off = 0; off < 100000; off += PAGE) {
+      var res = await fetch(SB_URL + '/rest/v1/transactions?user_id=eq.' + encodeURIComponent(state.user.id) + '&select=*&order=timestamp.desc,id.desc&limit=' + PAGE + '&offset=' + off, {headers: SB_H});
+      if (!res.ok) throw new Error('transactions ' + res.status);
+      var part = await res.json();
+      rows = rows.concat(part);
+      if (part.length < PAGE) break;
+    }
+    state.transactions = rows;
     console.log('[history] loaded txs:', state.transactions.length);
 
     // Φέρε το last_seen_tx_at για να υπολογίσουμε νέες tx ανά wallet
@@ -1114,6 +1063,16 @@ function render() {
   renderWallets();
   renderStream();
   renderAverageCost();
+  renderCoinSel();
+}
+function renderCoinSel() {
+  var sel = document.getElementById('coin-sel');
+  var ids = Array.from(new Set(state.transactions.map(function(t){return t.chain_id;}).filter(Boolean))).sort();
+  if (!sel || sel.options.length === ids.length + 1) return;
+  sel.innerHTML = '<option value="all">Όλα τα coins</option>' + ids.map(function(id){
+    var c = CHAIN_INFO[id] || {}; return '<option value="' + escapeHtml(id) + '">' + escapeHtml(c.symbol || id.toUpperCase()) + '</option>';
+  }).join('');
+  sel.value = state.filters.chain || 'all';
 }
 
 function renderHero() {
@@ -1366,30 +1325,11 @@ function renderHeroChart(txs) {
   var valueAreaEl = document.getElementById('hero-value-area');
   var chipValueWrap = document.getElementById('chip-value-wrap');
   var chipValueEl = document.getElementById('chip-value');
-  if (balSeries.length >= 2) {
-    // Adaptive smoothing για την αξία (raw values διατηρούνται για το tooltip)
-    var winVal = smoothingWindow(balSeries.length);
-    var smoothedVals = rollingAvg(balSeries, winVal, function(b){ return b.total_value_eur; });
-    var valueCoords = balSeries.map(function(b, i){
-      var ts = new Date(b.day).getTime();
-      var x = CHART_PAD_L + ((ts - firstTs) / (lastTs - firstTs)) * plotW;
-      x = Math.max(CHART_PAD_L, Math.min(CHART_PAD_L + plotW, x));
-      var y = CHART_PAD_T + plotH - ((smoothedVals[i] - minCum) / rangeCum) * plotH;
-      return { x: x, y: y };
-    });
-    var valLine = catmullRomPath(valueCoords);
-    var valArea = valLine + ' L ' + valueCoords[valueCoords.length-1].x + ',' + (CHART_PAD_T + plotH) + ' L ' + valueCoords[0].x + ',' + (CHART_PAD_T + plotH) + ' Z';
-    valueLineEl.setAttribute('d', valLine);
-    valueAreaEl.setAttribute('d', valArea);
-    if (chipValueWrap && chipValueEl) {
-      var latestVal = balSeries[balSeries.length - 1].total_value_eur;
-      chipValueEl.textContent = '€' + Math.round(latestVal).toLocaleString('el-GR');
-      chipValueWrap.style.display = '';
-    }
-  } else {
-    valueLineEl.setAttribute('d', '');
-    valueAreaEl.setAttribute('d', '');
-    if (chipValueWrap) chipValueWrap.style.display = 'none';
+  valueLineEl.setAttribute('d', '');
+  valueAreaEl.setAttribute('d', '');
+  if (chipValueWrap && chipValueEl) {
+    chipValueEl.textContent = '€' + Math.round(state.currentValue || 0).toLocaleString('el-GR');
+    chipValueWrap.style.display = state.currentValue > 0 ? '' : 'none';
   }
 
   var endC = coords[coords.length-1];
@@ -1875,8 +1815,19 @@ function renderStream() {
 
   var html = '';
 
+  var sumOf = function(list){ return list.reduce(function(a,t){ var nt = normalizeType(t); if(nt === 'redelegate' || nt === 'delegate' || nt === 'undelegate') return a; return a + parseFloat(t.value_eur||0); }, 0); };
+  var maxAbs = Math.max.apply(null, monthOrder.map(function(k){ return Math.abs(sumOf(monthMap[k].txs)); }).concat(1));
+  var lastYear = '';
   monthOrder.forEach(function(mk){
     var m = monthMap[mk];
+    var year = mk.slice(0,4);
+    if (year !== lastYear) {
+      lastYear = year;
+      var yt = [];
+      monthOrder.forEach(function(k){ if (k.slice(0,4) === year) yt = yt.concat(monthMap[k].txs); });
+      var ys = sumOf(yt);
+      html += '<div class="yr"><b>' + year + '</b><i></i><span>' + yt.length.toLocaleString('el-GR') + ' txs</span><strong class="yr-sum" style="color:' + (ys >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (ys >= 0 ? '+' : '−') + '€' + Math.round(Math.abs(ys)).toLocaleString('el-GR') + '</strong></div>';
+    }
     var isOpen = !!state.expandedMonths[mk];
     var totalEur = m.txs.reduce(function(s,t){ var nt = normalizeType(t); if(nt === 'redelegate' || nt === 'delegate' || nt === 'undelegate') return s; return s + parseFloat(t.value_eur||0); }, 0);
     var eurStr = (totalEur >= 0 ? '+' : '−') + '€' + Math.abs(totalEur).toFixed(2);
@@ -1889,8 +1840,9 @@ function renderStream() {
     html += '<span style="font-size:13px;font-weight:600;color:var(--text);">' + m.label + '</span>';
     html += '<span style="font-size:11px;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:10px;">' + m.txs.length + ' txs</span>';
     html += '</div>';
-    html += '<div style="display:flex;align-items:center;gap:10px;">';
-    html += '<span style="font-size:12px;font-weight:500;color:' + eurColor + ';">' + eurStr + '</span>';
+    html += '<div style="display:flex;align-items:center;gap:10px;margin-left:auto;">';
+    html += '<span class="m-bar"><i style="width:' + Math.round(Math.abs(totalEur) / maxAbs * 100) + '%;background:' + eurColor + '"></i></span>';
+    html += '<span class="m-sum" style="font-size:12px;font-weight:600;color:' + eurColor + ';">' + eurStr + '</span>';
     html += '<span style="font-size:14px;color:var(--muted);transform:rotate(' + (isOpen?'180':'0') + 'deg);display:inline-block;transition:transform 0.2s;">▾</span>';
     html += '</div></div>';
 
@@ -2066,6 +2018,11 @@ function applyFilters() {
   var cutoff = f.period === 'all' ? 0 : now - (parseInt(f.period) * 24 * 60 * 60 * 1000);
 
   return state.transactions.filter(function(tx) {
+    if (f.q) {
+      var v = (state.validators && state.validators[tx.counterparty_val]) || {};
+      var ci = CHAIN_INFO[tx.chain_id] || {};
+      if ([tx.amount, tx.counterparty_val, v.moniker, tx.hash, tx.memo, ci.name, ci.symbol].join(' ').toLowerCase().indexOf(f.q) < 0) return false;
+    }
     // Special: 'spam' type filter shows ONLY spam txs
     if (f.type === 'spam') {
       if (!tx.spam_score || tx.spam_score === 0) return false;
@@ -2142,7 +2099,9 @@ function escapeHtml(s) {
 }
 
 function resetFilters() {
-  state.filters = {wallet:'all', type:'all', chain:'all', period:'all'};
+  state.filters = {wallet:'all', type:'all', chain:'all', period:'all', chartRange: state.filters.chartRange};
+  document.getElementById('tx-search').value = '';
+  document.getElementById('coin-sel').value = 'all';
   document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on', t.dataset.type==='all');});
   document.getElementById('period-sel').value = 'all';
   render();
@@ -2159,6 +2118,12 @@ function bindFilters() {
     });
   });
 
+  document.getElementById('coin-sel').addEventListener('change', function(e) { state.filters.chain = e.target.value; render(); });
+  var _sT = null;
+  document.getElementById('tx-search').addEventListener('input', function(e) {
+    clearTimeout(_sT);
+    _sT = setTimeout(function(){ state.filters.q = e.target.value.trim().toLowerCase(); state.expandedMonths = null; render(); }, 250);
+  });
   document.getElementById('period-sel').addEventListener('change', function(e) {
     state.filters.period = e.target.value;
     render();
@@ -2309,7 +2274,7 @@ function renderAverageCost(){
     var nt = normalizeType(tx);
     var isReceive = (nt === 'receive');
     var isReward  = (nt === 'rewards');
-    if(!isReceive && !isReward) return;
+    if(!isReceive || !(parseFloat(tx.value_eur) > 0)) return;
     var amountNum = 0;
     if(tx.amount){
       var parsed = parseFloat(tx.amount.replace(/[^\d.]/g, ''));
@@ -2318,7 +2283,7 @@ function renderAverageCost(){
     if(amountNum <= 0) return;
     if(!chainMap[tx.chain_id]) chainMap[tx.chain_id] = {totalValue:0, totalAmount:0};
     chainMap[tx.chain_id].totalAmount += amountNum;
-    if(isReceive) chainMap[tx.chain_id].totalValue += parseFloat(tx.value_eur || 0);
+    chainMap[tx.chain_id].totalValue += parseFloat(tx.value_eur || 0);
   });
 
   var card = document.getElementById('mo-chips-card');
@@ -2336,40 +2301,74 @@ function renderAverageCost(){
     'akash-network':'AKT', secret:'SCRT', kava:'KAVA'
   };
 
-  var html = '<div style="font-size:11px;color:var(--text-muted);display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:0 12px 8px;border-bottom:0.5px solid var(--border);margin-bottom:4px;">'
-    + '<span>Coin</span><span style="text-align:right;">Μ.Ο.</span><span style="text-align:right;">Τιμή τώρα</span><span style="text-align:right;">P&L</span>'
-    + '</div>';
-  html += '<div style="display:flex;flex-direction:column;gap:4px;">';
-
+  var html = '<div class="mo-head"><span>Τα coins σου</span><small>Μ.Ο. λήψης = μέση τιμή όσων έλαβες (χωρίς rewards)</small></div><div class="mo-grid">';
   chains.forEach(function(chainId){
     var data = chainMap[chainId];
     var avgCost = data.totalAmount > 0 ? data.totalValue / data.totalAmount : 0;
     var currentPrice = (state.prices && state.prices[chainId]) || 0;
     var pnl = avgCost > 0 && currentPrice > 0 ? ((currentPrice - avgCost) / avgCost * 100) : null;
-    var pnlStr = pnl !== null ? (pnl >= 0 ? '+' : '') + pnl.toFixed(1) + '%' : '—';
-    var pnlColor = pnl === null ? 'var(--text-muted)' : pnl >= 0 ? '#1baf7a' : '#e34948';
+    var up = pnl !== null && pnl >= 0;
+    var pnlStr = pnl !== null ? (up ? '+' : '') + pnl.toFixed(1) + '%' : '—';
     var logo = MO_LOGOS[chainId] || '';
     var label = LABELS[chainId] || chainId.toUpperCase();
-    var colors = MO_COLORS[chainId] || {color:'#888', bg:'rgba(136,136,136,0.08)', border:'rgba(136,136,136,0.3)'};
-
-    html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;align-items:center;'
-      + 'padding:8px 12px;border-left:3px solid ' + colors.color + ';border-radius:0 6px 6px 0;'
-      + 'background:' + colors.bg + ';">'
-      + '<div style="display:flex;align-items:center;gap:8px;">'
-      + (logo ? '<img src="' + logo + '" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" onerror="this.style.display=\'none\'">' : '')
-      + '<span style="font-size:13px;color:var(--text-primary);">' + label + '</span>'
-      + '</div>'
-      + '<span style="text-align:right;font-size:13px;color:var(--text-secondary);">€' + avgCost.toFixed(4) + '</span>'
-      + '<span class="as-price" style="text-align:right;font-size:13px;color:var(--text-secondary);">' + (currentPrice > 0 ? '€' + currentPrice.toFixed(4) : '—') + '</span>'
-      + '<span style="text-align:right;font-size:13px;font-weight:500;color:' + pnlColor + ';">' + pnlStr + '</span>'
-      + '</div>';
+    var colors = MO_COLORS[chainId] || {color:'#888'};
+    var w = pnl === null ? 0 : Math.min(50, Math.abs(pnl) / 2);
+    html += '<div class="mo-card" style="--c:' + colors.color + '">'
+      + '<div class="mo-top">' + (logo ? '<img src="' + logo + '" onerror="this.style.display=\'none\'">' : '') + '<b>' + label + '</b>'
+      + '<span class="mo-pnl ' + (pnl === null ? '' : up ? 'up' : 'dn') + '">' + pnlStr + '</span></div>'
+      + '<div class="mo-bar"><i style="' + (up ? 'left:50%' : 'right:50%') + ';width:' + w + '%;background:' + (up ? '#1baf7a' : '#e34948') + '"></i></div>'
+      + '<div class="mo-row"><span>Μ.Ο.<em>' + (avgCost > 0 ? '€' + avgCost.toFixed(4) : '—') + '</em></span>'
+      + '<span>Τώρα<em class="as-price">' + (currentPrice > 0 ? '€' + currentPrice.toFixed(4) : '—') + '</em></span></div></div>';
   });
-
   html += '</div>';
   card.innerHTML = html;
 }
 </script>
 
+<style id="h-v3">
+main>*{max-width:1280px;margin-left:auto;margin-right:auto;}
+/* money figures live in the cards below, not twice */
+.hero-chips .chip:not(#chip-value-wrap){display:none;}
+.count{display:flex;flex-direction:column;}
+.count-sub{order:-1;font-size:21px;font-weight:700;color:var(--tone);margin:0 0 8px;}
+.count:has(.count-sub) .count-top{order:2;margin-top:4px;align-items:center;}
+.count:has(.count-sub) .count-top b{font-size:13px;color:rgba(220,214,255,.55);}
+.count:has(.count-sub) .count-lbl{order:-2;margin:0 0 8px;}
+.count:not(:has(.count-sub)) .count-top{margin-top:22px;}
+.count:not(:has(.count-sub)) .count-lbl{order:-2;margin:0;}
+/* coins */
+.mo-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--text);}
+.mo-head small{font-weight:400;font-size:10.5px;color:var(--muted);}
+.mo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px;}
+.mo-card{border:1px solid var(--line);border-top:2px solid var(--c);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.015);}
+.mo-top{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);}.mo-top img{width:18px;height:18px;border-radius:50%;}
+.mo-pnl{margin-left:auto;font:700 12px "JetBrains Mono",monospace;color:var(--muted);}.mo-pnl.up{color:#1baf7a;}.mo-pnl.dn{color:#e34948;}
+.mo-bar{position:relative;height:4px;border-radius:99px;background:rgba(255,255,255,.06);margin:9px 0;}.mo-bar i{position:absolute;top:0;bottom:0;border-radius:99px;}
+.mo-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);}.mo-row span:last-child{text-align:right;}
+.mo-row em{display:block;font:500 11.5px "JetBrains Mono",monospace;font-style:normal;color:var(--text);margin-top:2px;}
+/* filters stay on screen */
+.filterbar{position:sticky;top:var(--h-top,56px);z-index:20;background:var(--card);backdrop-filter:blur(8px);}
+.fright{display:flex;gap:8px;flex-wrap:wrap;}#tx-search{min-width:190px;cursor:text;}
+/* years and months */
+.yr{display:flex;align-items:center;gap:12px;margin:18px 4px 8px;font-family:"JetBrains Mono",monospace;}
+.yr b{font-size:18px;color:var(--gold);}.yr i{flex:1;height:1px;background:linear-gradient(90deg,rgba(245,194,74,.3),transparent);}
+.yr span{font-size:11px;color:var(--muted);}.yr strong{font-size:14px;}
+.m-bar{width:120px;height:5px;border-radius:99px;background:rgba(255,255,255,.05);display:flex;justify-content:flex-end;overflow:hidden;}.m-sum{min-width:92px;text-align:right;}
+/* one line per transaction on wide screens */
+@media(min-width:1024px){
+  .group{margin-bottom:4px;}.day{margin:10px 6px 6px;}
+  .cards{gap:4px!important;}.tx-card{border-radius:8px;margin-bottom:0;}
+  .tx-main{grid-template-columns:32px 1fr auto;gap:12px;padding:7px 14px;}
+  .tx-icon{width:28px;height:28px;font-size:14px;}
+  .tx-main>div:nth-child(2){display:flex;align-items:center;gap:14px;min-width:0;}
+  .tx-row1{margin:0;flex-wrap:nowrap;gap:10px;order:2;flex:1;min-width:0;}
+  .tx-title{margin:0;font-size:13px;width:170px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;order:1;}
+  .tx-cp{order:3;width:200px;flex-shrink:0;overflow:hidden;white-space:nowrap;}
+  .tx-type{min-width:92px;}.tx-time{margin-left:auto;}
+  .tx-r{flex-direction:row;align-items:center;gap:14px;}.tx-amt{font-size:13px;}.tx-val{font-size:12px;min-width:84px;text-align:right;}
+}
+@media(max-width:560px){.m-bar{display:none;}#tx-search{min-width:0;width:100%;}.filterbar{position:static;}.mo-grid{grid-template-columns:1fr 1fr;}}
+</style>
 <style id="gg-priv-css">html.gg-priv .gg-auto{filter:blur(7px);user-select:none;}</style>
 <script id="gg-priv-js">
 /* Απόκρυψη ποσών: σημαδεύει κάθε στοιχείο που δείχνει ποσό ή ποσότητα coin (όχι τιμές αγοράς και ποσοστά). */
