@@ -562,6 +562,20 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 #hero-alt .alt-fac .t{height:3px;border-radius:2px;background:rgba(138,138,147,.2);}
 #hero-alt .alt-fac .t b{display:block;height:3px;border-radius:2px;background:var(--gold-deep);}
 #hero-alt .alt-fac .v{text-align:right;color:var(--text);}
+/* scales with the free space in the card */
+@container (min-width:561px){
+  #hero-alt .alt-in{width:max(78cqw,540px);margin:0 auto;justify-content:space-between;gap:clamp(24px,3cqw,48px);}
+  #hero-alt .alt-label{font-size:clamp(11px,1cqw,14px);}
+  #hero-alt .alt-score{font-size:clamp(44px,4.6cqw,66px);}
+  #hero-alt .alt-score small{font-size:clamp(13px,1.3cqw,18px);}
+  #hero-alt .alt-bar{max-width:none;}
+  #hero-alt .alt-zone{font-size:clamp(10px,1cqw,14px);}
+  #hero-alt .alt-track{height:clamp(5px,.6cqw,8px);}
+  #hero-alt .alt-track i{width:clamp(13px,1.35cqw,19px);height:clamp(13px,1.35cqw,19px);top:50%;margin:0;transform:translate(-50%,-50%);}
+  #hero-alt .alt-ends{font-size:clamp(9px,.9cqw,12px);}
+  #hero-alt .alt-fac{font-size:clamp(10px,1.05cqw,14px);grid-template-columns:auto clamp(60px,8cqw,130px) 2.2em;gap:clamp(4px,.55cqw,7px) 12px;}
+  #hero-alt .alt-fac .t,#hero-alt .alt-fac .t b{height:clamp(3px,.35cqw,5px);}
+}
 @container (max-width:560px){#hero-alt .alt-fac{display:none;}}
 @container (max-width:250px){#hero-alt .alt-bar{display:none;}}
 @container (max-width:130px){#hero-alt .alt-in{display:none;}}
