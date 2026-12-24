@@ -547,13 +547,16 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 }
 
 /* ── Altseason score (inside hero card, desktop only) ── */
-#hero-alt{position:absolute;top:0;bottom:0;left:350px;right:180px;z-index:2;display:none;container-type:inline-size;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;pointer-events:none;}
+.hero-top{display:flex;align-items:center;gap:14px;}
+.hero-top #hero-eye-btn{position:static;flex:none;}
+.hero-top #hero-unbond-pill{margin-left:-4px;}
+#hero-alt{position:absolute;top:0;bottom:0;left:390px;right:28px;z-index:2;display:none;container-type:inline-size;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;pointer-events:none;}
 #hero-alt.ready{display:block;}
-#hero-alt .alt-in{height:100%;display:flex;align-items:center;justify-content:center;gap:26px;}
+#hero-alt .alt-in{height:100%;display:flex;align-items:center;justify-content:flex-end;gap:26px;}
 #hero-alt .alt-label{font-size:11px;font-weight:500;letter-spacing:.22em;color:#8A8A93;white-space:nowrap;}
 #hero-alt .alt-score{font-size:44px;font-weight:300;line-height:1;margin-top:6px;color:var(--text);}
 #hero-alt .alt-score small{font-size:13px;color:#8A8A93;margin-left:3px;}
-#hero-alt .alt-bar{flex:1;max-width:320px;min-width:0;}
+#hero-alt .alt-bar{flex:0 1 320px;min-width:0;}
 #hero-alt .alt-zone{font-size:10px;letter-spacing:.2em;text-align:right;color:var(--muted);margin-bottom:9px;}
 #hero-alt .alt-track{position:relative;height:5px;border-radius:3px;background:linear-gradient(90deg,#e89444 0 25%,rgba(138,138,147,.28) 25% 75%,#4ade80 75%);}
 #hero-alt .alt-track i{position:absolute;top:-4px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(245,194,74,.45);}
@@ -562,20 +565,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 #hero-alt .alt-fac .t{height:3px;border-radius:2px;background:rgba(138,138,147,.2);}
 #hero-alt .alt-fac .t b{display:block;height:3px;border-radius:2px;background:var(--gold-deep);}
 #hero-alt .alt-fac .v{text-align:right;color:var(--text);}
-/* scales with the free space in the card */
-@container (min-width:561px){
-  #hero-alt .alt-in{width:max(78cqw,540px);margin:0 auto;justify-content:space-between;gap:clamp(24px,3cqw,48px);}
-  #hero-alt .alt-label{font-size:clamp(11px,1cqw,14px);}
-  #hero-alt .alt-score{font-size:clamp(44px,4.6cqw,66px);}
-  #hero-alt .alt-score small{font-size:clamp(13px,1.3cqw,18px);}
-  #hero-alt .alt-bar{max-width:none;}
-  #hero-alt .alt-zone{font-size:clamp(10px,1cqw,14px);}
-  #hero-alt .alt-track{height:clamp(5px,.6cqw,8px);}
-  #hero-alt .alt-track i{width:clamp(13px,1.35cqw,19px);height:clamp(13px,1.35cqw,19px);top:50%;margin:0;transform:translate(-50%,-50%);}
-  #hero-alt .alt-ends{font-size:clamp(9px,.9cqw,12px);}
-  #hero-alt .alt-fac{font-size:clamp(10px,1.05cqw,14px);grid-template-columns:auto clamp(60px,8cqw,130px) 2.2em;gap:clamp(4px,.55cqw,7px) 12px;}
-  #hero-alt .alt-fac .t,#hero-alt .alt-fac .t b{height:clamp(3px,.35cqw,5px);}
-}
 @container (max-width:560px){#hero-alt .alt-fac{display:none;}}
 @container (max-width:250px){#hero-alt .alt-bar{display:none;}}
 @container (max-width:130px){#hero-alt .alt-in{display:none;}}
@@ -2461,7 +2450,15 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     +     '<span>ΣΥΝΟΛΙΚΗ ΑΞΙΑ</span><span class="sep">·</span><span>EUR</span>'
     +   '</div>'
     +   '<div>'
+    +     '<div class="hero-top">'
     +     '<div class="hero-value gg-money'+blurCls+'" id="hero-total">'+_fmtExact(total)+'</div>'
+    // Privacy eye toggle + unbonding pill, right beside the total
+    + '<button id="hero-eye-btn" onclick="togglePrivacy()" title="Απόκρυψη ποσών" aria-label="Hide amounts" type="button"></button>'
+    + '<div id="hero-unbond-pill" onclick="_showUnbondDetail()" style="display:none;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:5px 8px;border-radius:6px;cursor:pointer;font-size:11px;color:#8A8A93;transition:background .2s,border-color .2s;">'
+    +   '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="opacity:.8;"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.5V8L10.5 9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
+    +   '<span id="hero-unbond-count">0</span>'
+    + '</div>'
+    +     '</div>'
     +     '<div class="hero-delta">'
     +       '<span class="delta-eur gg-money'+blurCls+' '+deltaCls+'">'+deltaSign+_fmt(deltaAbs)+'</span>'
     +       '<span class="delta-pct '+deltaCls+'">'+pctSign+pctAbs.toFixed(2)+'%</span>'
@@ -2496,14 +2493,7 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     +     '<circle cx="380" cy="240" r="140"/>'
     +     '<circle cx="380" cy="240" r="200"/>'
     +   '</g>'
-    + '</svg>'
-    // Unbonding pill (top-right corner, hidden by default — toggled by checkUnbonding())
-    + '<div id="hero-unbond-pill" onclick="_showUnbondDetail()" style="display:none;position:absolute;top:18px;right:52px;z-index:3;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:5px 8px;border-radius:6px;cursor:pointer;font-size:11px;color:#8A8A93;transition:background .2s,border-color .2s;">'
-    +   '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="opacity:.8;"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.5V8L10.5 9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-    +   '<span id="hero-unbond-count">0</span>'
-    + '</div>'
-    // Privacy eye toggle (always visible, top-right of hero)
-    + '<button id="hero-eye-btn" onclick="togglePrivacy()" title="Απόκρυψη ποσών" aria-label="Hide amounts" type="button"></button>';
+    + '</svg>';
   _altFill(el);
   // Set initial eye icon state — needs to happen after the button is in DOM
   setTimeout(_updatePrivacyIcon, 0);
