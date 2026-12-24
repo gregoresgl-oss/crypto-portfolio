@@ -778,6 +778,20 @@ body::before {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 </style>
+<style id="gg-nav-css">
+.gg-sidebar-item:not(.active),.gg-sidebar-item:not(.active) svg,.nav-btn:not(.active),.nav-btn:not(.active) svg{color:rgba(231,228,216,.68)!important;opacity:1!important}
+.gg-sidebar-item:not(.active):hover,.gg-sidebar-item:not(.active):hover svg,.nav-btn:not(.active):hover,.nav-btn:not(.active):hover svg{color:#f5f2e8!important}
+.gg-sidebar-item.active,.gg-sidebar-item.active svg,.nav-btn.active,.nav-btn.active svg{color:#fcd87a!important}
+.gg-sidebar-item.active,.nav-btn.active{font-weight:800!important;background:rgba(232,184,74,.13);border-color:rgba(232,184,74,.3);animation:ggnav 2.4s ease-in-out infinite}
+.gg-sidebar-item.active svg,.nav-btn.active svg{stroke-width:2.6}
+.nav-btn.active span{color:#fcd87a}
+[data-theme="light"] .nav-btn.active span{color:#7a591b}
+@keyframes ggnav{0%,100%{box-shadow:0 0 0 1px rgba(245,194,74,.35),0 0 4px rgba(245,194,74,.10)}50%{box-shadow:0 0 0 1px rgba(245,194,74,.85),0 0 16px rgba(245,194,74,.40)}}
+[data-theme="light"] .gg-sidebar-item:not(.active),[data-theme="light"] .gg-sidebar-item:not(.active) svg,[data-theme="light"] .nav-btn:not(.active),[data-theme="light"] .nav-btn:not(.active) svg{color:rgba(60,52,38,.72)!important}
+[data-theme="light"] .gg-sidebar-item:not(.active):hover,[data-theme="light"] .gg-sidebar-item:not(.active):hover svg,[data-theme="light"] .nav-btn:not(.active):hover,[data-theme="light"] .nav-btn:not(.active):hover svg{color:#2a2418!important}
+[data-theme="light"] .gg-sidebar-item.active,[data-theme="light"] .gg-sidebar-item.active svg,[data-theme="light"] .nav-btn.active,[data-theme="light"] .nav-btn.active svg{color:#7a591b!important}
+@media(prefers-reduced-motion:reduce){.gg-sidebar-item.active,.nav-btn.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}
+</style>
 </head>
 <body>
 
@@ -813,11 +827,11 @@ body::before {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12 a9 9 0 1 1 -9 -9"/><path d="M21 12 h-9 V3"/></svg>
       <span>Portfolio</span>
     </a>
-    <a class="gg-sidebar-item" href="index.html">
+    <a class="gg-sidebar-item" href="index.html#markets">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 L9 11 L13 14 L21 5"/><polyline points="15,5 21,5 21,11"/></svg>
       <span>Markets</span>
     </a>
-    <a class="gg-sidebar-item" href="index.html">
+    <a class="gg-sidebar-item" href="index.html#staking">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V7 a4 4 0 0 1 8 0 v4"/><path d="M10 16 l2 -2 l2 2"/><path d="M12 14 v4"/></svg>
       <span>Staking</span>
     </a>
@@ -838,11 +852,11 @@ body::before {
   
   <div class="gg-sidebar-section">
     <div class="gg-sidebar-label">Wallet</div>
-    <a class="gg-sidebar-item" href="index.html">
+    <a class="gg-sidebar-item" href="index.html#cosmos">
       <svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="10" ry="4" stroke="currentColor" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" stroke="currentColor" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
       <span>Cosmos</span>
     </a>
-    <a class="gg-sidebar-item" href="index.html">
+    <a class="gg-sidebar-item" href="index.html#cardano">
       <svg viewBox="0 0 24 24" fill="#3CC8C8" stroke="none"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="4.5" r="1.3"/><circle cx="12" cy="19.5" r="1.3"/><circle cx="5.5" cy="8.25" r="1.3"/><circle cx="18.5" cy="8.25" r="1.3"/><circle cx="5.5" cy="15.75" r="1.3"/><circle cx="18.5" cy="15.75" r="1.3"/></svg>
       <span>Cardano</span>
     </a>
@@ -919,7 +933,7 @@ body::before {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12 a9 9 0 1 1 -9 -9"/><path d="M21 12 h-9 V3"/></svg>
       <span>Portfolio</span>
     </a>
-    <a class="nav-btn" href="index.html" aria-label="Markets">
+    <a class="nav-btn" href="index.html#markets" aria-label="Markets">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 L9 11 L13 14 L21 5"/><polyline points="15,5 21,5 21,11"/></svg>
       <span>Markets</span>
     </a>

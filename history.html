@@ -420,11 +420,14 @@ body::before{
 }
 </style>
 <style id="gg-nav-css">
-.nav-item:not(.active),.nav-item:not(.active) svg,.bnav-item:not(.active),.bnav-item:not(.active) svg{color:rgba(255,128,136,.7)!important;opacity:1!important}
-.nav-item.active,.bnav-item.active{color:#fcd87a!important;font-weight:800!important;animation:ggnav 2.4s ease-in-out infinite}
-.nav-item.active svg,.bnav-item.active svg{color:#fcd87a!important;stroke-width:2.6}
+.nav-item:not(.active),.nav-item:not(.active) svg,.bnav-item:not(.active),.bnav-item:not(.active) svg{color:rgba(231,228,216,.68)!important;opacity:1!important}
+.nav-item:not(.active):hover,.nav-item:not(.active):hover svg,.bnav-item:not(.active):hover,.bnav-item:not(.active):hover svg{color:#f5f2e8!important}
+.nav-item.active,.nav-item.active svg,.bnav-item.active,.bnav-item.active svg{color:#fcd87a!important}
+.nav-item.active,.bnav-item.active{font-weight:800!important;background:rgba(232,184,74,.13);border-color:rgba(232,184,74,.3);animation:ggnav 2.4s ease-in-out infinite}
+.nav-item.active svg,.bnav-item.active svg{stroke-width:2.6}
 @keyframes ggnav{0%,100%{box-shadow:0 0 0 1px rgba(245,194,74,.35),0 0 4px rgba(245,194,74,.10)}50%{box-shadow:0 0 0 1px rgba(245,194,74,.85),0 0 16px rgba(245,194,74,.40)}}
-[data-theme="light"] .nav-item:not(.active),[data-theme="light"] .nav-item:not(.active) svg,[data-theme="light"] .bnav-item:not(.active),[data-theme="light"] .bnav-item:not(.active) svg{color:#a8545c!important}
+[data-theme="light"] .nav-item:not(.active),[data-theme="light"] .nav-item:not(.active) svg,[data-theme="light"] .bnav-item:not(.active),[data-theme="light"] .bnav-item:not(.active) svg{color:rgba(60,52,38,.72)!important}
+[data-theme="light"] .nav-item:not(.active):hover,[data-theme="light"] .nav-item:not(.active):hover svg,[data-theme="light"] .bnav-item:not(.active):hover,[data-theme="light"] .bnav-item:not(.active):hover svg{color:#2a2418!important}
 [data-theme="light"] .nav-item.active,[data-theme="light"] .nav-item.active svg,[data-theme="light"] .bnav-item.active,[data-theme="light"] .bnav-item.active svg{color:#7a591b!important}
 @media(prefers-reduced-motion:reduce){.nav-item.active,.bnav-item.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}
 </style>
