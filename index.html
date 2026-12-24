@@ -1509,7 +1509,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
           <div>
             <label style="display:block;font-size:10px;font-weight:600;letter-spacing:0.5px;color:var(--label-text);margin-bottom:7px;text-transform:uppercase;">Γραφικό κάρτας</label>
             <select class="inp" id="pr-deco" onchange="_setDeco(this.value)" style="width:100%;padding:11px 13px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:9px;color:inherit;">
-              <option value="auto">Αυτόματο (Χριστούγεννα 1/12 – 6/1)</option>
+              <option value="auto">Αυτόματο (ανά εποχή)</option>
               <option value="normal">Κανονικό</option>
               <option value="xmas">Χριστουγεννιάτικο</option>
               <option value="off">Χωρίς γραφικό</option>
@@ -2479,7 +2479,7 @@ function _updatePrivacyIcon(){
 
 // ── Hero decoration: auto | normal | xmas | off (per device) ──
 function _decoMode(){
-  try{ return localStorage.getItem('ggwall_hero_deco') || 'auto'; }catch(e){ return 'auto'; }
+  try{ return localStorage.getItem('ggwall_deco_v2') || 'auto'; }catch(e){ return 'auto'; }
 }
 function _isXmas(){
   var m = _decoMode();
@@ -2520,7 +2520,7 @@ function _applyDeco(card){
   }
 }
 function _setDeco(v){
-  try{ localStorage.setItem('ggwall_hero_deco', v); }catch(e){}
+  try{ localStorage.setItem('ggwall_deco_v2', v); }catch(e){}
   _applyDeco();
 }
 
