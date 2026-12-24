@@ -3727,5 +3727,78 @@ async function _validateCachedUsersAgainstDB(){
   _checkExistingSession();
 })();
 </script>
+<!-- ══ Christmas decoration (PIN screen only). Follows "Γραφικό κάρτας" from the profile settings ══ -->
+<style id="gg-xmas-css">
+#gg-xmas{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none;}
+body:has(#screen-returning.active) #gg-xmas{display:block;}
+#gg-xmas .snow{position:absolute;inset:0;background-repeat:repeat;background-size:420px 420px;animation:ggxSnow 24s linear infinite;}
+#gg-xmas .snow.near{background-size:560px 560px;animation:ggxSnowNear 17s linear infinite;}
+@keyframes ggxSnow{to{background-position:0 420px;}}
+@keyframes ggxSnowNear{to{background-position:0 560px;}}
+#gg-xmas .hills{position:absolute;left:0;bottom:0;width:100%;height:11vh;}
+#gg-xmas .trees{position:absolute;bottom:14px;height:clamp(90px,20vh,280px);fill:#2f7a50;opacity:.95;}
+#gg-xmas .trees.l{left:1.5vw;}
+#gg-xmas .trees.r{right:1.5vw;transform:scaleX(-1);}
+#gg-xmas .sleigh{position:absolute;top:8vh;left:-320px;width:clamp(150px,15vw,300px);color:#f5c24a;opacity:.85;animation:ggxSleigh 30s linear infinite;}
+@keyframes ggxSleigh{0%{left:-320px;transform:translateY(18px);}20%{transform:translateY(-6px);}42%{left:100%;transform:translateY(12px);}100%{left:100%;}}
+.gg-hat{position:absolute;width:42px;height:36px;pointer-events:none;z-index:2;}
+@media (prefers-reduced-motion:reduce){#gg-xmas .snow{animation:none;}#gg-xmas .sleigh{display:none;}}
+</style>
+<script>
+(function(){
+  try{
+    var mode='auto';
+    try{ mode=localStorage.getItem('ggwall_hero_deco')||'auto'; }catch(e){}
+    var d=new Date();
+    var season=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+    if(!(mode==='xmas'||(mode==='auto'&&season))) return;
+
+    function flakes(n,size,rMin,rMax){
+      var c='';
+      for(var i=0;i<n;i++){
+        var r=rMin+Math.random()*(rMax-rMin);
+        c+='<circle cx="'+(r+Math.random()*(size-2*r)).toFixed(0)+'" cy="'+(r+Math.random()*(size-2*r)).toFixed(0)+'" r="'+r.toFixed(1)+'" fill="white" opacity="'+(0.25+Math.random()*0.5).toFixed(2)+'"/>';
+      }
+      return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'">'+c+'</svg>')+'")';
+    }
+    var trees='<path d="M130 10 164 70H96ZM130 52 180 130H80ZM130 100 198 200H62Z"/><rect x="123" y="200" width="14" height="16" fill="#6b4f24"/>'
+      +'<path d="M45 80 66 120H24ZM45 108 76 160H14ZM45 140 86 208H4Z" opacity=".65"/>'
+      +'<path d="M212 98 231 132H193ZM212 122 240 170H184ZM212 150 250 212H174Z" opacity=".75"/>';
+    function deer(x,y){
+      return '<g transform="translate('+x+' '+y+')"><ellipse rx="9" ry="4"/><path d="M6 -2 13 -9 17 -7 11 1Z"/>'
+        +'<path d="M13 -9 11 -15M15 -9 18 -15M-6 2 -11 10M5 3 11 10" stroke="currentColor" stroke-width="1.3" fill="none"/></g>';
+    }
+    var el=document.createElement('div');
+    el.id='gg-xmas';
+    el.setAttribute('aria-hidden','true');
+    el.innerHTML='<div class="snow"></div><div class="snow near"></div>'
+      +'<svg class="hills" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0 100V35Q160-5 330 45T670 38T1000 25V100Z" fill="rgba(223,232,245,.18)"/><path d="M0 100V70Q230 35 500 75T1000 62V100Z" fill="rgba(238,243,251,.22)"/></svg>'
+      +'<svg class="trees l" viewBox="0 0 254 216">'+trees+'</svg><svg class="trees r" viewBox="0 0 254 216">'+trees+'</svg>'
+      +'<svg class="sleigh" viewBox="0 0 135 40" fill="currentColor"><path d="M4 14q0 16 16 16h12v-9H20q-6 0-8-9Z"/><circle cx="24" cy="14" r="5"/><path d="M0 34h38" stroke="currentColor" stroke-width="1.6"/><path d="M32 22 108 17" stroke="currentColor" stroke-width=".8"/>'
+      +deer(55,24)+deer(84,21)+deer(113,18)+'</svg>';
+    el.querySelector('.snow').style.backgroundImage=flakes(34,420,0.8,1.8);
+    el.querySelector('.snow.near').style.backgroundImage=flakes(20,560,1.6,3);
+    var page=document.querySelector('.gg-page');
+    page.parentNode.insertBefore(el,page);
+
+    // Santa hat on the avatar
+    var row=document.getElementById('pin-user-row');
+    if(row){
+      row.style.position='relative';
+      var av=document.getElementById('pin-avatar');
+      row.insertAdjacentHTML('beforeend','<svg class="gg-hat" aria-hidden="true" viewBox="0 0 60 52"><path d="M8 36Q14 4 46 8Q58 12 55 30Q46 16 40 20L46 36Z" fill="#d23b46"/><rect x="4" y="33" width="46" height="11" rx="5.5" fill="#f4f6fb"/><circle cx="54" cy="31" r="6" fill="#f4f6fb"/></svg>');
+      var hat=row.querySelector('.gg-hat');
+      var place=function(){
+        if(!av.offsetWidth) return;
+        hat.style.left=(av.offsetLeft-4)+'px';
+        hat.style.top=(av.offsetTop-20)+'px';
+        hat.style.transform='rotate(-18deg)';
+      };
+      if(window.ResizeObserver) new ResizeObserver(place).observe(row);
+      place();
+    }
+  }catch(e){ console.warn('[xmas]',e); }
+})();
+</script>
 </body>
 </html>
