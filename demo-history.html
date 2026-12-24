@@ -88,7 +88,7 @@
     prices_cache:Object.keys(PRICE).map(function(c){return{coin_id:c,price_eur:PRICE[c][0],symbol:SYM[c]||null,logo_url:null,change_24h:PRICE[c][1],updated_at:new Date().toISOString()};}),
     wallet_names:[{user_id:UID,base_id:W1.slice(0,Math.min(20,W1.length-6)),custom_name:'Main',color:'#9f73ff'},{user_id:UID,base_id:W2.slice(0,Math.min(20,W2.length-6)),custom_name:'Cold storage',color:'#64c8ff'},{user_id:UID,base_id:ADA.slice(5,25),custom_name:'Cardano',color:'#2a9df4'}],
     validators_cache:VALS,validator_quality_cache:QUAL,
-    unbonding_cache:[{user_id:UID,chain_id:'osmosis',validator:'demovaloper2',amount:3000,status:'unbonding',completion_time:new Date(NOW+6*DAY).toISOString()},{user_id:UID,chain_id:'cosmos',validator:'demovaloper1',amount:125,status:'unbonding',completion_time:new Date(NOW+17*DAY).toISOString()}],
+    unbonding_cache:[{user_id:UID,chain_id:'osmosis',validator:'demovaloper2',address:ad('osmosis'),amount:3000,status:'unbonding',completion_time:new Date(NOW+6*DAY).toISOString()},{user_id:UID,chain_id:'cosmos',validator:'demovaloper1',address:ad('cosmos'),amount:125,status:'unbonding',completion_time:new Date(NOW+17*DAY).toISOString()}],
     altseason_daily:[{day:new Date().toISOString().slice(0,10),score:58,breadth:62,ethbtc:61,dom:55,stables:49,details:{beat:31,of:50,ethbtc_change:7.7,dom_change:-.8,stables_change:.1,mine:{cosmos:8.4,cardano:4.1,osmosis:-6.2,'saga-2':-18.5,'juno-network':-11,dymension:12.3,celestia:19.6}}}],
     cardano_info:[{user_id:UID,address:ADA,updated_at:new Date().toISOString(),data:{stake_address:'stake1demo',pool_id:'pool1demo000000000000',drep:'drep_always_abstain',withdrawn:1552.4,apr:2.74,epoch_no:600,epoch_end:Math.floor(NOW/1000)+205000,
       pool:{ticker:'DEMO',name:'Demo Stake Pool',homepage:'',margin:.02,fixed_cost:170,saturation:54,delegators:1284,blocks:2047,status:'registered'},
@@ -144,7 +144,8 @@
     if(ev.target.closest&&ev.target.closest('.gg-off')){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');return;}
     var el=ev.target.closest&&ev.target.closest('[onclick]');if(!el)return;
     var f=el.getAttribute('onclick')||'';
-    if(/_doLogout/.test(f)){ev.stopPropagation();ev.preventDefault();location.href='login.html';}
+    if(/_openVersionModal/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');}
+    else if(/_doLogout/.test(f)){ev.stopPropagation();ev.preventDefault();location.href='login.html';}
     else if(/_saveProfile|_saveWallet|_toggleNotifMaster|_togglePricePulses|_toggleOpenNotify|saveWalletName|resetWalletName|_pwaInstall/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');}
   },true);
   document.addEventListener('click',function(ev){
@@ -535,6 +536,7 @@ body::before{
   .tx-time{margin-left:0;width:100%;text-align:right;}
 }
 </style>
+<style>.copy-btn.exp-btn{width:auto;height:auto;white-space:nowrap;line-height:1.4;gap:6px}</style>
 </head>
 <body>
 
@@ -1910,9 +1912,10 @@ function renderStream() {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
       var txt = btn.dataset.copy;
+      var label = btn.dataset.label || (btn.dataset.label = btn.textContent);
       navigator.clipboard.writeText(txt).then(function() {
         btn.textContent = '✓';
-        setTimeout(function(){btn.textContent = '⎘';}, 1200);
+        setTimeout(function(){btn.textContent = label;}, 1200);
       });
     });
   });
