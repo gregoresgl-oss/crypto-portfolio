@@ -3788,7 +3788,7 @@ async function _validateCachedUsersAgainstDB(){
 .gg-xm .trees.r{right:1.5vw;transform:scaleX(-1);}
 .gg-xm .sleigh{position:absolute;top:8vh;left:-320px;width:clamp(150px,15vw,300px);color:#f5c24a;opacity:.85;animation:ggxSleigh 30s linear infinite;}
 @keyframes ggxSleigh{0%{left:-320px;transform:translateY(18px);}20%{transform:translateY(-6px);}42%{left:100%;transform:translateY(12px);}100%{left:100%;}}
-.gg-hat{position:absolute;width:55px;height:47px;pointer-events:none;z-index:2;}
+.gg-hat{position:absolute;pointer-events:none;z-index:2;}
 @media (max-width:700px){.gg-xm .trees{height:78px;bottom:6px;}.gg-xm .trees.l{left:-12px;}.gg-xm .trees.r{right:-12px;}}
 @media (prefers-reduced-motion:reduce){.gg-xm .snow{animation:none;}.gg-xm .sleigh{display:none;}}
 </style>
@@ -3841,13 +3841,14 @@ async function _validateCachedUsersAgainstDB(){
     if(row){
       row.style.position='relative';
       var av=document.getElementById('pin-avatar');
-      row.insertAdjacentHTML('beforeend','<svg class="gg-hat" aria-hidden="true" viewBox="0 0 60 52"><path d="M8 36Q14 4 46 8Q58 12 55 30Q46 16 40 20L46 36Z" fill="#d23b46"/><rect x="4" y="33" width="46" height="11" rx="5.5" fill="#f4f6fb"/><circle cx="54" cy="31" r="6" fill="#f4f6fb"/></svg>');
+      row.insertAdjacentHTML('beforeend','<svg class="gg-hat" aria-hidden="true" viewBox="-6 -22 68 48"><path d="M4 15C5 2 14-11 28-12C42-13 53-2 55 15L49 16C48 9 46 5 43 3C45 7 45 11 45 15Q24 3 4 15Z" fill="#d23b46"/><path d="M43 3C38-2 31-4 24-3" stroke="#a82a35" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M4 15.5Q24 2 44 15.5" stroke="#f4f6fb" stroke-width="8.5" stroke-linecap="round" fill="none"/><circle cx="52" cy="17" r="5.5" fill="#f4f6fb"/></svg>');
       var hat=row.querySelector('.gg-hat');
       var place=function(){
         if(!av.offsetWidth) return;
-        hat.style.left=(av.offsetLeft-7)+'px';
-        hat.style.top=(av.offsetTop-24)+'px';
-        hat.style.transform='rotate(-18deg)';
+        var k=av.offsetWidth/48;   // the hat is drawn in avatar pixels
+        hat.style.width=(68*k)+'px'; hat.style.height=(48*k)+'px';
+        hat.style.left=(av.offsetLeft-6*k)+'px';
+        hat.style.top=(av.offsetTop-22*k)+'px';
       };
       if(window.ResizeObserver) new ResizeObserver(place).observe(row);
       place();
