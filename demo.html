@@ -144,7 +144,8 @@
     if(ev.target.closest&&ev.target.closest('.gg-off')){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');return;}
     var el=ev.target.closest&&ev.target.closest('[onclick]');if(!el)return;
     var f=el.getAttribute('onclick')||'';
-    if(/_doLogout/.test(f)){ev.stopPropagation();ev.preventDefault();location.href='login.html';}
+    if(/_openVersionModal/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');}
+    else if(/_doLogout/.test(f)){ev.stopPropagation();ev.preventDefault();location.href='login.html';}
     else if(/_saveProfile|_saveWallet|_toggleNotifMaster|_togglePricePulses|_toggleOpenNotify|saveWalletName|resetWalletName|_pwaInstall/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');}
   },true);
   document.addEventListener('click',function(ev){
@@ -179,22 +180,18 @@
 <meta name="apple-mobile-web-app-title" content="GGWALL">
 <title>GGWALL</title>
 
-<!-- ═══ /MAINTENANCE CHECK ═══ -->
+
 <link rel="icon" href="icon192.png" type="image/svg+xml">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<!-- Chart.js -->
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<!-- Supabase -->
+
 
 <style>
-/* ═══════════════════════════════════════════════════════
-   GGWALL v2.0 — Design System
-   ═══════════════════════════════════════════════════════ */
 :root,
 [data-theme="dark"] {
-  /* ─── DARK theme (default — current production) ─── */
   --gold:        #f5c24a;
   --gold-deep:   #d4af5a;
   --gold-soft:   rgba(245,194,74,.12);
@@ -221,7 +218,6 @@
   --right-w:     340px;
   --radius:      12px;
   --radius-sm:   8px;
-  /* ─── tint surfaces (auto-flip per theme) ─── */
   --topbar-bg:        rgba(11,13,18,.93);
   --sidebar-bg:       rgba(9,11,17,.7);
   --nav-text:         #d8d6df;
@@ -235,7 +231,6 @@
   --modal-card:       rgba(18,21,29,.85);
   --inline-tint:      rgba(255,255,255,.04);
   --inline-tint-soft: rgba(255,255,255,.02);
-  /* ─── inputs, labels, tinted cards (used in user overlay + cardano) ─── */
   --input-bg:         rgba(13,10,28,.6);
   --input-border:     rgba(167,139,250,.18);
   --label-text:       rgba(220,214,255,.7);
@@ -248,7 +243,6 @@
 }
 
 [data-theme="light"] {
-  /* ─── LIGHT theme (Clean · Paper) ─── */
   --gold:        #9d7426;
   --gold-deep:   #7a591b;
   --gold-soft:   rgba(157,116,38,.10);
@@ -270,7 +264,6 @@
   --border2:     rgba(26,24,20,.08);
   --card-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(60,40,10,.04), 0 4px 16px rgba(60,40,10,.04);
   --focus-ring:  0 0 0 3px rgba(157,116,38,.25);
-  /* ─── tint surfaces (light) ─── */
   --topbar-bg:        rgba(255,253,247,.92);
   --sidebar-bg:       rgba(245,239,222,.55);
   --nav-text:         #3c3426;
@@ -284,7 +277,6 @@
   --modal-card:       rgba(255,253,247,.95);
   --inline-tint:      rgba(60,52,38,.04);
   --inline-tint-soft: rgba(60,52,38,.02);
-  /* ─── inputs, labels, tinted cards (light) ─── */
   --input-bg:         rgba(60,52,38,.05);
   --input-border:     rgba(157,116,38,.22);
   --label-text:       rgba(60,52,38,.70);
@@ -296,7 +288,6 @@
   --hero-grad:        linear-gradient(135deg,#ffffff 0%,#faf6e9 55%,#f0e7c8 100%);
 }
 
-/* ─── Light theme overrides for elements with compound dark gradients ─── */
 [data-theme="light"] #user-panel{
   background:linear-gradient(135deg,#ffffff 0%,#f5efde 100%);
   border:1px solid var(--border);
@@ -324,9 +315,7 @@ body{visibility:hidden;}
 .text-green{color:var(--green);}
 .text-red{color:var(--red);}
 
-/* ── Card ── */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;animation:card-in .3s ease both;box-shadow:var(--card-shadow);}
-/* Slot iframes: control height ourselves, prevent UA/extension overrides */
 iframe[id^="slot-iframe-"]{
   min-height:0 !important;
   max-height:none !important;
@@ -338,7 +327,6 @@ iframe[id^="slot-iframe-"]{
 .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
 .card-title{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-family:"JetBrains Mono",monospace;}
 
-/* ── Pill ── */
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;font-family:"JetBrains Mono",monospace;}
 .pill-green{background:rgba(125,214,125,.12);color:var(--green);}
 .pill-red{background:rgba(255,95,109,.12);color:var(--red);}
@@ -378,8 +366,6 @@ iframe[id^="slot-iframe-"]{
 [data-theme="light"] .pill-live::before{ background:#2f7d3a; }
 @keyframes liveDot{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* Mobile: strip pill chrome — leave just the pulsing dot + time.
-   "LIVE" word hidden; the dot itself carries the signal. */
 @media (max-width:640px){
   .pill-live{
     background:transparent;
@@ -404,21 +390,16 @@ iframe[id^="slot-iframe-"]{
   }
 }
 
-/* ── Button ── */
 .btn{padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:none;font-family:"Space Grotesk",sans-serif;}
 .btn-gold{background:linear-gradient(135deg,#d4af5a,#f7e7b8 55%,#d4af5a);color:#0b0d12;}
 .btn-gold:hover{opacity:.9;}
 .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
 .btn-ghost:hover{border-color:rgba(245,194,74,.35);color:var(--text);}
 
-/* ── Input ── */
 .inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;color:var(--text);font-size:13px;font-family:"Space Grotesk",sans-serif;outline:none;transition:border-color .2s;}
 .inp:focus{border-color:rgba(245,194,74,.5);}
 .inp::placeholder{color:var(--muted);}
 
-/* ═══════════════════════════════════════════════════════
-   TOP BAR
-   ═══════════════════════════════════════════════════════ */
 #topbar{
   position:fixed;top:0;left:0;right:0;
   padding-top:env(safe-area-inset-top,0px);
@@ -441,7 +422,6 @@ iframe[id^="slot-iframe-"]{
 .currency-pill{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;background:var(--chip-bg);border:1px solid var(--border2);color:var(--muted);cursor:pointer;font-family:"JetBrains Mono",monospace;transition:all .2s;}
 .currency-pill:hover{border-color:rgba(245,194,74,.3);color:var(--gold);}
 
-/* ─── THEME TOGGLE BUTTON ─── */
 .theme-toggle{
   width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
   border:1px solid var(--border2);border-radius:7px;background:var(--chip-bg);
@@ -457,20 +437,12 @@ iframe[id^="slot-iframe-"]{
 [data-theme="light"] .eclipse-disc{cx:14.5;}
 [data-theme="dark"] .theme-spark{display:none;}
 
-/* ─── THEME TRANSITIONS (smooth fade) ─── */
 html,body{transition:background-color .4s ease,color .4s ease;}
 .card,.pill,.btn-ghost,.nav-item,.inp,select,.topbar-btn,.currency-pill,.theme-toggle{
   transition:background-color .35s ease,border-color .35s ease,color .35s ease,box-shadow .35s ease;
 }
 svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke .35s ease;}
 
-/* ═══════════════════════════════════════════════════════
-   LAYOUT
-   ═══════════════════════════════════════════════════════
-   Desktop >=1024px : 3-col (sidebar | main | right)
-   768-1023px       : 2-col (sidebar icons | main) — right hidden
-   <768px           : 1-col (main) + bottom nav
-   ═══════════════════════════════════════════════════════ */
 #app-layout{
   display:grid;
   grid-template-columns:var(--sidebar-w) 1fr var(--right-w);
@@ -478,7 +450,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   padding-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));
 }
 
-/* ── Sidebar ── */
 #sidebar{
   background:var(--sidebar-bg);
   border-right:1px solid var(--border);
@@ -491,7 +462,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .nav-item.active{background:rgba(232,184,74,.12);border-color:rgba(232,184,74,.28);color:#E8B84A;font-weight:600;}
 .nav-item .nav-svg{width:17px;height:17px;flex-shrink:0;color:var(--nav-text-dim);transition:color .2s;}
 .nav-item:hover .nav-svg{color:var(--nav-text);}
-/* New TX indicator dot */
 .new-tx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E8B84A;box-shadow:0 0 8px rgba(232,184,74,0.7);margin-left:auto;flex-shrink:0;animation:dotPulse 2s ease-in-out infinite;}
 @keyframes dotPulse{0%,100%{box-shadow:0 0 8px rgba(232,184,74,0.7);}50%{box-shadow:0 0 12px rgba(232,184,74,0.95);}}
 .bnav-dot{position:absolute;top:6px;right:calc(50% - 18px);width:7px;height:7px;border:1.5px solid var(--bnav-dot-border);}
@@ -499,21 +469,18 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .nav-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0;}
 .nav-badge{margin-left:auto;padding:1px 5px;border-radius:4px;background:rgba(62,207,107,.15);color:#3ECF6B;font-size:8.5px;font-weight:700;font-family:"JetBrains Mono",monospace;}
 
-/* ── Main col ── */
 #main-col{overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.2) transparent;}
 #main-col::-webkit-scrollbar{width:6px;}
 #main-col::-webkit-scrollbar-track{background:transparent;}
 #main-col::-webkit-scrollbar-thumb{background:rgba(167,139,250,.15);border-radius:3px;}
 #main-col::-webkit-scrollbar-thumb:hover{background:rgba(167,139,250,.3);}
 
-/* ── Right col ── */
 #right-col{border-left:1px solid var(--border);overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.2) transparent;}
 #right-col::-webkit-scrollbar{width:6px;}
 #right-col::-webkit-scrollbar-track{background:transparent;}
 #right-col::-webkit-scrollbar-thumb{background:rgba(167,139,250,.15);border-radius:3px;}
 #right-col::-webkit-scrollbar-thumb:hover{background:rgba(167,139,250,.3);}
 
-/* ═══ TABLET: 2-col ═══ */
 @media(max-width:1023px) and (min-width:768px){
   #app-layout{grid-template-columns:52px 1fr;}
   #right-col{display:none;}
@@ -524,7 +491,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   #sidebar{padding:10px 0;}
 }
 
-/* ═══ MOBILE: 1-col ═══ */
 @media(max-width:767px){
   #app-layout{grid-template-columns:1fr;}
   #sidebar{display:none;}
@@ -532,7 +498,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   #main-col{padding:10px 10px calc(80px + env(safe-area-inset-bottom,0px) + 16px);}
 }
 
-/* ── Bottom nav V4 — Floating Dock ── */
 #bottom-nav{
   display:none;
   position:fixed;bottom:0;left:0;right:0;
@@ -576,14 +541,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .bnav-item.active .bnav-label{display:inline;}
 @media(max-width:767px){#bottom-nav{display:block;}}
 
-/* ═══════════════════════════════════════════════════════
-   WIDGETS
-   ═══════════════════════════════════════════════════════ */
 
-/* ──────────────────────────────────────────────────────────
-   HERO — ticker-grid banner with state-aware accent
-   Based on Claude Design handoff (May 2026)
-   ────────────────────────────────────────────────────────── */
 #hero-card{
   position:relative;
   height:130px;
@@ -591,7 +549,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   overflow:hidden;
   isolation:isolate;
   border-radius:var(--radius);
-  /* DARK = default. Slightly elevated above app bg (#0b0d12) — not a black hole. */
   background:
     repeating-linear-gradient(90deg,
       transparent 0 119px,
@@ -613,7 +570,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   border:1px solid rgba(157,116,38,.18);
 }
 
-/* Bottom hairline + glow — colored by state */
 #hero-card::before{
   content:"";
   position:absolute; left:0; right:0; bottom:0;
@@ -624,7 +580,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   pointer-events:none;
 }
 
-/* Left rail — colored by state (subtle peripheral cue) */
 #hero-card::after{
   content:"";
   position:absolute; left:0; top:0; bottom:0;
@@ -640,7 +595,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   pointer-events:none;
 }
 
-/* State variables */
 #hero-card.neg{
   --hero-accent:      #FF5C7A;
   --hero-accent-glow: rgba(255,92,122,.4);
@@ -661,7 +615,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   --hero-accent-glow: rgba(47,125,58,.35);
   --hero-accent-wash: rgba(47,125,58,.06);
 }
-/* Neutral (exactly 0% — rare but spec'd) */
 #hero-card.neu{
   --hero-accent:      rgba(255,255,255,.15);
   --hero-accent-glow: rgba(255,255,255,.10);
@@ -673,7 +626,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   --hero-accent-wash: transparent;
 }
 
-/* ── Altseason score (inside hero card, desktop only) ── */
 .hero-top{display:flex;align-items:center;gap:14px;}
 .hero-top #hero-eye-btn{position:static;flex:none;}
 .hero-top #hero-unbond-pill{margin-left:-4px;}
@@ -710,7 +662,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 [data-theme="light"] #alt-modal .box{background:#fbf7ec;color:#2b261c;border-color:rgba(60,52,38,.15);}
 [data-theme="light"] #alt-modal h3,[data-theme="light"] #alt-modal h4{color:var(--gold-deep);}
 
-/* ── Your coins vs BTC (middle of hero card) ── */
 #hero-alt .alt-mid{display:none;position:relative;align-self:stretch;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;}
 #hero-alt .alt-mid svg{position:absolute;left:50%;bottom:0;margin-left:-380px;z-index:-1;}
 #hero-alt .alt-mid circle{fill:none;stroke:var(--gold);stroke-width:1.2;}
@@ -725,10 +676,8 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 #hero-card.deco-off #hero-alt .alt-mid svg{display:none;}
 @container (min-width:1150px){#hero-alt .alt-mid{display:flex;}}
 
-/* the rings now live in the middle block: no second set behind the altseason factors */
 @media (min-width:861px){#hero-card .hero-orbit{display:none;}}
 
-/* ── Christmas decoration ── */
 #hero-xmas{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
 #hero-xmas .snow{position:absolute;inset:0;background-repeat:repeat;
   background-image:radial-gradient(circle,var(--flake) 1.4px,transparent 2px),radial-gradient(circle,var(--flake) 1px,transparent 1.6px),radial-gradient(circle,var(--flake) 2px,transparent 2.6px);
@@ -745,7 +694,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 @media (max-width:860px){#hero-xmas .trees,#hero-xmas .sleigh{display:none;}}
 @media (prefers-reduced-motion:reduce){#hero-xmas .snow{animation:none;}#hero-xmas .sleigh{display:none;}}
 
-/* Orbital rings (bottom-right) — echo of GGWALL logo */
 .hero-orbit{
   position:absolute;
   right:0; bottom:0;
@@ -759,7 +707,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   color:rgba(157,116,38,.17);   /* bumped from .14 */
 }
 
-/* Content stack (z above wash) */
 #hero-card .hero-content{
   position:relative; z-index:2;
   display:flex; flex-direction:column; justify-content:space-between;
@@ -786,7 +733,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   margin-top:4px;
   font-family:"JetBrains Mono",monospace;
   font-variant-numeric:tabular-nums;
-  /* Brand: keep gold even in the new ticker design */
   color:var(--gold);
 }
 [data-theme="light"] .hero-value{ color:var(--gold-deep); }
@@ -822,8 +768,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 }
 [data-theme="light"] .hero-delta .delta-suffix{ color:rgba(60,52,38,.55); }
 
-/* ── Mobile-only secondary metrics row (Liquid + Unclaimed Rewards) ── */
-/* Hidden on desktop (≥860px) — that view already has SYNOPSIS + UNCLAIMED REWARDS panels */
 .hero-mini-stats{
   display:none !important;
   align-items:center;
@@ -837,7 +781,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 }
 [data-theme="light"] .hero-mini-stats{ border-top-color:rgba(60,52,38,.10); }
 
-/* Mobile: allow hero-card to grow taller to accommodate the mini-stats row */
 @media (max-width:860px){
   .hero-mini-stats{ display:flex !important; }
   #hero-card{
@@ -845,20 +788,15 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
     min-height:130px;
     padding:18px 20px;  /* tighter side padding on mobile */
   }
-  /* Override desktop's `space-between` which causes artificial gaps when card grows */
   #hero-card .hero-content{
     justify-content:flex-start;
     gap:10px;  /* tighter spacing between label and value+delta+stats */
   }
-  /* The value+delta+mini-stats inner div: tighter natural gap (not space-between) */
   #hero-card .hero-content > div:last-child{
     display:flex;
     flex-direction:column;
     gap:8px;
   }
-  /* A1: Tighter side padding for ALL cards on mobile.
-     Chart breathes wider, allocations + top assets reach further right.
-     Hero keeps its own explicit padding above (18px 20px). */
   .card{
     padding-left:12px;
     padding-right:12px;
@@ -890,8 +828,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 [data-theme="light"] .hero-mini-stats .mini-val-liq{ color:rgba(60,52,38,.88); }
 [data-theme="light"] .hero-mini-stats .mini-val-rew{ color:var(--gold-deep); }
 
-/* ── F&G mini pill (mobile-only, lives inside .hero-delta) ── */
-/* Hidden on desktop — that view has its own FEAR & GREED card in sidebar */
 .hero-fg-pill{
   display:none;
   align-items:center;
@@ -932,7 +868,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 }
 [data-theme="light"] .hero-fg-num{ color:rgba(60,52,38,.6); }
 
-/* Zone colors: ef=Extreme Fear, f=Fear, n=Neutral, g=Greed, eg=Extreme Greed */
 .hero-fg-pill[data-zone="ef"]{ background:rgba(255,92,122,.05); border-color:rgba(255,92,122,.22); }
 .hero-fg-pill[data-zone="f"] { background:rgba(232,148,68,.05); border-color:rgba(232,148,68,.22); }
 .hero-fg-pill[data-zone="n"] { background:rgba(232,184,74,.06); border-color:rgba(232,184,74,.24); }
@@ -951,7 +886,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .hero-fg-pill[data-zone="g"]  .hero-fg-seg > span.lit{ background:#a0e040; box-shadow:0 0 4px rgba(160,224,64,.55); }
 .hero-fg-pill[data-zone="eg"] .hero-fg-seg > span.lit{ background:#4ade80; box-shadow:0 0 4px rgba(74,222,128,.55); }
 
-/* Pulse animation only in extreme zones (≤24 or ≥75) */
 @keyframes hero-fg-pulse{
   0%, 100% { opacity:1;   filter:brightness(1);    }
   50%      { opacity:.55; filter:brightness(1.25); }
@@ -961,8 +895,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   animation: hero-fg-pulse 1.8s ease-in-out infinite;
 }
 
-/* Privacy blur: applied to .gg-money elements when user toggles eye button.
-   Pure CSS — no text manipulation, layout-stable, smoothly animated. */
 .gg-money{
   transition:filter .25s ease;
 }
@@ -972,7 +904,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   pointer-events:none;
 }
 
-/* Privacy eye toggle (top-right of hero) — hides/shows the 4 money amounts */
 #hero-eye-btn{
   position:absolute;top:14px;right:14px;z-index:4;
   width:30px;height:30px;
@@ -998,7 +929,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   color:rgba(60,52,38,.85);
 }
 
-/* Unbond pill (top-right of hero) */
 #hero-unbond-pill:hover{
   background:rgba(255,255,255,.08) !important;
   border-color:rgba(255,255,255,.16) !important;
@@ -1013,10 +943,8 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   border-color:rgba(60,52,38,.22) !important;
 }
 
-/* Period tabs */
 .period-tabs{display:flex;gap:2px;}
 
-/* Coin avatar fallback — when no logo available, use sym initials */
 .coin-avatar-fb{
   display:flex;align-items:center;justify-content:center;
   width:100%;height:100%;
@@ -1032,7 +960,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .ptab{padding:3px 7px;border-radius:5px;font-size:9px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .15s;font-family:"JetBrains Mono",monospace;border:none;background:transparent;}
 .ptab.active{background:rgba(245,194,74,.15);color:var(--gold);}
 .ptab:hover:not(.active){color:var(--text);}
-/* Comparison chart custom legend */
 .cmp-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
 .cmp-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;background:var(--surface2);border:1px solid var(--border2);font-size:10px;font-weight:700;color:var(--text);cursor:pointer;transition:all .15s;font-family:"JetBrains Mono",monospace;min-height:32px;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
 .cmp-pill:hover{border-color:var(--border);transform:translateY(-1px);}
@@ -1045,13 +972,11 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .cmp-pill:not(.muted) .cmp-pct.neg{color:var(--red);}
 @media(max-width:600px){.cmp-pill{min-height:36px;padding:8px 11px;font-size:10.5px;}.cmp-dot{width:9px;height:9px;}.cmp-pct{font-size:9.5px;}}
 
-/* Allocation bars */
 .alloc-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
 .alloc-bar-wrap{flex:1;height:3px;background:var(--track-bg);border-radius:99px;overflow:hidden;}
 .alloc-bar{height:100%;border-radius:99px;transition:width .6s ease;}
 .alloc-pct{font-size:10px;font-weight:600;color:var(--muted);font-family:"JetBrains Mono",monospace;min-width:32px;text-align:right;}
 
-/* Asset rows */
 .asset-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border2);}
 .asset-row:last-child{border-bottom:none;}
 .asset-logo{width:26px;height:26px;border-radius:50%;overflow:hidden;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;}
@@ -1062,20 +987,17 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .asset-eur{font-size:12px;font-weight:600;font-family:"JetBrains Mono",monospace;}
 .asset-chg{font-size:9px;font-family:"JetBrains Mono",monospace;}
 
-/* Summary rows */
 .sum-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border2);}
 .sum-row:last-child{border-bottom:none;}
 .sum-label{font-size:11px;color:var(--muted);}
 .sum-val{font-size:12px;font-weight:600;font-family:"JetBrains Mono",monospace;}
 
-/* Staking rows */
 .stake-row{padding:9px 0;border-bottom:1px solid var(--border2);}
 .stake-row:last-child{border-bottom:none;}
 .stake-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
 .stake-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
 .stake-cell{font-size:10px;font-family:"JetBrains Mono",monospace;color:var(--text);}
 .stake-cell small{color:var(--muted);display:block;font-size:8px;text-transform:uppercase;letter-spacing:.05em;}
-/* Staking totals — aggregate weekly/monthly/yearly EUR across all chains */
 .stake-totals{margin-top:11px;padding:11px 12px;background:rgba(245,194,74,.05);border:1px solid rgba(245,194,74,.18);border-radius:8px;}
 .stake-totals-head{font-size:9px;font-weight:700;color:rgba(245,194,74,.85);letter-spacing:.08em;text-transform:uppercase;font-family:"JetBrains Mono",monospace;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
 .stake-totals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
@@ -1083,17 +1005,12 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .stake-totals-cell small{display:block;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;font-family:"JetBrains Mono",monospace;}
 .stake-totals-cell strong{font-size:14px;font-weight:700;color:var(--green);font-family:"JetBrains Mono",monospace;letter-spacing:-.3px;}
 
-/* Fear & Greed */
 .fg-bar{height:5px;border-radius:99px;margin:8px 0 2px;background:linear-gradient(90deg,#ff5f6d,#ff9f40,#ffd700,#a0d468,#7dd67d);position:relative;}
 .fg-needle{position:absolute;top:-4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #0b0d12;transform:translateX(-50%);transition:left .6s ease;box-shadow:0 0 6px rgba(0,0,0,.5);}
 
-/* Unbonding banner */
 #unbonding-banner{display:none;padding:7px 11px;background:rgba(245,194,74,.07);border:1px solid rgba(245,194,74,.18);border-radius:var(--radius-sm);font-size:11px;color:var(--gold);cursor:pointer;transition:background .2s;}
 #unbonding-banner:hover{background:rgba(245,194,74,.12);}
 
-/* ═══════════════════════════════════════════════════════
-   USER OVERLAY
-   ═══════════════════════════════════════════════════════ */
 #user-overlay{
   display:none;position:fixed;inset:0;z-index:500;
   background:rgba(0,0,0,.65);backdrop-filter:blur(8px);
@@ -1113,7 +1030,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 }
 @keyframes up-fade-in{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
 
-/* Close button absolute top-right */
 .up-close{
   position:absolute;top:14px;right:14px;
   width:30px;height:30px;border-radius:50%;
@@ -1125,7 +1041,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 }
 .up-close:hover{border-color:rgba(251,113,133,0.4);color:#fb7185;}
 
-/* Hero section (avatar + name + email + role) */
 .up-hero{
   padding:30px 24px 16px;text-align:center;
   background:radial-gradient(ellipse at top,rgba(245,194,74,0.06),transparent 70%);
@@ -1182,7 +1097,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   border:1px solid rgba(167,139,250,0.3);color:#a78bfa;
 }
 
-/* Tabs (auth-style) */
 .up-head{display:none;}
 .up-tabs{
   display:flex;border-bottom:1px solid rgba(167,139,250,0.08);
@@ -1209,7 +1123,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   font-family:'JetBrains Mono',monospace;letter-spacing:0.3px;
 }
 .up-body{overflow-y:auto;flex:1;}
-/* Cosmic Notifications (profile notif tab) */
 .notif-master{position:relative;background:linear-gradient(135deg,rgba(245,194,74,.06),rgba(167,139,250,.04));border:1px solid rgba(245,194,74,.2);border-radius:14px;padding:14px;overflow:hidden;margin-bottom:14px;}
 .notif-master-content{position:relative;display:flex;align-items:center;gap:11px;}
 .notif-master-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#34d399,#10b981);display:flex;align-items:center;justify-content:center;color:#0b0d12;flex-shrink:0;box-shadow:0 6px 16px -6px rgba(52,211,153,.6);}
@@ -1239,7 +1152,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .notif-type-c-title{font-size:10px;font-weight:600;color:var(--cream);white-space:nowrap;}
 .notif-type-c-desc{font-size:9px;color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-/* Price Alerts (profile notif tab) */
 .price-alerts-card{background:var(--tint-card-bg);border:1px solid rgba(245,194,74,0.18);border-radius:10px;padding:10px;}
 .price-alerts-desc{font-size:9.5px;color:var(--label-text);margin-bottom:9px;line-height:1.55;}
 .price-alerts-desc strong{color:var(--gold);font-weight:500;}
@@ -1255,7 +1167,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .price-alert-row .ring{margin-left:3px;}
 .price-alerts-foot{margin-top:9px;padding-top:8px;border-top:1px solid rgba(245,194,74,0.1);display:flex;align-items:center;gap:6px;font-size:9px;color:var(--label-text-dim);}
 
-/* IBC Chain Selection (profile wallet tab) */
 .chains-list{background:var(--tint-card-bg);border:1px solid var(--tint-card-border2);border-radius:10px;padding:5px;margin-top:8px;max-height:240px;overflow-y:auto;}
 .chain-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;transition:all .15s;cursor:pointer;}
 .chain-row:hover{background:rgba(245,194,74,.05);}
@@ -1287,9 +1198,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .up-content{padding:13px 15px;display:none;}
 .up-content.active{display:block;}
 
-/* ═══════════════════════════════════════════════════════
-   TOAST
-   ═══════════════════════════════════════════════════════ */
 #toast-wrap{position:fixed;top:calc(var(--topbar-h) + 8px);right:12px;display:flex;flex-direction:column;gap:5px;z-index:999;pointer-events:none;}
 .toast{padding:7px 13px;border-radius:7px;font-size:11px;font-weight:600;max-width:270px;animation:t-in .2s ease;font-family:"Space Grotesk",sans-serif;}
 .toast-green{background:rgba(125,214,125,.16);border:1px solid rgba(125,214,125,.28);color:var(--green);}
@@ -1300,9 +1208,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
 
-/* ════════════════════════════════════════════════════════════════
-   GGWALL Loading Screen — Modal Style with Blur Backdrop
-   ════════════════════════════════════════════════════════════════ */
 .gg-modal-loader{
   position:fixed;inset:0;z-index:9999;
   background:var(--modal-overlay);
@@ -1376,7 +1281,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 </style>
 </head>
 <body>
-<!-- ═══ GGWALL LOADING SCREEN ═══ -->
+
 <div class="gg-modal-loader" id="gg-loader">
   <div class="gg-modal-card">
     <div class="gg-modal-orbit">
@@ -1416,13 +1321,13 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
     <div class="gg-modal-bar"></div>
   </div>
 </div>
-<!-- ═══ END LOADING SCREEN ═══ -->
 
 
-<!-- Auth guard -->
+
+
 <script>(function(){if(sessionStorage.getItem("pin_ok")!=="1"){window.location.replace("login.html");}})();</script>
 
-<!-- ══ TOP BAR ══ -->
+
 <div id="topbar">
   <a class="topbar-brand" href="#">
     <div class="orbit-mark">
@@ -1438,8 +1343,8 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   <button id="tb-ver" onclick="_openVersionModal()" type="button" aria-label="Version & Changelog"
     style="display:inline-flex;align-items:center;gap:6px;margin-left:2px;padding:3px 4px 3px 8px;background:transparent;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:opacity .15s;"
     onmouseenter="this.style.opacity='.75';" onmouseleave="this.style.opacity='1';">
-    <span id="tb-ver-num" style="font-size:10px;color:var(--gold);opacity:.65;letter-spacing:.04em;">v2.0</span>
-    <span id="tb-ver-tag" style="font-size:8px;font-weight:700;letter-spacing:.08em;padding:1px 5px 1px 5px;border-radius:3px;background:rgba(125,214,125,.10);color:#7dd67d;border:1px solid rgba(125,214,125,.22);">STABLE</span>
+    <span id="tb-ver-num" style="font-size:10px;color:var(--gold);opacity:.65;letter-spacing:.04em;">v1</span>
+    <span id="tb-ver-tag" style="font-size:8px;font-weight:700;letter-spacing:.08em;padding:1px 5px 1px 5px;border-radius:3px;background:rgba(125,214,125,.10);color:#7dd67d;border:1px solid rgba(125,214,125,.22);">DEMO</span>
   </button>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
@@ -1459,14 +1364,14 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
     <button class="topbar-btn" onclick="openUserOverlay()" id="user-btn" title="Settings">
       <span id="tb-avatar" style="font-size:15px;">&#128100;</span>
     </button>
-    <!-- Admin link removed — admin operations are now in offline GGWALLADMIN panel -->
+    
   </div>
 </div>
 
-<!-- ══ APP LAYOUT ══ -->
+
 <div id="app-layout">
 
-  <!-- SIDEBAR -->
+  
   <nav id="sidebar">
     <div class="nav-section">
       <div class="nav-label">Dashboard</div>
@@ -1512,20 +1417,20 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
     </div>
   </nav>
 
-  <!-- MAIN COLUMN -->
+  
   <main id="main-col">
     <div id="unbonding-banner" onclick="_showUnbondDetail()">&#9203; Pending Unbonding</div>
     <div id="wgt-main"></div>
   </main>
 
-  <!-- RIGHT COLUMN -->
+  
   <aside id="right-col">
     <div id="wgt-right"></div>
   </aside>
 
-</div><!-- /app-layout -->
+</div>
 
-<!-- BOTTOM NAV (mobile) -->
+
 <div id="bottom-nav">
   <div class="bnav-inner">
     <button class="bnav-item active" id="bn-portfolio" onclick="navTo('portfolio')">
@@ -1554,12 +1459,12 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 </div>
 
 
-<!-- USER OVERLAY -->
+
 <div id="user-overlay">
   <div id="user-panel">
     <button class="up-close" onclick="closeUserOverlay()">&#10005;</button>
 
-    <!-- Hero section: avatar + name + email + role -->
+    
     <div class="up-hero">
       <div class="up-hero-orbit">
         <div class="up-hero-ring r1"></div>
@@ -1579,7 +1484,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
     </div>
     <div class="up-body">
 
-      <!-- Profile -->
+      
       <div class="up-content active" id="ut-profile">
         <div style="display:flex;flex-direction:column;gap:12px;">
           <input type="file" id="pr-photo-inp" accept="image/*" style="display:none;" onchange="_onPhotoChange(this)"/>
@@ -1614,10 +1519,10 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
         </div>
       </div>
 
-      <!-- Wallet -->
+      
       <div class="up-content" id="ut-wallet">
         <div style="display:flex;flex-direction:column;gap:9px;">
-          <!-- Cosmos block -->
+          
           <div style="padding:11px;background:rgba(245,194,74,.04);border:1px solid rgba(245,194,74,.15);border-radius:11px;">
             <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px;">
               <div style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#f5c24a,#e8a92e);display:flex;align-items:center;justify-content:center;font-size:12px;">⚛️</div>
@@ -1631,9 +1536,9 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
             </button>
             <div id="derive-status" style="font-size:10px;color:var(--muted);min-height:13px;margin-top:4px;"></div>
 
-            <!-- Chain selection (after auto-derive) -->
+            
             <div id="derive-wrap" style="display:none;">
-              <!-- Quick actions -->
+              
               <div class="chain-actions">
                 <div class="chain-action-btn" onclick="_chainsSelectAll(true)">✓ All</div>
                 <div class="chain-action-btn" onclick="_chainsSelectAll(false)">✗ None</div>
@@ -1651,7 +1556,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
             </div>
           </div>
 
-          <!-- Cardano block -->
+          
           <div style="padding:11px;background:rgba(96,165,250,.04);border:1px solid rgba(96,165,250,.18);border-radius:11px;">
             <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px;">
               <div style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#60a5fa,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;">₳</div>
@@ -1661,7 +1566,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
             <div style="font-size:10px;color:rgba(96,165,250,.7);margin-top:5px;">📍 Stake address or payment address accepted</div>
           </div>
 
-          <!-- Save / Sync -->
+          
           <button class="btn btn-gold" onclick="_saveWallet()" style="width:100%;">&#128190; Save Wallets</button>
           <div style="font-size:10px;color:var(--muted2);text-align:center;padding:4px 6px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.15);border-radius:8px;line-height:1.4;">
             🛡 <b style="color:var(--text);">100% Read-only:</b> Public addresses only · <b style="color:var(--text);">Never</b> seed phrases or private keys.
@@ -1681,9 +1586,9 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
         </div>
       </div>
 
-      <!-- Notifications -->
+      
       <div class="up-content" id="ut-notifications">
-        <!-- Master toggle card -->
+        
         <div class="notif-master">
           <div class="notif-master-content">
             <div class="notif-master-icon">
@@ -1717,7 +1622,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
           </div>
         </div>
 
-        <!-- What's monitored -->
+        
         <div class="notif-section-label">Scanning continuously</div>
         <div class="notif-types-compact">
           <div class="notif-type-c">
@@ -1750,7 +1655,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
           </div>
         </div>
 
-        <!-- Price alerts section -->
+        
         <div class="notif-section-label" style="display:flex;align-items:center;gap:6px;">
           <span>⚡ Price pulses</span>
           <span style="font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:500;color:var(--gold,#f5c24a);background:rgba(245,194,74,0.08);border:1px solid rgba(245,194,74,0.22);padding:2px 7px;border-radius:99px;letter-spacing:.5px;">24H</span>
@@ -1760,7 +1665,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
             A signal when a price moves <strong>±20%, ±40%, ±60%, ±80% or ±100%</strong> in the last 24 hours.
           </div>
           <div class="price-alerts-grid" id="price-alerts-grid">
-            <!-- populated by _renderPriceAlerts() -->
+            
           </div>
           <div class="price-alerts-foot" id="price-alerts-foot">
             <span class="status-dot" style="width:5px;height:5px;border-radius:50%;background:var(--gold,#f5c24a);box-shadow:0 0 5px rgba(245,194,74,.5);"></span>
@@ -1774,22 +1679,19 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   </div>
 </div>
 
-<!-- Toast -->
+
 <div id="toast-wrap"></div>
 
-<!-- ══ MAIN SCRIPT ══ -->
+
 <script>
 "use strict";
-// ─── Constants ────────────────────────────────────────────────────
-const _VER     = "v2.0";   // stable release — see _openVersionModal() for changelog
+const _VER     = "v1";
 
-// ─── Loading Screen Helpers ───
 function _showLoader(){
   var l=document.getElementById("gg-loader");
   if(!l)return;
   l.classList.remove("done");
   l.style.display="block";
-  // Sync version
   var v=document.getElementById("gg-loader-ver");
   if(v)v.textContent=_VER;
 }
@@ -1797,19 +1699,13 @@ function _hideLoader(){
   var l=document.getElementById("gg-loader");
   if(!l)return;
   l.classList.add("done");
-  // Remove from DOM after fade
   setTimeout(function(){if(l)l.style.display="none";},500);
 }
 
-// ─── Version Modal & Changelog ────────────────────────────────────
 function _openVersionModal(){
-  // Build once, reuse on subsequent clicks
   var existing=document.getElementById("gg-ver-modal");
   if(existing){existing.style.display="flex";return;}
 
-  // Changelog entries: most recent first. Tone = informative + light humour.
-  // Schema: {ver, date, title, tagline, context?, entries:[{icon, title, body}]}
-  // context (optional) = longer paragraph που εξηγεί τι έκανε αυτή d έκδοση
   var changelog = [
     {ver:"v2.0", tag:"STABLE", date:"June 2026", title:"Stable Release",
      tagline:"From beta to stable. We can finally call it ready without crossing our fingers.",
@@ -1868,9 +1764,6 @@ function _openVersionModal(){
      ]}
   ];
 
-  // Constellation = visual timeline of 5 major milestones leading to v2.0.
-  // Each star is a release point; lines connect them chronologically.
-  // The final star (v2.0) pulses + glows = "you are here".
   var planetSvg = ''
    + '<svg viewBox="0 0 320 90" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:320px;height:auto;display:block;margin:0 auto;">'
    +   '<defs>'
@@ -1888,21 +1781,18 @@ function _openVersionModal(){
    +       '.cnst-star:hover{opacity:1!important;}'
    +     '</style>'
    +   '</defs>'
-   // Background stardust — scattered tiny dots
    +   '<g fill="currentColor" opacity=".35">'
    +     '<circle cx="15"  cy="18" r=".7"/><circle cx="62"  cy="12" r=".5"/><circle cx="118" cy="20" r=".6"/>'
    +     '<circle cx="178" cy="10" r=".4"/><circle cx="236" cy="16" r=".7"/><circle cx="296" cy="22" r=".5"/>'
    +     '<circle cx="35"  cy="78" r=".6"/><circle cx="92"  cy="80" r=".5"/><circle cx="158" cy="75" r=".6"/>'
    +     '<circle cx="218" cy="82" r=".7"/><circle cx="282" cy="76" r=".5"/>'
    +   '</g>'
-   // Connecting lines between milestones (subtle, journey-like)
    +   '<g stroke="#f5c24a" stroke-width=".6" fill="none" opacity=".28" stroke-linecap="round">'
    +     '<line x1="32"  y1="55" x2="85"  y2="42"/>'
    +     '<line x1="85"  y1="42" x2="145" y2="58"/>'
    +     '<line x1="145" y1="58" x2="208" y2="38"/>'
    +     '<line x1="208" y1="38" x2="272" y2="48"/>'
    +   '</g>'
-   // Milestone stars — earlier versions are smaller + muted
    +   '<g class="cnst-star" opacity=".55">'
    +     '<title>v0.1 · Hello world (Jan 2026)</title>'
    +     '<circle cx="32" cy="55" r="2" fill="#f5c24a"/>'
@@ -1919,7 +1809,6 @@ function _openVersionModal(){
    +     '<title>v1.5 · Watchtower AI (Apr 2026)</title>'
    +     '<circle cx="208" cy="38" r="3.2" fill="#f5c24a"/>'
    +   '</g>'
-   // Current star (v2.0) — large, glowing aura + pulse
    +   '<g class="cnst-star">'
    +     '<title>v2.0 · Stable Release (Jun 2026) — You are here</title>'
    +     '<circle class="cnst-aura" cx="272" cy="48" r="18" fill="url(#cnst-glow)"/>'
@@ -1927,9 +1816,6 @@ function _openVersionModal(){
    +   '</g>'
    + '</svg>';
 
-  // Build modal HTML
-  // HTML escape: critical because some entries include angle brackets in body text
-  // (e.g. "<div>"). Without escaping, browser treats them as real tags → broken layout.
   function _esc(s){
     return String(s||'').replace(/[&<>"']/g,function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -1947,15 +1833,12 @@ function _openVersionModal(){
         +    '</div>'
         + '</div>';
     }).join('');
-    // Context paragraph: extra explanation for milestone releases
     var contextHtml = rel.context
       ? '<div style="font-size:11.5px;color:var(--text);line-height:1.6;margin:10px 0 4px;padding:11px 13px;background:rgba(245,194,74,.04);border-left:2px solid rgba(245,194,74,.35);border-radius:0 6px 6px 0;">'+_esc(rel.context)+'</div>'
       : '';
     return ''
       + '<div style="position:relative;padding:'+(isLatest?'8':'14')+'px 0 20px 28px;border-left:1px solid var(--border2);'+(idx===changelog.length-1?'':'margin-bottom:2px;')+'">'
-      // Timeline dot (larger + glowing for latest)
       +   '<div style="position:absolute;left:-'+(isLatest?'7':'5')+'px;top:'+(isLatest?'12':'18')+'px;width:'+(isLatest?'13':'9')+'px;height:'+(isLatest?'13':'9')+'px;border-radius:50%;background:'+(isLatest?'var(--gold)':'var(--muted-soft)')+';box-shadow:'+(isLatest?'0 0 12px rgba(245,194,74,.55),0 0 0 4px rgba(245,194,74,.08)':'none')+';border:'+(isLatest?'2':'2')+'px solid var(--surface);"></div>'
-      // Header line
       +   '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:3px;">'
       +     '<span style="font-family:\'JetBrains Mono\',monospace;font-size:'+(isLatest?'15':'13')+'px;font-weight:700;color:var(--gold);letter-spacing:.02em;">'+_esc(rel.ver)+'</span>'
       +     tagPill
@@ -1983,7 +1866,6 @@ function _openVersionModal(){
     +   '#gg-ver-card::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}'
     + '</style>'
     + '<div id="gg-ver-card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 80px rgba(245,194,74,.05);">'
-    // Header
     +   '<div style="position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border2);padding:18px 22px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;z-index:2;">'
     +     '<div>'
     +       '<div style="font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-family:\'JetBrains Mono\',monospace;margin-bottom:4px;">Release Timeline</div>'
@@ -1991,9 +1873,7 @@ function _openVersionModal(){
     +     '</div>'
     +     '<button onclick="_closeVersionModal()" type="button" aria-label="Close" style="flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--chip-bg);border:1px solid var(--border2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit;" onmouseenter="this.style.color=\'var(--text)\';this.style.borderColor=\'var(--border)\';" onmouseleave="this.style.color=\'var(--muted)\';this.style.borderColor=\'var(--border2)\';">×</button>'
     +   '</div>'
-    // Body: timeline
     +   '<div style="padding:14px 22px 4px;">'+releasesHtml+'</div>'
-    // Footer: art + signature
     +   '<div style="padding:18px 22px 22px;border-top:1px solid var(--border2);text-align:center;color:var(--muted-soft);">'
     +     '<div style="margin-bottom:14px;">'+planetSvg+'</div>'
     +     '<div style="font-size:9px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-family:\'JetBrains Mono\',monospace;margin-bottom:6px;">Created by</div>'
@@ -2004,7 +1884,6 @@ function _openVersionModal(){
 
   document.body.appendChild(modal);
 
-  // Esc closes
   document.addEventListener('keydown', _versionModalEscHandler);
 }
 
@@ -2022,13 +1901,12 @@ window._openVersionModal=_openVersionModal;
 window._closeVersionModal=_closeVersionModal;
 const USERS_KEY= "ggwall_users_v1";
 const PIN_KEY  = "cp_pin_v1";
-const DEF_PIN  = "1234";
+const DEF_PIN  = "0000";
 const C_SALT   = "ggwall-einhasad-v1";
 const BTC_ID   = "bitcoin", ETH_ID = "ethereum";
 const _SB_URL  = "https://demo.invalid";
 const _SB_ANON = "demo";
 
-// ──────────── Auth Helper (uses JWT of Supabase Auth login) ────────────
 function _getAuthHeaders() {
   const headers = {"apikey": _SB_ANON, "Content-Type": "application/json"};
   try {
@@ -2046,9 +1924,8 @@ function _getAuthHeaders() {
 }
 const _SB_H    = _getAuthHeaders();
 const _sb      = supabase.createClient(_SB_URL, _SB_ANON, {auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false,storage:window.localStorage}});
-const _VAPID   = "BKbem4bvPXa_8QtrpYuabJvgwEC9ZUAu1P8x0z5tocvV7GRe0f1pAWH3ktBDmsdCDfpcHqjzfa6bRQ1dBHsT2gQ";
+const _VAPID   = "demo";
 
-// ─── Coin Data ────────────────────────────────────────────────────
 const PAL=["#2ecc8f","#ff7f50","#a78bfa","#22d3ee","#ec4899","#84cc16","#ff5f6d","#94a3b8","#60a5fa","#34d399","#fb923c","#c084fc","#fbbf24","#f472b6","#4ade80","#f87171","#a1a1aa","#38bdf8","#5b7fff","#e879f9"];
 const COIN_BRAND={"bitcoin":"#f7931a","ethereum":"#627eea","cosmos":"#818cf8","osmosis":"#ff6fd8","juno-network":"#e89444","dymension":"#fc8d77","saga-2":"#e84393","celestia":"#7b2bf9","stargaze":"#e4207c","akash-network":"#ff414b","secret":"#bf8f6f","injective-protocol":"#00b4d8","kava":"#e84142","evmos":"#ed4e33","cardano":"#0d9de8","gameswift":"#a0e040"};
 const DEFAULT_GOLD=[{id:"cosmos",sym:"ATOM",name:"Cosmos"},{id:"osmosis",sym:"OSMO",name:"Osmosis"},{id:"juno-network",sym:"JUNO",name:"Juno"},{id:"saga-2",sym:"SAGA",name:"Saga"},{id:"dymension",sym:"DYM",name:"Dymension"},{id:"cardano",sym:"ADA",name:"Cardano"},{id:"gameswift",sym:"GSWIFT",name:"GameSwift"}];
@@ -2059,10 +1936,8 @@ const LOGO_CACHE={};
 const KNOWN_LOGOS={"bitcoin":"https://assets.coingecko.com/coins/images/1/small/bitcoin.png","ethereum":"https://assets.coingecko.com/coins/images/279/small/ethereum.png","cosmos":"https://assets.coingecko.com/coins/images/1481/small/cosmos_hub.png","osmosis":"https://assets.coingecko.com/coins/images/16724/small/osmo.png","juno-network":"https://assets.coingecko.com/coins/images/19249/small/juno.png","cardano":"https://assets.coingecko.com/coins/images/975/small/cardano.png","gameswift":"https://assets.coingecko.com/coins/images/26216/small/GameSwift.png","celestia":"https://assets.coingecko.com/coins/images/31967/small/tia.jpg","stargaze":"https://assets.coingecko.com/coins/images/22363/small/stargaze.png","akash-network":"https://assets.coingecko.com/coins/images/12785/small/akash-logo.png","secret":"https://assets.coingecko.com/coins/images/11871/small/Secret.png","injective-protocol":"https://assets.coingecko.com/coins/images/12882/small/Secondary_Symbol.png","kava":"https://assets.coingecko.com/coins/images/9761/small/kava.png","evmos":"https://assets.coingecko.com/coins/images/24023/small/evmos.png","saga-2":"https://raw.githubusercontent.com/cosmos/chain-registry/master/saga/images/saga.png","dymension":"https://s2.coinmarketcap.com/static/img/coins/64x64/28932.png"};
 Object.assign(LOGO_CACHE,KNOWN_LOGOS);
 function logoUrl(id){
-  // Check discovered tokens first
   var disc=_discoveredTokens.find(function(t){return t.cg_id===id;});
   if(disc&&disc.logo_url)return disc.logo_url;
-  // Check prices_cache logo (set by fetch-all-balances)
   if(window._priceLogos&&window._priceLogos[id])return window._priceLogos[id];
 return LOGO_CACHE[id]||null;}
 async function fetchLogo(id){
@@ -2070,11 +1945,8 @@ async function fetchLogo(id){
   try{const r=await fetch("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(id),{signal:AbortSignal.timeout(5000)});if(r.ok){const d=await r.json();const c=(d.coins||[]).find(x=>x.id===id);if(c?.large){LOGO_CACHE[id]=c.large;return c.large;}}}catch(e){}
   return null;
 }
-// ✅ DYNAMIC APR: Loaded from apr_cache table (live from chain staking params)
-// Fallback hardcoded values in case db load fails
 var CHAIN_APR={"cosmos":14.5,"osmosis":12.0,"juno-network":35.0,"dymension":40.0,"saga-2":25.0,"celestia":12.0,"stargaze":30.0,"akash-network":20.0,"secret":22.0,"injective-protocol":8.0,"kava":18.0,"evmos":50.0,"cardano":3.0};
 
-// Load live APR from database
 async function _loadLiveAPR(){
   try{
     console.log("[APR] Fetching from apr_cache table...");
@@ -2090,7 +1962,7 @@ async function _loadLiveAPR(){
       const after=JSON.stringify(CHAIN_APR);
       if(before!==after){
         console.log("[APR] ✅ Updated live APRs from database:",CHAIN_APR);
-        _rerenderStakingSection(); // Rerender if APR values changed
+        _rerenderStakingSection();
       }else{
         console.log("[APR] No changes detected");
       }
@@ -2102,7 +1974,6 @@ async function _loadLiveAPR(){
   }
 }
 
-// Rerender staking section when APR changes (always update, even if not viewing)
 function _rerenderStakingSection(){
   console.log("[APR] Re-rendering staking section (current tab: "+_nav+")");
   _renderSection('staking');
@@ -2127,31 +1998,27 @@ coinReg["cardano"]={id:"cardano",name:"Cardano",sym:"ADA",chain:"cardano"};
 coinReg[BTC_ID]={id:BTC_ID,name:"Bitcoin",sym:"BTC",watchOnly:true};
 coinReg[ETH_ID]={id:ETH_ID,name:"Ethereum",sym:"ETH",watchOnly:true};
 
-// ─── App State ────────────────────────────────────────────────────
 var _user=null, _nav="portfolio";
 var activeCoinIds=[], prices={}, changes={}, userdata={};
 var _addrsReady=false;
 var _rawAddrs=null;
 var _phDays=parseInt(localStorage.getItem("ggwall_ph_range")||"1");if(![1,7,30,60,90,365].includes(_phDays))_phDays=1;
 var _cmpRange=parseInt(localStorage.getItem("ggwall_cmp_range")||"7");
-// Comparison chart: dedicated colors (JUNO=red για διάκριση of BTC=orange)
 const CMP_COLORS={"bitcoin":"#f7931a","cosmos":"#818cf8","osmosis":"#ff6fd8","juno-network":"#ff414b","cardano":"#0d9de8"};
 const CMP_COIN_IDS=["bitcoin","cosmos","osmosis","juno-network","cardano"];
 const CMP_VIS_KEY="ggwall_cmp_visible";
 var _cmpVisible=(function(){try{var s=JSON.parse(localStorage.getItem(CMP_VIS_KEY)||"null");if(s&&typeof s==="object"){var r={};CMP_COIN_IDS.forEach(function(c){r[c]=s[c]!==false;});return r;}}catch(e){}var r={};CMP_COIN_IDS.forEach(function(c){r[c]=true;});return r;})();
 function _saveCmpVis(){try{localStorage.setItem(CMP_VIS_KEY,JSON.stringify(_cmpVisible));}catch(e){}}
 var _phChart=null, _cmpChart=null;
-var _balancesReady=false; // true όταν τα balances έχουν φορτωθεί of cache + prices
+var _balancesReady=false;
 var _minDisplayEur=parseFloat(localStorage.getItem("ggwall_min_display")||"10");
 var _widgetLayout=null;
-var _customSlots=[]; // loaded from dashboard_presets
-// Default widget layout: { main: [...], right: [...] }
+var _customSlots=[];
 const DEFAULT_LAYOUT={
   main:["hero","chart"],
   right:["summary","allocation","top-assets","fear-greed"]
 };
 
-// ─── User System ──────────────────────────────────────────────────
 function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY)||"[]");}catch(e){return[];}}
 function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u));}
 function getActiveUser(){try{return JSON.parse(sessionStorage.getItem("active_user")||"null");}catch(e){return null;}}
@@ -2162,14 +2029,12 @@ function _b64ToUint8(b64){var pad=b64+(b64.length%4?"=".repeat(4-(b64.length%4))
 function initUsers(){
   var users=getUsers();
   var legacyPin=localStorage.getItem(PIN_KEY)||DEF_PIN;
-  if(!users.length){saveUsers([{id:"u1",name:"Alex",pin:legacyPin,role:"admin",color:"#a5b4fc",initials:"AS",avatar:"🧑‍💻"}]);}
+  if(!users.length){saveUsers([{id:"u1",name:"Alex",pin:legacyPin,role:"admin",color:"#a5b4fc",initials:"AL",avatar:"🧑‍💻"}]);}
   else{var dirty=false;users.forEach((u,i)=>{if(!u.pin||!/^[0-9]{4}$/.test(u.pin)){u.pin=i===0?legacyPin:DEF_PIN;dirty=true;}if(u.photo&&u.photo.startsWith("data:")&&u.avatar&&u.avatar.startsWith("img:")){delete u.photo;dirty=true;}});if(dirty)saveUsers(users);}
   syncUsersFromCloud().catch(()=>{});
 }
 
 async function syncUsersFromCloud(){
-  // AUTO-CLEANUP: sync ONLY the currently logged-in user, not all users
-  // (security: prevents stale users from accumulating)
   try{
     var local=getUsers();
     var current=null;
@@ -2185,8 +2050,6 @@ async function syncUsersFromCloud(){
     if(av.startsWith("img:")){ph=av.slice(4);av="🧑‍💻";}
     if(c.photo_url)ph=c.photo_url;if(!ph&&ex?.photo)ph=ex.photo;
     var merged=[{id:c.id,name:c.name,role:c.role||"viewer",color:c.color||"#a5b4fc",avatar:av,photo:ph,photo_url:c.photo_url||null,email:c.email||ex?.email||"",initials:(c.name||"").slice(0,2).toUpperCase(),pin:ex?.pin||DEF_PIN,_fromCloud:true,device_verified:ex?.device_verified||true,cosmos_addrs:c.cosmos_addrs||"",cardano_addrs:c.cardano_addrs||""}];
-    // Επίσης ενημέρωση του cached active_user στο sessionStorage ώστε να
-    // βλέπουν οι σελίδες (cosmos/cardano) τις διευθύνσεις άμεσα.
     try {
       var cur = JSON.parse(sessionStorage.getItem("active_user") || "null");
       if (cur && cur.id === c.id) {
@@ -2199,15 +2062,12 @@ async function syncUsersFromCloud(){
   }catch(e){return false;}
 }
 
-// ─── Toast ────────────────────────────────────────────────────────
 function showToast(msg,type,dur){
   type=type||"muted";dur=dur||2500;
   var el=document.createElement("div");el.className="toast toast-"+(type==="green"?"green":type==="red"?"red":type==="gold"||type==="accent"?"gold":"muted");el.textContent=msg;
   var c=document.getElementById("toast-wrap");if(c){c.appendChild(el);setTimeout(()=>el.remove(),dur);}
 }
 
-// ─── Formatters ───────────────────────────────────────────────────
-// Filter coins below min display value
 function _shouldShow(coinId){
   var p=prices[coinId]||0;
   var ud=userdata[coinId]||{};
@@ -2220,32 +2080,22 @@ function _fmtP(v){if(!v)return"—";if(v>=1000)return v.toFixed(0)+"€";if(v>=1
 function _fmtC(v,s){if(!v)return"—";return v.toFixed(v<0.01?4:2)+" "+(s||"");}
 function _esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 
-// ─── applyActiveUser ──────────────────────────────────────────────
 function applyActiveUser(user){
   if(!user)return;_user=user;
-  // Topbar avatar
   var tb=document.getElementById("tb-avatar");
   if(tb){var ph=user.photo||(user.avatar?.startsWith("img:")?user.avatar.slice(4):null);if(ph)tb.innerHTML='<img src="'+ph+'" style="width:22px;height:22px;object-fit:cover;border-radius:50%;"/>';else tb.textContent=user.avatar&&!user.avatar.startsWith("img:")?user.avatar:user.initials||"👤";}
-  // Admin link removed — admin tools are in offline GGWALLADMIN panel
-  // Version
   var vEl=document.getElementById("tb-ver-num");if(vEl)vEl.textContent=_VER;
-  // Populate overlay
   _populateOverlay(user);
-  // Staking badge
   _refreshStakeBadge();
   _checkNewTransactions();
   _checkNewNews();
 }
 
-// ─── New TX dot indicator ─────────────────────────────────────────
-// Δείχνει gold dot στο nav-history αν υπάρχουν txs μετά το last_seen_tx_at.
 async function _checkNewTransactions(){
   if(!_user||!_user.id)return;
   try{
-    // Φέρε last_seen_tx_at of cloud_users (έχει sync μέσω _fetchAndApplyCloudUser)
     var lastSeen = _user.last_seen_tx_at;
     if(!lastSeen){
-      // fetch fresh
       var ur = await fetch(_SB_URL+"/rest/v1/cloud_users?id=eq."+_user.id+"&select=last_seen_tx_at",{headers:_SB_H});
       if(ur.ok){
         var ud = await ur.json();
@@ -2254,7 +2104,6 @@ async function _checkNewTransactions(){
     }
     if(!lastSeen)return;
 
-    // Count txs created after lastSeen
     var url = _SB_URL+"/rest/v1/transactions?user_id=eq."+_user.id
             +"&created_at=gt."+encodeURIComponent(lastSeen)
             +"&select=id&limit=1";
@@ -2263,7 +2112,6 @@ async function _checkNewTransactions(){
     });
     if(!r.ok)return;
 
-    // PostgREST returns count στο Content-Range header: "0-0/N"
     var range = r.headers.get('Content-Range') || '';
     var totalMatch = range.match(/\/(\d+)$/);
     var total = totalMatch ? parseInt(totalMatch[1]) : 0;
@@ -2278,33 +2126,20 @@ async function _checkNewTransactions(){
   }
 }
 
-// ─── News notification dot ────────────────────────────────────────
-// Lights up the gold dot on News buttons when EITHER a new release OR
-// a newly-analyzed governance proposal appears since the user's last 
-// visit to news.html. Two separate localStorage timestamps are tracked
-// because the two data sources have independent freshness:
-//   gg-news-last-seen  ← latest chain_news_cache.published_at the user has seen
-//   gg-gov-last-seen   ← latest proposals_cache.ai_processed_at the user has seen
-// news.html updates both keys whenever it loads.
 async function _checkNewNews(){
   try{
-    // Default "last seen" = 30 days ago (avoids spammy badge on fresh install
-    // OR on browsers where localStorage was cleared)
     var defaultLastSeen = new Date(Date.now() - 30*24*60*60*1000).toISOString();
     var lastSeenNews = localStorage.getItem('gg-news-last-seen') || defaultLastSeen;
     var lastSeenGov  = localStorage.getItem('gg-gov-last-seen')  || defaultLastSeen;
     
     console.log('[news-dot] Checking news (lastSeen: news='+lastSeenNews.slice(0,10)+', gov='+lastSeenGov.slice(0,10)+')');
     
-    // chain_news_cache uses Coingecko slugs (cosmoshub, juno, saga)
     var newsUrl = _SB_URL + "/rest/v1/chain_news_cache"
                 + "?chain_id=in.(cosmoshub,osmosis,juno,cardano,saga,dymension)"
                 + "&ai_summary_el=not.is.null"
                 + "&published_at=gt." + encodeURIComponent(lastSeenNews)
                 + "&select=id&limit=1";
     
-    // proposals_cache uses Cosmos SDK chain names (cosmos, juno-network, saga-2).
-    // Dashed values must be double-quoted so PostgREST parses them as identifiers.
     var govUrl = _SB_URL + "/rest/v1/proposals_cache"
                + '?chain_id=in.("cosmos","osmosis","juno-network","saga-2","dymension")'
                + "&ai_summary_el=not.is.null"
@@ -2317,7 +2152,6 @@ async function _checkNewNews(){
       Prefer: "count=exact"
     };
     
-    // Parallel fetch so the slowest request gates the dot, not the sum
     var results = await Promise.all([
       fetch(newsUrl, {headers, signal: AbortSignal.timeout(5000)}).catch(function(e){console.warn('[news-dot] newsUrl fetch failed:',e.message);return null;}),
       fetch(govUrl,  {headers, signal: AbortSignal.timeout(5000)}).catch(function(e){console.warn('[news-dot] govUrl fetch failed:',e.message);return null;})
@@ -2348,13 +2182,10 @@ async function _checkNewNews(){
   }
 }
 
-// Real-time-ish polling: re-check every 3 minutes while the tab is visible.
-// (Skip while backgrounded — saves Supabase egress and battery on mobile.)
 setInterval(function(){
   if(document.visibilityState === 'visible') _checkNewNews();
 }, 3 * 60 * 1000);
 
-// Also re-check when user returns to this tab from news.html
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'visible'){
     console.log('[news-dot] Tab became visible, re-checking...');
@@ -2362,7 +2193,6 @@ document.addEventListener('visibilitychange', function(){
   }
 });
 
-// Listen for APR updates from admin panel (via localStorage signal)
 window.addEventListener('storage', function(e){
   if(e.key === 'ggwall-apr-updated'){
     console.log('[APR] 🔔 Admin panel updated APRs, reloading...');
@@ -2387,17 +2217,14 @@ function _populateOverlay(user){
       +'</div>';
   }
   if(f("pr-name-inp"))f("pr-name-inp").value=user.name;
-  // Pre-fill wallet — μόνο of DB
   if(f("wl-cosmos"))f("wl-cosmos").value=user.cosmos_addrs||"";
   if(f("wl-cardano"))f("wl-cardano").value=user.cardano_addrs||"";
-  // Init min display slider
   var sl=document.getElementById("min-display-slider");
   var sv=document.getElementById("min-display-val");
   if(sl){sl.value=_minDisplayEur;}
   if(sv){sv.textContent=(_minDisplayEur===0?"All":_minDisplayEur+"€");}
 }
 
-// ─── Navigation ───────────────────────────────────────────────────
 function navTo(sec){
   _nav=sec;
   document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.id==="nav-"+sec));
@@ -2412,8 +2239,6 @@ function _renderSection(sec){
   ({portfolio:_renderPortfolio,markets:_renderMarkets,staking:_renderStaking,allocations:_renderAllocations,cosmos:_renderCosmos,cardano:_renderCardano}[sec]||_renderPortfolio)(main,right);
 }
 
-// ─── Widget Layout ────────────────────────────────────────────────
-// Load from Supabase dashboard_presets, fallback to DEFAULT_LAYOUT
 async function loadWidgetLayout(){
   if(!_user){_widgetLayout=DEFAULT_LAYOUT;return DEFAULT_LAYOUT;}
   try{
@@ -2422,7 +2247,6 @@ async function loadWidgetLayout(){
       var d=await r.json();
       if(d&&d[0]&&d[0].widgets){
         var w=d[0].widgets;
-        // If flat array (old format), convert to {main, right}
         if(Array.isArray(w)){
           _widgetLayout={main:w,right:[]};
         } else {
@@ -2435,30 +2259,24 @@ async function loadWidgetLayout(){
   _widgetLayout=DEFAULT_LAYOUT;return DEFAULT_LAYOUT;
 }
 
-// ─── PORTFOLIO VIEW ───────────────────────────────────────────────
 function _renderPortfolio(main,right){
   if(!main)return;
-  // Destroy existing charts before rebuilding DOM
   if(_phChart&&typeof _phChart.destroy==="function"){_phChart.destroy();_phChart=null;}
   if(_cmpChart&&typeof _cmpChart.destroy==="function"){_cmpChart.destroy();_cmpChart=null;}
 
-  // Calculate totals
   var liquid=0,staked=0,rewards=0,delta24h=0;
   activeCoinIds.forEach(function(id){var p=prices[id]||0,ud=userdata[id]||{};var liq=(ud.liquid||0)*p,stk=(ud.staked||0)*p,rw=(ud.rewards||0)*p;liquid+=liq;staked+=stk;rewards+=rw;delta24h+=(liq+stk)*((changes[id]||0)/100);});
   var total=liquid+staked,pct24h=total>0?delta24h/total*100:0;
 
-  // Determine widgets from layout
   var layout=_widgetLayout||DEFAULT_LAYOUT;
   var mainWidgets=Array.isArray(layout)?layout:(layout.main||DEFAULT_LAYOUT.main);
   var rightWidgets=Array.isArray(layout)?DEFAULT_LAYOUT.right:(layout.right||DEFAULT_LAYOUT.right);
 
-  // ── MAIN widgets ──
   main.innerHTML="";
   mainWidgets.forEach(function(wid){
     var el=_buildWidget(wid,{total,liquid,staked,rewards,delta24h,pct24h});
     if(el)main.appendChild(el);
   });
-  // ── RIGHT widgets ──
   if(right){
     right.innerHTML="";
     rightWidgets.forEach(function(wid){
@@ -2468,7 +2286,6 @@ function _renderPortfolio(main,right){
   }
 
 
-  // Load chart only if balances are ready, otherwise show spinner and wait
   if(_balancesReady){
     loadPortfolioHistory(_phDays);
   } else {
@@ -2478,7 +2295,6 @@ function _renderPortfolio(main,right){
   fetchFearGreed();
 }
 
-// ─── Widget Factory ───────────────────────────────────────────────
 function _buildWidget(id,ctx){
   var {total,liquid,staked,rewards,delta24h,pct24h}=ctx||{};
   if(id==="hero")return _wgtHero(total,delta24h,pct24h,liquid,rewards);
@@ -2488,7 +2304,6 @@ function _buildWidget(id,ctx){
   if(id==="top-assets")return _wgtTopAssets();
   if(id==="fear-greed")return _wgtFearGreed();
   if(id==="staking")return _wgtStaking();
-  // Custom slots
   if(id&&id.startsWith('custom')){
     var slotIdx=parseInt(id.replace('custom',''));
     var slot=_customSlots.find(function(s){return s.slot_index===slotIdx&&s.enabled&&s.content;});
@@ -2498,7 +2313,6 @@ function _buildWidget(id,ctx){
     if(slot.mode==='iframe'){
       var ifr=document.createElement('iframe');
       ifr.sandbox='allow-scripts allow-same-origin';
-      // Inject JWT token of local storage (set by login.html via Supabase Auth)
       var _jwt=_SB_ANON;
       try{
         var _ses=localStorage.getItem('demo-auth-token');
@@ -2509,18 +2323,14 @@ function _buildWidget(id,ctx){
         .replace(/__JWT_TOKEN__/g,_jwt)
         +'<scr'+'ipt>(function(){var lastH=0;function _rsz(){var h=document.body.scrollHeight;if(h===lastH)return;lastH=h;window.parent.postMessage({type:"iframeResize",h:h},"*");}window.addEventListener("load",function(){_rsz();setTimeout(_rsz,1200);});})();<'+'/scr'+'ipt>';
       ifr.srcdoc=sc;
-      // Cache-based initial height για instant correct sizing
       var cachedHeight=0;
       try{
         var _h=localStorage.getItem('iframe-h-slot-'+slotIdx);
         if(_h){cachedHeight=parseInt(_h)||0;}
       }catch(e){}
       var initH=(cachedHeight>30 && cachedHeight<3000)?cachedHeight:200;
-      // Iframe ξεκινά με cached height, OΧΙ transitions για το height
-      // Μόνο opacity transition για smooth reveal όταν content έτοιμο
       ifr.style.cssText='width:100%;border:none;overflow:hidden;display:block;min-height:0;height:'+initH+'px;opacity:0;transition:opacity .2s ease;';
       ifr.id='slot-iframe-'+slotIdx;
-      // Fallback: αν error → reveal anyway
       setTimeout(function(){
         if(ifr.style.opacity!=='1'){
           ifr.style.opacity='1';
@@ -2538,17 +2348,12 @@ function _buildWidget(id,ctx){
   return null;
 }
 
-// ══ PRIVACY MODE — blur the 4 hero money amounts ═══════════════════
-// State persists in localStorage. Click eye toggle in hero card to flip.
-// Implementation: CSS blur filter on .gg-money elements (no text manipulation
-// needed → simpler, faster, preserves layout, smooth transition).
 var _privacyMode = false;
 try { _privacyMode = (localStorage.getItem('gg-privacy') === '1'); } catch(e){}
 
 function togglePrivacy(){
   _privacyMode = !_privacyMode;
   try { localStorage.setItem('gg-privacy', _privacyMode ? '1' : '0'); } catch(e){}
-  // Toggle blur class on all money cells — single class flip, no re-render
   document.querySelectorAll('.gg-money').forEach(function(el){
     el.classList.toggle('is-blurred', _privacyMode);
   });
@@ -2565,7 +2370,6 @@ function _updatePrivacyIcon(){
   btn.setAttribute('aria-label', _privacyMode ? 'Show amounts' : 'Hide amounts');
 }
 
-// ── Hero decoration: auto | normal | xmas | off (per device) ──
 function _decoMode(){
   try{ return localStorage.getItem('ggwall_hero_deco') || 'auto'; }catch(e){ return 'auto'; }
 }
@@ -2612,7 +2416,6 @@ function _setDeco(v){
   _applyDeco();
 }
 
-// ── Your coins against BTC, 90 days ──
 function _altMine(r){
   var mine = r.details && r.details.mine;
   if(!mine) return '';
@@ -2638,7 +2441,6 @@ function _altMine(r){
     + '</div>';
 }
 
-// ── Altseason score (row written daily by fetch-altseason) ──
 var _altRow = null, _altAt = 0;
 function _altPaint(box){
   var r = _altRow;
@@ -2707,7 +2509,6 @@ async function _altFill(card){
     var rows = await res.json();
     if(!rows || !rows.length) return;
     _altRow = rows[0];
-    // the card may have been rebuilt while we were waiting
     _altPaint(document.getElementById('hero-alt') || box);
   }catch(e){}
 }
@@ -2715,23 +2516,17 @@ async function _altFill(card){
 function _wgtHero(total,delta24h,pct24h,liquid,rewards){
   var el=document.createElement("div");
   el.id="hero-card";
-  // State class drives the accent line/rail/wash + delta colors.
-  // Exactly zero → neutral (per design spec).
   var state;
   if(delta24h > 0)      state = 'pos';
   else if(delta24h < 0) state = 'neg';
   else                  state = 'neu';
   el.className = state;
-  // Real minus sign U+2212 (spec) instead of hyphen
   var deltaSign = delta24h > 0 ? '+' : (delta24h < 0 ? '−' : '');
   var pctSign   = pct24h   > 0 ? '+' : (pct24h   < 0 ? '−' : '');
   var deltaAbs  = Math.abs(delta24h);
   var pctAbs    = Math.abs(pct24h);
-  // For neutral, paint deltas with the muted suffix color (no pill bg)
   var deltaCls  = state === 'neu' ? 'neu' : state;
-  // Smart format για τα secondary metrics: 2 decimals <10, integer <100, k notation >=1000
   var _fmtSmart = function(v){
-    // Explicit NaN/null/undefined guard — fall back to "—" like _fmt does
     if (v === null || v === undefined || isNaN(v)) return '—';
     v = Number(v);
     if (v >= 1000)   return (v/1000).toFixed(v >= 10000 ? 0 : 1) + 'k€';
@@ -2739,7 +2534,6 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     if (v >= 10)     return v.toFixed(0) + '€';
     return v.toFixed(2) + '€';
   };
-  // Money cells: render real values always; blur is purely a CSS class toggle.
   var blurCls = _privacyMode ? ' is-blurred' : '';
   el.innerHTML =
       '<div class="hero-content">'
@@ -2749,7 +2543,6 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     +   '<div>'
     +     '<div class="hero-top">'
     +     '<div class="hero-value gg-money'+blurCls+'" id="hero-total">'+_fmtExact(total)+'</div>'
-    // Privacy eye toggle + unbonding pill, right beside the total
     + '<button id="hero-eye-btn" onclick="togglePrivacy()" title="Hide amounts" aria-label="Hide amounts" type="button"></button>'
     + '<div id="hero-unbond-pill" onclick="_showUnbondDetail()" style="display:none;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:5px 8px;border-radius:6px;cursor:pointer;font-size:11px;color:#8A8A93;transition:background .2s,border-color .2s;">'
     +   '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="opacity:.8;"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.5V8L10.5 9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
@@ -2783,7 +2576,6 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     +   '</div>'
     + '</div>'
     + '<div id="hero-alt"></div>'
-    // Orbital rings (bottom-right) — echo of GGWALL logo, brand-coherent backdrop
     + '<svg class="hero-orbit" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'
     +   '<g fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">'
     +     '<circle cx="380" cy="240" r="80"/>'
@@ -2793,7 +2585,6 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
     + '</svg>';
   _altFill(el);
   _applyDeco(el);
-  // Set initial eye icon state — needs to happen after the button is in DOM
   setTimeout(_updatePrivacyIcon, 0);
   return el;
 }
@@ -2814,7 +2605,6 @@ function _wgtSummary(total,liquid,staked,delta24h){
   var el=document.createElement("div");el.className="card";
   var rows=[["Liquid",_fmt(liquid)],["Staked",_fmt(staked)],["P&L 24h",(delta24h>=0?"+":"")+_fmt(delta24h),delta24h>=0?"text-green":"text-red"],["Coins",activeCoinIds.length,"text-muted"]];
   el.innerHTML='<div class="card-head"><span class="card-title">SUMMARY</span></div>'
-    // Unbonding row (hidden by default — toggled by checkUnbonding())
     +'<div id="sum-unbond-row" onclick="_showUnbondDetail()" style="display:none;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 9px;margin:-2px -3px 6px;border-radius:6px;background:rgba(245,194,74,.05);border:1px solid rgba(245,194,74,.18);transition:background .2s;" onmouseenter="this.style.background=\'rgba(245,194,74,.1)\'" onmouseleave="this.style.background=\'rgba(245,194,74,.05)\'">'
     +'<span style="display:flex;align-items:center;gap:6px;">'
     +'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#f5c24a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
@@ -2835,9 +2625,6 @@ function _wgtAllocation(){
 
 function _buildAllocRows(){
   if(!activeCoinIds.length)return '<div style="font-size:10px;color:var(--muted);text-align:center;padding:8px;">—</div>';
-  // 🛡 Defensive: ensure col is a valid hex (#xxxxxx). If COIN_BRAND[id] is
-  // accidentally set to a URL/invalid value, fall back to PAL. Prevents
-  // colorless bars (see DYM bug: had image URL instead of hex).
   var vals=activeCoinIds.filter(_shouldShow).map((id,i)=>{var ud=userdata[id]||{};var raw=COIN_BRAND[id];var col=(/^#[0-9a-fA-F]{6}$/.test(raw||""))?raw:PAL[i%PAL.length];return{id,sym:coinReg[id]?.sym||id.toUpperCase(),val:((ud.staked||0)+(ud.liquid||0))*(prices[id]||0),col};});
   var tot=vals.reduce((s,v)=>s+v.val,0);if(!tot)return '<div style="font-size:10px;color:var(--muted);text-align:center;padding:8px;">No data found</div>';
   return vals.sort((a,b)=>b.val-a.val).slice(0,8).map(v=>{var pct=tot?v.val/tot*100:0;return '<div class="alloc-row"><span style="font-size:10px;font-weight:700;width:36px;font-family:JetBrains Mono,monospace;">'+v.sym+'</span><div class="alloc-bar-wrap"><div class="alloc-bar" style="width:'+pct.toFixed(1)+'%;background:'+v.col+'33;border-right:2px solid '+v.col+'"></div></div><span class="alloc-pct">'+pct.toFixed(1)+'%</span></div>';}).join("");
@@ -2845,14 +2632,12 @@ function _buildAllocRows(){
 
 function _wgtTopAssets(){
   var el=document.createElement("div");el.className="card";
-  // User's own coins
   var rows=activeCoinIds.filter(_shouldShow).map(function(id){
     var p=prices[id]||0,ud=userdata[id]||{},ch=changes[id]||0;
     var logo=logoUrl(id);
     var avHtml=logo?('<img src="'+logo+'" style="width:100%;height:100%;object-fit:cover;">'):('<span>'+((coinReg[id]&&coinReg[id].sym||"?").slice(0,2))+'</span>');
     return{id:id,sym:(coinReg[id]&&coinReg[id].sym)||id.toUpperCase(),name:(coinReg[id]&&coinReg[id].name)||id,val:((ud.staked||0)+(ud.liquid||0))*p,ch:ch,avHtml:avHtml,viewOnly:false};
   }).sort(function(a,b){return b.val-a.val;}).slice(0,6);
-  // BTC/ETH as viewer-only (always at top)
   var viewerOnly=[BTC_ID,ETH_ID].map(function(id){
     var p=prices[id]||0,ch=changes[id]||0;
     var logo=logoUrl(id);
@@ -2860,7 +2645,6 @@ function _wgtTopAssets(){
     return{id:id,sym:(coinReg[id]&&coinReg[id].sym)||id.toUpperCase(),name:(coinReg[id]&&coinReg[id].name)||id,price:p,ch:ch,avHtml:avHtml,viewOnly:true};
   });
   var inner='<div class="card-head"><span class="card-title">TOP ASSETS</span></div>';
-  // Render viewer-only header section
   if(viewerOnly.some(function(v){return v.price>0;})){
     inner+='<div style="font-size:8px;color:rgba(245,194,74,.6);text-transform:uppercase;letter-spacing:1.5px;padding:4px 0 6px 4px;border-bottom:1px solid rgba(245,194,74,.08);margin-bottom:4px;">View only · Markets</div>';
     viewerOnly.forEach(function(a){
@@ -2876,7 +2660,6 @@ function _wgtTopAssets(){
         +'</div>';
     });
   }
-  // Render user's own coins
   rows.forEach(function(a){
     inner+='<div class="asset-row" style="cursor:pointer;" onclick="_showCoinChart(\''+a.id+'\')"><div class="asset-logo">'+a.avHtml+'</div>'
       +'<div style="flex:1;min-width:0;"><div class="asset-name">'+_esc(a.sym)+'</div><div class="asset-sym">'+_esc(a.name)+'</div></div>'
@@ -2934,7 +2717,6 @@ function _buildStakingRows(){
 }
 
 
-// ─── Other sections ───────────────────────────────────────────────
 function _renderMarkets(main,right){
   if(!main)return;main.innerHTML="";
   var card=document.createElement("div");card.className="card";
@@ -2949,7 +2731,6 @@ function _renderMarkets(main,right){
       +'<div class="asset-val"><div class="asset-eur mono">'+_fmtP(p)+'</div><div class="asset-chg mono '+(ch>=0?"text-green":"text-red")+'">'+(ch>=0?"+":"")+ch.toFixed(2)+'%</div></div>'
       +'</div>';
   });
-  // ── Discovered tokens — grouped by denom ──────────────────────
   var discRows="";
   if(_discoveredTokens.length){
     var grouped={};
@@ -3007,7 +2788,6 @@ function _renderMarkets(main,right){
   if(!_cmpChart)loadHistoricalData(_cmpRange);
 }
 
-// ─── Total Αποδόσεων (Hero Card) — live calc, τρέχουσες τιμές ────────
 function _getLiveRewardsTotals(){
   var chains=activeCoinIds.filter(function(id){return CHAIN_APR[id]&&(userdata[id]&&userdata[id].staked||0)>0&&_shouldShow(id);});
   if(!chains.length)return null;
@@ -3247,25 +3027,20 @@ function _renderCardano(main,right){
 }
 
 
-// ─── Fear & Greed ─────────────────────────────────────────────────
 async function fetchFearGreed(){
   try{var r=await fetch("https://api.alternative.me/fng/?limit=1",{signal:AbortSignal.timeout(6000)});if(!r.ok)return;var d=await r.json();var val=parseInt(d?.data?.[0]?.value||50),cls=d?.data?.[0]?.value_classification||"Neutral";var n=document.getElementById("fg-needle"),l=document.getElementById("fg-lbl");if(n)n.style.left=val+"%";if(l){l.textContent=cls+" ("+val+")";l.className="card-title "+(val<30?"text-red":val>70?"text-green":"text-gold");}
-    // ── Mobile F&G pill updater (segmented bar inside hero card) ──
-    // Zones: ef=Extreme Fear (0-24), f=Fear (25-44), n=Neutral (45-55), g=Greed (56-74), eg=Extreme Greed (75-100)
     var pill=document.getElementById("hero-fg-pill"),num=document.getElementById("hero-fg-num");
     if(pill && num){
       var zone = val<=24?"ef" : val<=44?"f" : val<=55?"n" : val<=74?"g" : "eg";
       var segIdx = val<=24?0 : val<=44?1 : val<=55?2 : val<=74?3 : 4;
       pill.setAttribute("data-zone", zone);
       num.textContent = val;
-      // Clear all 'lit' classes from segments and add only to current zone segment
       var segs = pill.querySelectorAll(".hero-fg-seg > span");
       segs.forEach(function(s,i){ s.classList.toggle("lit", i===segIdx); });
     }
   }catch(e){}
 }
 
-// ─── Prices ───────────────────────────────────────────────────────
 async function loadPrices(rebuild){
   try{
     var r=await fetch(_SB_URL+"/rest/v1/prices_cache?select=coin_id,price_eur,change_24h,updated_at&order=updated_at.desc",{headers:_SB_H,signal:AbortSignal.timeout(8000)});
@@ -3283,7 +3058,6 @@ async function loadPrices(rebuild){
 function _refreshUI(){
   _refreshStakeBadge();
   _renderSection(_nav);
-  // Update hero total if visible
   var heroEl=document.getElementById("hero-total");
   if(heroEl){
     var total=0;
@@ -3298,9 +3072,7 @@ function _refreshStakeBadge(){
   if(tot>0){b.textContent="+"+tot.toFixed(2)+"€/d";b.style.display="";}else b.style.display="none";
 }
 
-// ─── Addresses ────────────────────────────────────────────────────
 function decryptAndLoadAddrs(pin,userId){
-  // cosmos_addrs contains ALL derived addresses — filter only cosmos1 for cosmos chain
   var _allAddrs=(_user?.cosmos_addrs||'').split(/[\n,]+/).map(function(s){return s.trim();}).filter(Boolean);
   var _cosmosOnly=_allAddrs.filter(function(s){return s.startsWith('cosmos1');}).join('\n');
   _rawAddrs={cosmos:_cosmosOnly,cardano:_user?.cardano_addrs||''};
@@ -3308,7 +3080,6 @@ function decryptAndLoadAddrs(pin,userId){
   var cosmosStr=_cosmosOnly;
   var cAddrs=cosmosStr?cosmosStr.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean):[];
 
-  // Register ALL addresses (cosmos1, osmo1, juno1 κτλ) of το πρώτο parse
   cAddrs.forEach(function(addr){
     COSMOS_CHAINS.forEach(function(chain){
       if(addr.startsWith(chain.prefix+"1")){
@@ -3321,30 +3092,22 @@ function decryptAndLoadAddrs(pin,userId){
   getWatch().forEach(function(id){if(!activeCoinIds.includes(id))activeCoinIds.push(id);});
   _addrsReady=true;
 
-  // Πρώτα φόρτωσε of balances_cache (instant, χωρίς flash)
-  // Μετά κάνε chain sync στο background
-  // Load discovered tokens (IBC airdrops etc)
   _loadDiscoveredTokens(userId||(_user&&_user.id));
   _loadFromCache(userId||(_user&&_user.id)).then(function(){
     loadPrices(true).then(function(){
-      // All έτοιμα → φόρτωσε το chart για το active timeframe (μία φορά)
       _balancesReady=true;
       if(_nav==='portfolio'){
         _phChart=null;
         loadPortfolioHistory(_phDays);
       }
-      // Hide loading screen
       _hideLoader();
     });
-    // Chain sync γίνεται of cron jobs (fetch-balances κάθε 5 λεπτά)
     console.log("[sync] Using Supabase cache only (cron jobs handle sync)");
   });
 }
 
-// Φόρτωσε balances of Supabase cache → instant display
 async function _loadFromCache(userId){
   if(!userId)return false;
-  // Pre-load custom slots if not loaded yet (GLOBAL — of __app_settings__)
   if(_customSlots.length===0){
     try{
       var slotRes=await fetch(_SB_URL+'/rest/v1/custom_slots?user_id=eq.__app_settings__&enabled=eq.true&order=slot_index.asc',{headers:_SB_H,signal:AbortSignal.timeout(3000)});
@@ -3360,17 +3123,6 @@ async function _loadFromCache(userId){
     var rows=await r.json();
     if(!rows||!rows.length)return false;
 
-    // 🐛 v4 DEFENSIVE FIX (2026-06-07): Mobile network glitches occasionally
-    // return partial rows from Supabase REST (e.g. only 1 of 4 OSMO addresses).
-    // Previous logic blindly reset the chain then summed only the partial rows,
-    // making coins "disappear" until next refresh.
-    //
-    // New logic: validate per-chain. If new rows for a chain have FEWER
-    // addresses than what we already have cached, KEEP the old values
-    // (treat as suspicious partial response). The next refresh will fix
-    // any genuine address removal (~5 minute delay max).
-    //
-    // Group response rows by chain_id
     var rowsByChain = {};
     rows.forEach(function(row){
       if(!rowsByChain[row.chain_id]) rowsByChain[row.chain_id] = [];
@@ -3383,13 +3135,11 @@ async function _loadFromCache(userId){
       var newAddrCount = new Set(newRows.map(function(r){return r.address;}).filter(Boolean)).size;
       var oldAddrCount = (userdata[cid] && userdata[cid].addrs) ? userdata[cid].addrs.length : 0;
 
-      // Suspicious partial response: had N addresses, got fewer back
       if (oldAddrCount > 0 && newAddrCount < oldAddrCount) {
         skippedChains.push(cid + " (had " + oldAddrCount + ", got " + newAddrCount + ")");
-        return; // KEEP old userdata[cid] intact
+        return;
       }
 
-      // Accept update: reset this chain and sum new rows
       userdata[cid] = {liquid:0,staked:0,addrs:[],rewards:0};
       newRows.forEach(function(row){
         userdata[cid].liquid  += parseFloat(row.liquid  || 0);
@@ -3406,15 +3156,12 @@ async function _loadFromCache(userId){
       console.warn("[cache] Defensive skip — kept old values for: " + skippedChains.join(", "));
     }
     console.log("[cache] Loaded "+rows.length+" rows from balances_cache");
-    // Check how fresh the cache is (compare UTC timestamps)
     var freshest=rows.reduce(function(max,r){return r.updated_at>max?r.updated_at:max;},"");
     var isFresh=false;
     if(freshest){
-      // Parse the UTC timestamp correctly
       var cacheTime=new Date(freshest).getTime();
       var nowTime=Date.now();
       var ageMs=nowTime-cacheTime;
-      // If age is negative or very large, something is wrong - treat as fresh if data exists
       isFresh=(ageMs>=0&&ageMs<10*60*1000)||ageMs<0;
       console.log("[cache] updated_at:",freshest,"ageMs:",ageMs,"fresh:",isFresh);
     }
@@ -3425,8 +3172,7 @@ async function _loadFromCache(userId){
   }
 }
 
-// ─── Discovered Tokens (IBC airdrops) ────────────────────────────
-var _discoveredTokens = []; // [{symbol,name,amount,cg_id,logo_url,chain_id,denom}]
+var _discoveredTokens = [];
 
 async function _loadDiscoveredTokens(userId){
   if(!userId)return;
@@ -3438,7 +3184,6 @@ async function _loadDiscoveredTokens(userId){
     var rows=await r.json();
     if(!rows||!rows.length)return;
     _discoveredTokens=rows;
-    // Group by cg_id for userdata (sum amounts)
     var cgTotals={};
     rows.forEach(function(t){
       if(!t.cg_id)return;
@@ -3455,7 +3200,6 @@ async function _loadDiscoveredTokens(userId){
 }
 
 async function _autoSyncStaking(addrs){
-  // Reset chain balances before syncing to avoid double-counting with cache
   for(var chain of COSMOS_CHAINS){
     if(userdata[chain.id]){
       userdata[chain.id].staked=0;
@@ -3478,41 +3222,35 @@ async function _autoSyncStaking(addrs){
   _refreshUI();_refreshStakeBadge();
 }
 
-// ─── Portfolio History Chart ──────────────────────────────────────
 var _phLoading=false;
 async function loadPortfolioHistory(days){
   if(_phLoading)return;var canv=document.getElementById("ph-chart");if(!canv)return;
   _phLoading=true;var sp=document.getElementById("ph-spin");if(sp)sp.style.display="flex";
   try{
     var labels=[],vals=[];
-    // All τα timeframes φορτώνουν of price_history_hourly (χρησιμοποιεί created_at field)
     var cutoff=new Date(Date.now()-days*24*60*60*1000).toISOString();
-    // Add Range header to bypass default 1000 row limit
     var phHeaders=Object.assign({},_SB_H,{"Range":"0-100000","Range-Unit":"items"});
     var r=await fetch(_SB_URL+"/rest/v1/price_history_hourly?select=coin_id,created_at,price_eur&created_at=gte."+cutoff+"&order=created_at.asc&limit=100000",{headers:phHeaders,signal:AbortSignal.timeout(15000)});
     if(!r.ok)throw new Error("HTTP "+r.status);
     var rows=await r.json();
     if(!rows.length){if(sp)sp.style.display="none";_phLoading=false;return;}
 
-    // Group by timestamp
     var byTs={};rows.forEach(row=>{if(!byTs[row.created_at])byTs[row.created_at]={};byTs[row.created_at][row.coin_id]=row.price_eur;});
     var timestamps=Object.keys(byTs).sort();
 
     var coinIds=activeCoinIds.length>0?activeCoinIds:Object.keys(byTs[timestamps[0]]||{});
 
-    // For 30D+, downsample to 1 point per day to avoid label crowding
     var sampleTimestamps = timestamps;
     if(days>=30){
       var seenDays={};
       sampleTimestamps = timestamps.filter(function(ts){
-        var dayKey=ts.slice(0,10); // YYYY-MM-DD
+        var dayKey=ts.slice(0,10);
         if(seenDays[dayKey])return false;
         seenDays[dayKey]=true;
         return true;
       });
     }
 
-    // Build chart data
     sampleTimestamps.forEach(function(ts){
       var tot=0;
       coinIds.forEach(function(id){
@@ -3521,21 +3259,15 @@ async function loadPortfolioHistory(days){
         tot+=((ud.staked||0)+(ud.liquid||0))*p;
       });
       var dt=new Date(ts);
-      // Format label per timeframe
       if(days===1){
-        // 1D: 24h time HH:MM (no AM/PM to prevent label overlap)
         labels.push(dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}));
       } else if(days<=7){
-        // 7D: weekday short
         labels.push(dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric'}));
       } else if(days<=30){
-        // 30D: compact numeric day/month (e.g. "8/6")
         labels.push(dt.getDate()+'/'+(dt.getMonth()+1));
       } else if(days<=90){
-        // 2M-3M: compact numeric day/month
         labels.push(dt.getDate()+'/'+(dt.getMonth()+1));
       } else {
-        // 1Y: compact year/month (e.g. "25/6" = Jun 2025) — consistent with 30D/90D style
         labels.push((dt.getFullYear()%100)+'/'+(dt.getMonth()+1));
       }
       vals.push(tot);
@@ -3552,7 +3284,6 @@ async function loadPortfolioHistory(days){
 }
 function _setPhDays(d){_phDays=d;localStorage.setItem("ggwall_ph_range",String(d));if(_phChart&&typeof _phChart.destroy==="function"){_phChart.destroy();}_phChart=null;document.querySelectorAll("#ph-tabs .ptab").forEach((b,i)=>b.classList.toggle("active",[1,7,30,60,90,365][i]===d));loadPortfolioHistory(d);}
 
-// ─── Compare Chart ────────────────────────────────────────────────
 async function loadHistoricalData(days){
   var canv=document.getElementById("cmp-chart");if(!canv)return;
   try{
@@ -3564,7 +3295,6 @@ async function loadHistoricalData(days){
     var byTs={};rows.forEach(row=>{if(!byTs[row.created_at])byTs[row.created_at]={};byTs[row.created_at][row.coin_id]=row.price_eur;});
     var allTs=Object.keys(byTs).sort();if(!allTs.length)return;
     if(_cmpChart&&typeof _cmpChart.destroy==="function"){_cmpChart.destroy();_cmpChart=null;}
-    // Build datasets in fixed order, apply persisted visibility
     var datasets=CMP_COIN_IDS.map(function(id){
       var firstTs=allTs.find(function(t){return byTs[t][id];});
       var first=firstTs?byTs[firstTs][id]:1;
@@ -3606,10 +3336,8 @@ function _buildCmpLegend(datasets){
   });
 }
 function _setCmpRange(d){_cmpRange=d;localStorage.setItem("ggwall_cmp_range",String(d));if(_cmpChart&&typeof _cmpChart.destroy==="function"){_cmpChart.destroy();}_cmpChart=null;document.querySelectorAll("#cmp-tabs .ptab").forEach((b,i)=>b.classList.toggle("active",[1,7,30,365][i]===d));loadHistoricalData(d);}
-// Redraw cmp chart on viewport breakpoint crossing (mobile <-> desktop)
 (function(){var _wasMobile=window.innerWidth<=600;var _t=null;window.addEventListener("resize",function(){clearTimeout(_t);_t=setTimeout(function(){var nowMobile=window.innerWidth<=600;if(nowMobile!==_wasMobile&&_cmpChart){_wasMobile=nowMobile;_cmpChart.destroy();_cmpChart=null;loadHistoricalData(_cmpRange);}},300);});})();
 
-// ─── User Overlay ─────────────────────────────────────────────────
 function openUserOverlay(){var dc=document.getElementById("pr-deco");if(dc)dc.value=_decoMode();var o=document.getElementById("user-overlay");if(o)o.classList.add("open");_updatePushBtn();_renderPriceAlerts();}
 function closeUserOverlay(){var o=document.getElementById("user-overlay");if(o)o.classList.remove("open");}
 document.getElementById("user-overlay")?.addEventListener("click",e=>{if(e.target===document.getElementById("user-overlay"))closeUserOverlay();});
@@ -3642,16 +3370,12 @@ function _onMinDisplayChange(val){
 async function _saveWallet(){
   var cosmos=(document.getElementById("wl-cosmos")?.value||"").trim();
   var cardano=(document.getElementById("wl-cardano")?.value||"").trim();
-  // Only save to DB — no localStorage
-  // Save to Supabase cloud_users directly (bypass _syncUserToCloud for addresses)
   if(_user){
     _user.cosmos_addrs=cosmos;
     _user.cardano_addrs=cardano;
-    // Update users locally too
     var users=getUsers();
     var idx=users.findIndex(function(x){return x.id===_user.id;});
     if(idx>=0){users[idx].cosmos_addrs=cosmos;users[idx].cardano_addrs=cardano;saveUsers(users);}
-    // Direct PATCH to cloud_users - try by id first, then by name
     var patchUrl=_SB_URL+"/rest/v1/cloud_users?id=eq."+encodeURIComponent(_user.id);
     fetch(patchUrl,{
       method:"PATCH",
@@ -3663,7 +3387,6 @@ async function _saveWallet(){
           if(d&&d.length>0){
             console.log("[saveWallet] ✓ Saved by id, rows updated:",d.length);
           } else {
-            // No rows updated by id - try by name
             console.warn("[saveWallet] No rows by id, trying by name...");
             return fetch(_SB_URL+"/rest/v1/cloud_users?name=eq."+encodeURIComponent(_user.name)+"&app_id=eq.ggwall",{
               method:"PATCH",
@@ -3686,7 +3409,6 @@ async function _saveWallet(){
   closeUserOverlay();
 }
 
-// ── Discovered tokens toggle ─────────────────────────────────────
 function _togDisc(uid){
   var el=document.getElementById(uid);
   if(el)el.style.display=el.style.display==='block'?'none':'block';
@@ -3700,11 +3422,7 @@ function _togUnk(){
   if(arr)arr.textContent=open?'▼':'▲';
 }
 
-// ── Auto-derive IBC chain addresses from cosmos1 ──────────────────
-// Cosmos chains all share the same pubkey, just different bech32 prefix.
-// We fetch the pubkey from the chain REST after the user has made ≥1 tx.
 
-// bech32 encode/decode (no external lib needed — pure JS)
 var _BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 function _bech32Polymod(values){
   var GEN=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];
@@ -3750,7 +3468,6 @@ function _deriveAddressForChain(cosmosAddr, newPrefix){
   return _bech32Encode(newPrefix,dec.data);
 }
 
-// IBC chains we auto-derive (non-EVM only)
 var _IBC_DERIVE_CHAINS=[
   {id:"osmosis",         prefix:"osmo",     sym:"OSMO"},
   {id:"juno-network",    prefix:"juno",     sym:"JUNO"},
@@ -3761,11 +3478,10 @@ var _IBC_DERIVE_CHAINS=[
   {id:"secret",          prefix:"secret",   sym:"SCRT"},
   {id:"kava",            prefix:"kava",     sym:"KAVA"},
 ];
-// EVM chains need manual entry (different key derivation)
 var _EVM_CHAINS_NOTE=["dymension (dym1...)","injective-protocol (inj1...)","evmos (evmos1...)"];
 
-var _derivedAddrs=null; // preview buffer
-var _derivedSelections={}; // {chainPrefix: bool} — true if selected
+var _derivedAddrs=null;
+var _derivedSelections={};
 
 function _shortAddrIdx(a){
   if(!a) return '';
@@ -3783,7 +3499,6 @@ async function _autoDeriveChains(){
   var wrap=document.getElementById("derive-wrap");
   var list=document.getElementById("derive-list");
 
-  // Get cosmos1 addresses from textarea
   var cosmosRaw=(document.getElementById("wl-cosmos")?.value||"").trim();
   var cosmosAddrs=cosmosRaw.split(/[\n,]+/).map(function(s){return s.trim();})
     .filter(function(s){return s.startsWith("cosmos1")&&s.length>10;});
@@ -3797,8 +3512,7 @@ async function _autoDeriveChains(){
   if(btn){btn.disabled=true;btn.textContent="⏳ Deriving addresses...";}
   if(st)st.textContent="";
 
-  // For each cosmos1 address, derive all IBC chains
-  var allDerived={}; // {chainId: [addr1, addr2, ...]}
+  var allDerived={};
 
   cosmosAddrs.forEach(function(cAddr){
     _IBC_DERIVE_CHAINS.forEach(function(chain){
@@ -3810,15 +3524,12 @@ async function _autoDeriveChains(){
     });
   });
 
-  // Reset selections (all chains enabled by default)
   _derivedSelections={cosmos:true};
   _IBC_DERIVE_CHAINS.forEach(function(ch){
     if(allDerived[ch.id])_derivedSelections[ch.prefix]=true;
   });
 
-  // Build rows
   var rows=[];
-  // Cosmos source rows (locked)
   cosmosAddrs.forEach(function(cAddr,idx){
     rows.push(
       '<div class="chain-row locked" title="The original address cannot be removed">'+
@@ -3831,7 +3542,6 @@ async function _autoDeriveChains(){
       '</div>'
     );
   });
-  // IBC chain rows (checkboxes)
   _IBC_DERIVE_CHAINS.forEach(function(ch){
     var addrs=allDerived[ch.id]||[];
     if(!addrs.length) return;
@@ -3853,7 +3563,6 @@ async function _autoDeriveChains(){
   if(list)list.innerHTML=rows.join("");
   if(wrap)wrap.style.display="";
 
-  // Store buffer
   _derivedAddrs={cosmos:cosmosAddrs, derived:allDerived};
 
   _chainsUpdateSummary();
@@ -3864,9 +3573,8 @@ async function _autoDeriveChains(){
 }
 
 function _chainsToggle(prefix){
-  if(prefix==='cosmos') return; // locked
+  if(prefix==='cosmos') return;
   _derivedSelections[prefix] = !_derivedSelections[prefix];
-  // Update DOM rows με αυτό το prefix
   document.querySelectorAll('.chain-row[data-prefix="'+prefix+'"]').forEach(function(row){
     var check = row.querySelector('.chain-check');
     if(_derivedSelections[prefix]){
@@ -3933,10 +3641,9 @@ function _applyDerived(){
   var inp=document.getElementById("wl-cosmos");
   if(!inp)return;
 
-  // Build complete list: original cosmos1 + ONLY selected derived chains
-  var allLines=_derivedAddrs.cosmos.slice(); // cosmos1... addresses (always included)
+  var allLines=_derivedAddrs.cosmos.slice();
   _IBC_DERIVE_CHAINS.forEach(function(chain){
-    if(_derivedSelections[chain.prefix] === false) return; // user unchecked
+    if(_derivedSelections[chain.prefix] === false) return;
     var addrs=_derivedAddrs.derived[chain.id]||[];
     addrs.forEach(function(a){allLines.push(a);});
   });
@@ -3972,10 +3679,7 @@ async function _syncWalletNow(){
   }catch(e){if(st)st.textContent="⚠ "+e.message;}
   if(btn){btn.disabled=false;btn.textContent="↻ Sync";}
 }
-// ── Galactic Watch (Cosmic-themed notifications) ────────────────────
-// (notification history removed — push/email only system now)
 
-// ─── Price Alerts (24h) ───────────────────────────────────────
 const PRICE_ALERT_COINS = [
   { id:'cosmos',       label:'ATOM' },
   { id:'osmosis',      label:'OSMO' },
@@ -3989,8 +3693,7 @@ async function _renderPriceAlerts(){
   const grid = document.getElementById('price-alerts-grid');
   if(!grid) return;
 
-  // 1) Φόρτωσε prefs (ποια coins έχει διαλέξει)
-  let enabledCoins = PRICE_ALERT_COINS.map(c => c.id); // default: all
+  let enabledCoins = PRICE_ALERT_COINS.map(c => c.id);
   let hadPrefs = false;
   try {
     const uid = (typeof _user !== 'undefined' && _user && _user.id) || null;
@@ -4007,7 +3710,6 @@ async function _renderPriceAlerts(){
     }
   } catch(e){ console.warn('[price-alerts] prefs load fail', e); }
 
-  // 1b) Αν δεν υπάρχουν prefs, κάνε auto-save τα defaults (όλα active)
   if(!hadPrefs){
     const uid = (typeof _user !== 'undefined' && _user && _user.id) || null;
     if(uid && typeof _sb !== 'undefined'){
@@ -4025,7 +3727,6 @@ async function _renderPriceAlerts(){
     }
   }
 
-  // 2) Φόρτωσε live 24h pct change για κάθε coin
   let pctMap = {};
   try {
     if(typeof _sb !== 'undefined'){
@@ -4039,7 +3740,6 @@ async function _renderPriceAlerts(){
     }
   } catch(e){ console.warn('[price-alerts] pct load fail', e); }
 
-  // 3) Φόρτωσε αν έχει active alert (band > 0)
   let firedMap = {};
   try {
     const uid = (typeof _user !== 'undefined' && _user && _user.id) || null;
@@ -4052,7 +3752,6 @@ async function _renderPriceAlerts(){
     }
   } catch(e){}
 
-  // 4) Render rows
   grid.innerHTML = PRICE_ALERT_COINS.map(c => {
     const checked = enabledCoins.includes(c.id) ? 'checked' : '';
     const pct = pctMap[c.id];
@@ -4087,8 +3786,6 @@ async function _savePriceAlertCoins(){
   } catch(e){ console.error('[price-alerts] save fail', e); }
 }
 
-// ─── THEME TOGGLE ─────────────────────────────────────────────
-// ─── Chart theme helper ─────────────────────────────────────────
 function _chartColors(){
   var cs = getComputedStyle(document.documentElement);
   var pick = function(name, fallback){ var v = cs.getPropertyValue(name).trim(); return v || fallback; };
@@ -4101,7 +3798,6 @@ function _chartColors(){
     grid:        pick('--border2', isLight?'rgba(26,24,20,.08)':'rgba(255,255,255,.04)'),
     tooltipBg:   isLight ? 'rgba(255,253,247,.96)' : 'rgba(11,13,18,.95)',
     goldBorder:  'rgba(245,194,74,.3)',
-    // gradient stops for area fill — gold-based in both themes
     gradTop:     isLight ? 'rgba(157,116,38,.30)' : 'rgba(245,194,74,.55)',
     gradMid:     isLight ? 'rgba(157,116,38,.15)' : 'rgba(245,194,74,.25)',
     gradBot:     isLight ? 'rgba(157,116,38,.02)' : 'rgba(245,194,74,.02)'
@@ -4114,18 +3810,15 @@ function _toggleTheme(){
   var next = current === 'dark' ? 'light' : 'dark';
   root.setAttribute('data-theme', next);
   try{ localStorage.setItem('ggwall-theme', next); }catch(e){}
-  // Propagate to iframes via postMessage
   try{
     document.querySelectorAll('iframe').forEach(function(f){
       try{ f.contentWindow.postMessage({type:'theme',theme:next},'*'); }catch(e){}
     });
   }catch(e){}
-  // Update button aria
   var btn = document.getElementById('theme-toggle');
   if(btn){
     btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   }
-  // Rebuild active charts so they pick up new theme colors
   try{
     if(typeof loadPortfolioHistory==='function' && _phChart){
       loadPortfolioHistory(_phDays||1);
@@ -4146,7 +3839,6 @@ function _toggleTheme(){
     }
   }catch(e){}
 }
-// On iframe load, send current theme so they sync immediately
 window.addEventListener('load', function(){
   setTimeout(function(){
     var current = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -4169,12 +3861,10 @@ function _toggleNotifMaster(){
     pushStatus.textContent=on?'ON':'OFF';
     pushStatus.classList.toggle('off',!on);
   }
-  // Subscribe / unsubscribe to push
   if(on){_subscribePush();}
   else{_unsubscribePush();}
 }
 function _updatePushBtn(){
-  // Sync master toggle state with localStorage
   var t=document.getElementById('notif-master-toggle');
   if(!t)return;
   var on=localStorage.getItem("ggwall_push_enabled")==="1";
@@ -4193,20 +3883,17 @@ async function _togglePush(){if(localStorage.getItem("ggwall_push_enabled")==="1
 async function _subscribePush(){try{if(!("serviceWorker"in navigator)||!("PushManager"in window))return showToast("⚠ Push is not supported","red");var perm=await Notification.requestPermission();if(perm!=="granted")return showToast("⚠ Permission not granted","red");var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_b64ToUint8(_VAPID)});var p256=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("p256dh"))));var auth=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("auth"))));await fetch(_SB_URL+"/rest/v1/push_subscriptions",{method:"POST",headers:Object.assign({},_SB_H,{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({endpoint:sub.endpoint,p256dh:p256,auth,username:_user?.name||"unknown",app_id:"ggwall"})});localStorage.setItem("ggwall_push_enabled","1");showToast("✓ Galactic Watch on","green");_updatePushBtn();}catch(e){showToast("⚠ "+e.message,"red");}}
 async function _unsubscribePush(){try{var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();if(sub){await sub.unsubscribe();await fetch(_SB_URL+"/rest/v1/push_subscriptions?endpoint=eq."+encodeURIComponent(sub.endpoint),{method:"DELETE",headers:_SB_H});}localStorage.removeItem("ggwall_push_enabled");showToast("✓ Push turned off","gold");_updatePushBtn();}catch(e){showToast("⚠ "+e.message,"red");}}
 
-// ─── Cloud Sync ───────────────────────────────────────────────────
 async function _syncUserToCloud(user,forcePhoto){
   if(!user||!user.id)return;
   try{
     var av=user.avatar||"🧑‍💻",pUrl=user.photo_url||null;
 
-    // Handle photo upload
     if(forcePhoto&&user.photo&&user.photo.startsWith("data:")){
       var comp=await _compressAvatar(user.photo,64,.7);
       if(comp){av="img:"+comp;user.avatar=av;}
       if(!user.photo_url){
         var up=await _uploadAvatarToStorage(user.id,user.photo);
         if(up){user.photo_url=up;pUrl=up;
-          // Persist to localStorage immediately
           var users=getUsers();var idx=users.findIndex(function(x){return x.id===user.id;});
           if(idx>=0){users[idx].photo_url=up;saveUsers(users);}
         }
@@ -4215,16 +3902,12 @@ async function _syncUserToCloud(user,forcePhoto){
       av=user.avatar;
     }
 
-    // Try full payload first
     var payload={id:user.id,name:user.name,role:user.role||"viewer",avatar:av,color:user.color||"#a5b4fc",app_id:"ggwall"};
     if(pUrl)payload.photo_url=pUrl;
     if(user.email)payload.email=user.email;
-    // ΣΗΜΑΝΤΙΚΟ: μη στέλνεις cosmos_addrs εδώ — αποθηκεύονται μόνο of _saveWallet
-    // Αν υπάρχουν ήδη στο user object, τα συμπεριλαμβάνουμε
     if(user.cosmos_addrs)payload.cosmos_addrs=user.cosmos_addrs;
     if(user.cardano_addrs)payload.cardano_addrs=user.cardano_addrs;
 
-    // Χρησιμοποιούμε PATCH για να μην overwrite-άρουμε fields που δεν στέλνουμε
     var r=await fetch(_SB_URL+"/rest/v1/cloud_users?id=eq."+user.id,{
       method:"PATCH",
       headers:Object.assign({},_SB_H,{"Prefer":"return=minimal"}),
@@ -4234,7 +3917,6 @@ async function _syncUserToCloud(user,forcePhoto){
     if(!r.ok){
       var errText=await r.text();
       console.warn("[syncUser] PATCH failed "+r.status+":",errText.slice(0,120));
-      // Fallback: POST με upsert (για νέους χρήστες)
       var r2=await fetch(_SB_URL+"/rest/v1/cloud_users",{
         method:"POST",
         headers:Object.assign({},_SB_H,{"Prefer":"resolution=merge-duplicates,return=minimal"}),
@@ -4248,7 +3930,6 @@ async function _syncUserToCloud(user,forcePhoto){
 function _compressAvatar(b64,sz,q){return new Promise(res=>{try{var img=new Image();img.onload=()=>{var cv=document.createElement("canvas");cv.width=cv.height=sz||64;var ctx=cv.getContext("2d");var s=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-s)/2,sy=(img.naturalHeight-s)/2;ctx.drawImage(img,sx,sy,s,s,0,0,sz,sz);res(cv.toDataURL("image/jpeg",q||.7));};img.onerror=()=>res(null);img.src=b64;}catch(e){res(null);}});}
 async function _uploadAvatarToStorage(uid,b64){
   try{
-    // Compress aggressively before upload (max 200px, quality 0.7)
     var compressed = await new Promise(function(res){
       try{
         var img=new Image();
@@ -4260,7 +3941,6 @@ async function _uploadAvatarToStorage(uid,b64){
           var s=Math.min(img.naturalWidth,img.naturalHeight);
           var sx=(img.naturalWidth-s)/2,sy=(img.naturalHeight-s)/2;
           ctx.drawImage(img,sx,sy,s,s,0,0,MAX,MAX);
-          // Try multiple quality levels until under 500KB
           var q=0.75;
           var data=cv.toDataURL("image/jpeg",q);
           while(data.length>700000&&q>0.3){q-=0.1;data=cv.toDataURL("image/jpeg",q);}
@@ -4271,11 +3951,9 @@ async function _uploadAvatarToStorage(uid,b64){
       }catch(e){res(null);}
     });
     if(!compressed){console.warn("[avatar] Compression failed");return null;}
-    // Convert to blob
     var fetchRes=await fetch(compressed);
     var blob=await fetchRes.blob();
     console.log("[avatar] Compressed size:",Math.round(blob.size/1024)+"KB");
-    // Upload
     var filename=uid+".jpg";
     var r=await fetch(_SB_URL+"/storage/v1/object/avatars/"+filename,{
       method:"POST",
@@ -4300,7 +3978,6 @@ async function _uploadAvatarToStorage(uid,b64){
   }
 }
 
-// ─── Presence & Stats ─────────────────────────────────────────────
 var _presInt=null;
 function _startPresence(user){
   if(!user)return;
@@ -4326,7 +4003,6 @@ function _updateUserStats(u){
   }).catch(function(){});
 }
 
-// ─── Unbonding ────────────────────────────────────────────────────
 async function checkUnbonding(){
   try{
     var r=await fetch(_SB_URL+"/rest/v1/unbonding_cache?select=*&order=completion_time.asc",{headers:_SB_H,signal:AbortSignal.timeout(5000)});
@@ -4335,14 +4011,11 @@ async function checkUnbonding(){
     var now=new Date();
     var active=(d||[]).filter(u=>u.status==="unbonding"&&new Date(u.completion_time)>now);
     
-    // Old banner (kept for backwards compat — now hidden)
     var b=document.getElementById("unbonding-banner");
     if(b)b.style.display="none";
     
-    // Hero pill
     var pill=document.getElementById("hero-unbond-pill");
     var pillCount=document.getElementById("hero-unbond-count");
-    // Summary row
     var sumRow=document.getElementById("sum-unbond-row");
     var sumDays=document.getElementById("sum-unbond-days");
     var sumEur=document.getElementById("sum-unbond-eur");
@@ -4353,7 +4026,6 @@ async function checkUnbonding(){
       return;
     }
     
-    // Compute total EUR + closest completion (in days)
     var totalEur=0;
     var closestDays=Infinity;
     active.forEach(function(u){
@@ -4363,12 +4035,10 @@ async function checkUnbonding(){
       if(days<closestDays)closestDays=days;
     });
     
-    // Show pill
     if(pill){
       pill.style.display="inline-flex";
       if(pillCount)pillCount.textContent=active.length;
     }
-    // Show summary row
     if(sumRow){
       sumRow.style.display="flex";
       if(sumDays)sumDays.textContent=closestDays+"d";
@@ -4377,7 +4047,6 @@ async function checkUnbonding(){
   }catch(e){}
 }
 function _showUnbondDetail(){
-  // Chain symbols + logos for the modal
   var chainSym={cosmos:"ATOM",osmosis:"OSMO","juno-network":"JUNO",dymension:"DYM","saga-2":"SAGA",celestia:"TIA",stargaze:"STARS","akash-network":"AKT",kava:"KAVA",secret:"SCRT"};
   
   fetch(_SB_URL+"/rest/v1/unbonding_cache?select=*&status=eq.unbonding&order=completion_time.asc",{headers:_SB_H})
@@ -4385,7 +4054,6 @@ function _showUnbondDetail(){
     .then(async function(rows){
       if(!rows||!rows.length){showToast("No pending unbonding","gold");return;}
       
-      // Batch fetch validators_cache για όλα τα validator addresses
       var valAddrs=Array.from(new Set(rows.map(function(u){return u.validator;}).filter(Boolean)));
       var valMap={};
       if(valAddrs.length){
@@ -4399,16 +4067,14 @@ function _showUnbondDetail(){
         }catch(e){}
       }
       
-      // Compute totals
       var totalEur=0;
       rows.forEach(function(u){var price=prices[u.chain_id]||0;totalEur+=parseFloat(u.amount||0)*price;});
       
-      // Build content
       var now=new Date();
       var html='<div style="display:flex;flex-direction:column;gap:10px;">';
       rows.forEach(function(u){
         var comp=new Date(u.completion_time);
-        var totalDays=21; // standard cosmos unbonding period
+        var totalDays=21;
         var msTotal=totalDays*24*60*60*1000;
         var msElapsed=Math.max(0,msTotal-(comp-now));
         var pctElapsed=Math.min(100,Math.max(0,(msElapsed/msTotal)*100));
@@ -4423,14 +4089,12 @@ function _showUnbondDetail(){
         var eurVal=parseFloat(u.amount||0)*price;
         var coinLogo=logoUrl(u.chain_id);
         var coinAvHtml=coinLogo?'<img src="'+coinLogo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">':'<span class="coin-avatar-fb" style="font-size:11px;">'+sym.slice(0,2)+'</span>';
-        // Validator info
         var val=valMap[u.validator]||{};
         var moniker=val.moniker||'Unknown Validator';
         var valLogoUrl=val.logo_url||'';
         var valLogoHtml=valLogoUrl?'<img src="'+valLogoUrl+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border2);" onerror="this.outerHTML=\'<div style=&quot;width:30px;height:30px;border-radius:50%;background:#888;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;flex-shrink:0;&quot;>'+(moniker||'V').slice(0,2).toUpperCase()+'</div>\'">':'<div style="width:30px;height:30px;border-radius:50%;background:#444;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;flex-shrink:0;border:1px solid var(--border2);">'+(moniker||'V').slice(0,2).toUpperCase()+'</div>';
         
         html+='<div style="background:var(--gold-soft);border:1px solid var(--border);border-radius:10px;padding:14px;">'
-          // Top: chain + amount + days
           +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">'
             +'<div style="display:flex;align-items:center;gap:9px;">'
               +'<div style="width:26px;height:26px;border-radius:50%;flex-shrink:0;">'+coinAvHtml+'</div>'
@@ -4444,7 +4108,6 @@ function _showUnbondDetail(){
               +'<div style="font-size:10px;color:var(--muted-soft);font-family:\'JetBrains Mono\',monospace;">'+dateStrFull+'</div>'
             +'</div>'
           +'</div>'
-          // Validator block
           +'<div style="border-top:1px solid var(--border2);padding-top:10px;margin-bottom:10px;">'
             +'<div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;">Validator</div>'
             +'<div style="display:flex;align-items:center;gap:8px;">'
@@ -4455,12 +4118,10 @@ function _showUnbondDetail(){
               +'</div>'
             +'</div>'
           +'</div>'
-          // Address block
           +'<div style="border-top:1px solid var(--border2);padding-top:10px;margin-bottom:10px;">'
             +'<div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Address</div>'
             +'<div style="font-size:10px;color:var(--text);font-family:\'JetBrains Mono\',monospace;word-break:break-all;line-height:1.4;">'+_esc(u.address||'')+'</div>'
           +'</div>'
-          // Countdown bar
           +'<div style="border-top:1px solid var(--border2);padding-top:10px;">'
             +'<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted-soft);margin-bottom:5px;font-family:\'JetBrains Mono\',monospace;">'
               +'<span>Start '+startStr+'</span>'
@@ -4475,12 +4136,10 @@ function _showUnbondDetail(){
       });
       html+='</div>';
       
-      // Modal overlay
       var overlay=document.createElement('div');
       overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
       overlay.className='unbond-overlay';
       overlay.innerHTML='<div style="background:var(--surface);border:1px solid rgba(245,194,74,.2);border-radius:12px;padding:18px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;">'
-        // Header
         +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'
           +'<div style="display:flex;align-items:center;gap:9px;">'
             +'<div style="width:32px;height:32px;border-radius:50%;background:rgba(245,194,74,.08);border:1px solid rgba(245,194,74,.22);display:flex;align-items:center;justify-content:center;">'
@@ -4500,14 +4159,6 @@ function _showUnbondDetail(){
     }).catch(function(){showToast("Loading error","red");});
 }
 
-// ─── Support/Resistance algorithm (hybrid: ATH/ATL + swing clustering) ──
-// Επιστρέφει { resistance: [r1,r2], support: [s1,s2] }
-// Λογική:
-//   1. ATL/ATH του range είναι πάντα candidates (ψυχολογικά levels)
-//   2. Swing highs/lows με window 7 → cluster ±5% → 2+ touches
-//   3. Filter: ελάχιστη απόσταση 5% of τρέχουσα τιμή
-//   4. Filter: ελάχιστη απόσταση 8% μεταξύ levels (όχι duplicates)
-//   5. Strength weighting: levels με περισσότερα touches/βάρος προτιμώνται
 function _computeSR(prices,currentPrice){
   if(!prices||prices.length<30||!currentPrice)return{resistance:[],support:[]};
   var W=7; // wider swing window για ποιο "πραγματικά" swings
@@ -4526,7 +4177,6 @@ function _computeSR(prices,currentPrice){
     if(isHigh)swings.push({price:p,type:'H'});
     else if(isLow)swings.push({price:p,type:'L'});
   }
-  // Cluster με ±5% tolerance
   function cluster(arr){
     if(!arr.length)return[];
     var sorted=arr.slice().sort(function(a,b){return a-b;});
@@ -4536,7 +4186,6 @@ function _computeSR(prices,currentPrice){
       if(found){found.values.push(v);found.avg=found.values.reduce(function(a,b){return a+b;},0)/found.values.length;}
       else clusters.push({avg:v,values:[v]});
     });
-    // Strength = number of touches × normalized weight
     return clusters.map(function(c){return{avg:c.avg,touches:c.values.length};});
   }
   var validVals=prices.filter(function(v){return v!=null&&!isNaN(v);});
@@ -4544,29 +4193,22 @@ function _computeSR(prices,currentPrice){
   var atl=Math.min.apply(null,validVals);
   var highClusters=cluster(swings.filter(function(s){return s.type==='H';}).map(function(s){return s.price;}));
   var lowClusters=cluster(swings.filter(function(s){return s.type==='L';}).map(function(s){return s.price;}));
-  // Build resistance candidates (πάνω of τρέχουσα τιμή)
-  // ATH = πάντα 1ο level (αν >5% πάνω)
-  // 2ο level = πιο κοντινό swing high που είναι ≥8% μακριά of ATH
   var resistance=[];
   if(ath>currentPrice*1.05){
-    resistance.push(ath); // 1ο: ATH guaranteed
+    resistance.push(ath);
   }
-  // Συλλογή swing high candidates (πάνω of current, με 2+ touches, όχι κοντά in ATH)
   var resSwings=highClusters
     .filter(function(c){
       return c.touches>=2 
           && c.avg>currentPrice*1.05 
-          && Math.abs(c.avg-ath)/ath>=0.08; // όχι duplicate του ATH
+          && Math.abs(c.avg-ath)/ath>=0.08;
     })
     .sort(function(a,b){
-      // Prefer πιο κοντινά στην current price (intermediate target)
       return (a.avg-currentPrice)-(b.avg-currentPrice);
     });
   if(resSwings.length){
-    resistance.push(resSwings[0].avg); // 2ο: πιο κοντινό swing
+    resistance.push(resSwings[0].avg);
   }
-  // Αν δεν βρήκαμε ATH (πχ τιμή κοντά στο ATH) ή swing, fallback:
-  // Το πιο κοντινό of όλα τα clusters
   if(resistance.length<2){
     var fallback=highClusters
       .filter(function(c){
@@ -4577,12 +4219,9 @@ function _computeSR(prices,currentPrice){
     if(fallback.length)resistance.push(fallback[0].avg);
   }
   
-  // Build support candidates (κάτω of τρέχουσα τιμή)
-  // ATL = πάντα 1ο level (αν >5% κάτω)
-  // 2ο level = πιο κοντινό swing low που είναι ≥8% μακριά of ATL
   var support=[];
   if(atl<currentPrice*0.95){
-    support.push(atl); // 1ο: ATL guaranteed
+    support.push(atl);
   }
   var supSwings=lowClusters
     .filter(function(c){
@@ -4591,7 +4230,6 @@ function _computeSR(prices,currentPrice){
           && Math.abs(c.avg-atl)/atl>=0.08;
     })
     .sort(function(a,b){
-      // Prefer πιο κοντινά στην current price
       return (currentPrice-a.avg)-(currentPrice-b.avg);
     });
   if(supSwings.length){
@@ -4613,17 +4251,10 @@ function _computeSR(prices,currentPrice){
   };
 }
 
-// ─── Coin Chart Modal ─────────────────────────────────────────────
-// Click in TOP ASSETS row → modal με price chart του coin
-// Στυλ: ίδιο με το main P&L chart (gold gradient fill, monospace tooltip)
 var _coinChart=null,_coinChartCoinId=null,_coinChartRange=365;
 
-// S/R cache per coin — populated of 1Y data (whether user opens 1Y first ή όχι).
-// Top-1 of κάθε array χρησιμοποιείται για non-1Y views (1D/7D/30D/3M).
 var _coinSRCache={};
 
-// Background fetch 1Y prices + compute SR. Non-blocking — αν user βλέπει non-1Y view
-// του ίδιου coin, silent-update του chart όταν φτάσουν τα data.
 async function _fetch1YSRForCoin(coinId){
   if(_coinSRCache[coinId])return;
   try{
@@ -4636,9 +4267,7 @@ async function _fetch1YSRForCoin(coinId){
     var currentP=prices[coinId]||validVals[validVals.length-1];
     var sr=_computeSR(validVals,currentP);
     _coinSRCache[coinId]=sr;
-    // Silent refresh αν user βρίσκεται in non-1Y view του ίδιου coin
     if(_coinChartCoinId===coinId&&_coinChartRange!==365&&_coinChart){
-      // Pick closest level (same logic as in _loadCoinChartData)
       var refP=currentP;
       function _closest(arr){
         if(!arr||!arr.length)return null;
@@ -4659,7 +4288,7 @@ async function _fetch1YSRForCoin(coinId){
 function _showCoinChart(coinId){
   if(!coinId)return;
   _coinChartCoinId=coinId;
-  _coinChartRange=365; // default 1Y
+  _coinChartRange=365;
   var reg=coinReg[coinId]||{};
   var sym=reg.sym||coinId.toUpperCase();
   var name=reg.name||coinId;
@@ -4667,17 +4296,14 @@ function _showCoinChart(coinId){
   var avHtml=logo?('<img src="'+logo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">'):('<span class="coin-avatar-fb" style="font-size:14px;">'+sym.slice(0,2)+'</span>');
   var price=prices[coinId]||0;
   var ch=changes[coinId]||0;
-  // Holdings (αν τα έχει ο user)
   var ud=userdata[coinId]||{};
   var amt=(ud.staked||0)+(ud.liquid||0);
   var val=amt*price;
   var hasHoldings=val>0.01;
-  // Build modal overlay
   var overlay=document.createElement('div');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
   overlay.className='coin-chart-overlay';
   overlay.innerHTML='<div style="background:var(--surface);border:1px solid rgba(245,194,74,.2);border-radius:12px;padding:22px;width:min(1200px,90vw);max-height:92vh;overflow-y:auto;">'
-    // ── Header ─────────────────────────────
     +'<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:14px;">'
       +'<div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">'
         +'<div style="width:46px;height:46px;border-radius:50%;flex-shrink:0;">'+avHtml+'</div>'
@@ -4700,34 +4326,27 @@ function _showCoinChart(coinId){
       +'</div>':'')
       +'<button onclick="document.querySelectorAll(\'.coin-chart-overlay\').forEach(function(el){el.remove();});if(_coinChart){_coinChart.destroy();_coinChart=null;}" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:0;line-height:1;align-self:flex-start;flex-shrink:0;">✕</button>'
     +'</div>'
-    // ── Time tabs ──────────────────────────
     +'<div id="coin-chart-tabs" style="display:flex;gap:4px;margin-bottom:14px;padding:3px;background:var(--inline-tint);border-radius:6px;width:fit-content;">'
       +[1,7,30,90,365].map(function(d){return '<button class="ccrange'+(d===365?' active':'')+'" data-d="'+d+'" onclick="_setCoinChartRange('+d+')" style="background:'+(d===365?'var(--gold-soft)':'none')+';border:'+(d===365?'1px solid rgba(245,194,74,.3)':'none')+';color:'+(d===365?'var(--gold)':'var(--muted)')+';font-size:10px;padding:5px 10px;border-radius:4px;cursor:pointer;font-family:\'JetBrains Mono\',monospace;'+(d===365?'font-weight:700;':'')+'">'+(d===1?'1D':d===7?'7D':d===30?'30D':d===90?'3M':'1Y')+'</button>';}).join('')
     +'</div>'
-    // ── Chart canvas ───────────────────────
     +'<div style="height:min(440px,55vh);position:relative;margin-bottom:14px;"><canvas id="coin-chart-canvas" style="width:100%;height:100%;"></canvas></div>'
-    // ── Footer stats ───────────────────────
     +'<div id="coin-chart-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);margin-bottom:14px;">'
       +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Low</div><div style="font-size:13px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-low">—</div></div>'
       +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">High</div><div style="font-size:13px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-high">—</div></div>'
       +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Change</div><div style="font-size:13px;font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-change">—</div></div>'
       +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Avg</div><div style="font-size:13px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-avg">—</div></div>'
     +'</div>'
-    // ── Support/Resistance levels box (only shown for 1Y) ──
     +'<div id="coin-chart-sr" style="display:none;background:var(--inline-tint-soft);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;margin-bottom:14px;">'
       +'<div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;">📊 Levels (1Y)</div>'
       +'<div id="coin-chart-sr-content" style="display:flex;gap:24px;flex-wrap:wrap;"></div>'
     +'</div>'
-    // ── CoinGecko link ─────────────────────
     +'<div style="display:flex;justify-content:flex-end;">'
       +'<a href="https://www.coingecko.com/en/coins/'+_esc(coinId)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--gold);opacity:.9;text-decoration:none;padding:5px 9px;border:1px solid rgba(245,194,74,.2);border-radius:4px;font-family:\'JetBrains Mono\',monospace;font-weight:600;">CoinGecko <span style="font-size:9px;">↗</span></a>'
     +'</div>'
   +'</div>';
   overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();if(_coinChart){_coinChart.destroy();_coinChart=null;}}});
   document.body.appendChild(overlay);
-  // Load data
   _loadCoinChartData();
-  // Kick off background 1Y SR fetch (non-blocking; populates _coinSRCache for non-1Y views)
   _fetch1YSRForCoin(coinId);
 }
 
@@ -4752,7 +4371,6 @@ async function _loadCoinChartData(){
     if(!r.ok){console.warn('[coin-chart] fetch failed',r.status);return;}
     var rows=await r.json();
     if(!rows||!rows.length){
-      // No data — show empty state
       var ctx=canv.getContext('2d');ctx.clearRect(0,0,canv.width,canv.height);
       ctx.fillStyle='rgba(231,228,216,.4)';ctx.font='11px JetBrains Mono';ctx.textAlign='center';
       ctx.fillText('No data for this range',canv.width/2,canv.height/2);
@@ -4762,13 +4380,10 @@ async function _loadCoinChartData(){
     var labels=rows.map(function(row){
       var dt=new Date(row.created_at);
       if(_coinChartRange===1)return dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
-      // ≤90D: compact numeric day/month (e.g. "8/6") — prevents label overlap on narrow viewports
       if(_coinChartRange<=90)return dt.getDate()+'/'+(dt.getMonth()+1);
-      // 1Y+: compact year/month (e.g. "25/6" = Jun 2025) — consistent with shorter ranges
       return (dt.getFullYear()%100)+'/'+(dt.getMonth()+1);
     });
     var vals=rows.map(function(row){return parseFloat(row.price_eur)||null;});
-    // Stats
     var validVals=vals.filter(function(v){return v!=null&&!isNaN(v);});
     var currentP=prices[_coinChartCoinId]||0;
     var srLevels={resistance:[],support:[]};
@@ -4784,11 +4399,6 @@ async function _loadCoinChartData(){
       ccCh.textContent=(changePct>=0?'+':'')+changePct.toFixed(2)+'%';
       ccCh.style.color=changePct>=0?'#7dd67d':'#ff5f6d';
       document.getElementById('cc-avg').textContent=_fmtP(avg);
-      // Compute S/R logic:
-      // - 1Y: fresh compute from full dataset, AND populate cache
-      // - Non-1Y: pick the CLOSEST resistance/support level to current price
-      //   (more actionable for short-term traders than the global ATH/ATL,
-      //    which often falls outside the Y-axis range of shorter timeframes)
       if(_coinChartRange===365){
         srLevels=_computeSR(validVals,currentP||last);
         _coinSRCache[_coinChartCoinId]=srLevels;
@@ -4796,7 +4406,6 @@ async function _loadCoinChartData(){
         var cached=_coinSRCache[_coinChartCoinId];
         if(cached){
           var refP=currentP||last;
-          // Find closest level (smallest absolute distance to refP)
           function _closestLevel(arr){
             if(!arr||!arr.length)return null;
             var best=arr[0],bestD=Math.abs(arr[0]-refP);
@@ -4815,7 +4424,6 @@ async function _loadCoinChartData(){
         }
       }
     }
-    // Render S/R box
     var srBox=document.getElementById('coin-chart-sr');
     var srContent=document.getElementById('coin-chart-sr-content');
     if(_coinChartRange===365&&(srLevels.resistance.length||srLevels.support.length)){
@@ -4839,10 +4447,7 @@ async function _loadCoinChartData(){
     }else{
       srBox.style.display='none';
     }
-    // Destroy previous chart
     if(_coinChart&&typeof _coinChart.destroy==='function'){_coinChart.destroy();_coinChart=null;}
-    // Build chart — ίδιο styling με _phChart
-    // Custom plugin για να ζωγραφίζει S/R horizontal lines πάνω of το chart
     var srPlugin={
       id:'srLines',
       afterDatasetsDraw:function(chart){
@@ -4850,14 +4455,11 @@ async function _loadCoinChartData(){
         if(!levels.resistance.length&&!levels.support.length)return;
         var ctx=chart.ctx,ya=chart.scales.y,xa=chart.scales.x;
         if(!ya||!xa)return;
-        // Non-1Y = "background context" — λίγο πιο dim ώστε να μην κλέβει focus of short-term action
         var isYearly=_coinChartRange===365;
         var lineOp=isYearly?.45:.30;
         var textOpR=isYearly?.7:.50;
         var textOpS=isYearly?.7:.50;
         ctx.save();
-        // Helper: draw subtle text-only label in the Y-axis column
-        // (no box, no border — minimal & quiet)
         function drawTag(text,y,color){
           ctx.font="500 8px 'JetBrains Mono',monospace";
           ctx.fillStyle=color;
@@ -4866,7 +4468,6 @@ async function _loadCoinChartData(){
           ctx.fillText(text,xa.right+4,y);
         }
         ctx.setLineDash([6,4]);ctx.lineWidth=1.2;
-        // Resistance — κόκκινες
         levels.resistance.forEach(function(lv){
           var y=ya.getPixelForValue(lv);
           if(y<ya.top||y>ya.bottom)return;
@@ -4876,7 +4477,6 @@ async function _loadCoinChartData(){
           ctx.setLineDash([]);
           drawTag(_fmtP(lv),y,'rgba(255,95,109,'+textOpR+')');
         });
-        // Support — πράσινες
         levels.support.forEach(function(lv){
           var y=ya.getPixelForValue(lv);
           if(y<ya.top||y>ya.bottom)return;
@@ -4959,51 +4559,38 @@ async function _loadCoinChartData(){
   }catch(e){console.warn('[coin-chart] error',e);}
 }
 
-// ─── Logout ───────────────────────────────────────────────────────
 async function _doLogout(){
   try{await _sb.auth.signOut();}catch(e){}
-  // FULL LOGOUT: clear both session AND localStorage
-  // Επόμενη φορά: email + password (όχι PIN screen)
   sessionStorage.removeItem("pin_ok");
   sessionStorage.removeItem("active_user");
   sessionStorage.removeItem("login_pin");
   sessionStorage.removeItem("login_ts");
-  // Clear user from localStorage so login page shows email/password screen
   localStorage.removeItem("ggwall_users_v1");
   if(_presInt)clearInterval(_presInt);
   window.location.replace("login.html");
 }
 
-// ─── Service Worker ───────────────────────────────────────────────
 if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{scope:"/crypto-portfolio/"}).then(reg=>{navigator.serviceWorker.addEventListener("controllerchange",()=>{var ts=parseInt(sessionStorage.getItem("login_ts")||"0");if(Date.now()-ts<5000)return;window.location.reload();});}).catch(e=>console.warn("SW:",e));});}
 
-// ─── INIT ─────────────────────────────────────────────────────────
 (async function(){
   document.body.style.visibility="visible";
   initUsers();
   var au=getActiveUser();if(!au){window.location.replace("login.html");return;}
   applyActiveUser(au);
-  // Load widget layout from Supabase
   await loadWidgetLayout();
-  // Load addresses FIRST (sync part), then render
   decryptAndLoadAddrs(sessionStorage.getItem("login_pin"),au.id);
-  // Render portfolio (addresses are parsed, prices loading async)
   navTo("portfolio");
-  // Load live APR from database on startup (async, no wait)
   console.log("[APR] Loading live APRs at startup...");
   _loadLiveAPR().catch(e => console.error("[APR] Startup load failed:", e));
   window.addEventListener('message',function(e){
-    // Iframe-requested external link open (target=_blank fallback)
     if(e.data&&e.data.type==='openExternal'&&typeof e.data.url==='string'){
       var url=e.data.url;
-      // Only allow http(s) URLs — guard against javascript: schemes from any iframe
       if(/^https?:\/\//i.test(url)){
         try{ window.open(url,'_blank','noopener,noreferrer'); }catch(err){}
       }
       return;
     }
     if(e.data&&e.data.type==='iframeResize'){
-      // Find the iframe that sent this message
       var sourceIframe=null;
       document.querySelectorAll('iframe[id^="slot-iframe-"]').forEach(function(ifr){
         if(ifr.contentWindow===e.source)sourceIframe=ifr;
@@ -5013,11 +4600,9 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
         if(h>30 && h<3000){
           var finalH=h+20;
           sourceIframe.style.height=finalH+'px';
-          // Reveal iframe smoothly όταν έτοιμο το content
           if(sourceIframe.style.opacity!=='1'){
             sourceIframe.style.opacity='1';
           }
-          // Cache για το επόμενο load
           try{
             var slotMatch=sourceIframe.id.match(/slot-iframe-(\d+)/);
             if(slotMatch){
@@ -5030,20 +4615,17 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   });
   setInterval(async function(){
     if(!_user)return;
-    // Safety timeout — hide loader after 8s no matter what
     setTimeout(function(){if(!_balancesReady)_hideLoader();},8000);
     await _loadFromCache(_user.id);
     await loadPrices(false);
-    // Load live APR from database (updated every 12 hours by edge function)
     await _loadLiveAPR();
   },5*60*1000);
-  // Background tasks
   setTimeout(()=>{_syncUserToCloud(au);},2000);
   setTimeout(()=>{_startPresence(au);_updateUserStats(au);},3000);
   setTimeout(()=>{checkUnbonding();},1500);
 })();
 </script>
-  <!-- PWA Install Banner -->
+  
   <div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;padding:12px 16px;background:var(--surface);border-top:1px solid rgba(245,194,74,.2);box-shadow:0 -8px 32px rgba(0,0,0,.5);display:none;align-items:center;gap:12px;">
     <div style="width:36px;height:36px;border-radius:10px;background:rgba(245,194,74,.12);border:1px solid rgba(245,194,74,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
       <img src="icon192.png" style="width:28px;height:28px;border-radius:7px;" onerror="this.style.display='none'"/>

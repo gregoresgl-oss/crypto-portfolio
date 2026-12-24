@@ -174,7 +174,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>GGWALL · History</title>
 
-<!-- ═══ /MAINTENANCE CHECK ═══ -->
+
 
 <link rel="icon" href="icon192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon192.png">
@@ -228,7 +228,6 @@ body::before{
 
 #app{position:relative;z-index:1;}
 
-/* TOPBAR */
 #topbar{
   position:fixed;top:0;left:0;right:0;
   padding-top:env(safe-area-inset-top,0px);
@@ -255,7 +254,6 @@ body::before{
 .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:livepulse 1.6s ease-in-out infinite;}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* APP GRID */
 #app-grid{
   display:grid;
   grid-template-columns:var(--sidebar-w) 1fr;
@@ -263,7 +261,6 @@ body::before{
   padding-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));
 }
 
-/* SIDEBAR */
 #sidebar{
   background:rgba(11,13,18,.4);
   border-right:1px solid var(--line);
@@ -283,10 +280,8 @@ body::before{
 .nav-item.active .nav-svg{color:#E8B84A;}
 .nav-icon{font-size:14px;width:18px;text-align:center;}
 
-/* MAIN */
 #main{padding:24px 28px;min-width:0;overflow-x:hidden;}
 
-/* ════════════════ HERO BANNER (premium redesign) ════════════════ */
 .hero{
   position:relative;
   background:linear-gradient(180deg, rgba(28,22,52,0.85) 0%, rgba(18,14,36,0.85) 100%);
@@ -306,20 +301,17 @@ body::before{
 }
 .hero-content{position:relative;z-index:1;}
 
-/* Top row: brand kicker + range pills */
 .hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px;flex-wrap:wrap;}
 .hero-kicker{display:flex;align-items:center;gap:10px;}
 .kicker-bar{width:18px;height:2px;background:linear-gradient(90deg,#a78bfa,#34d399);border-radius:1px;}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;color:rgba(220,214,255,0.45);text-transform:uppercase;margin:0;}
 
-/* Range pills */
 .hero-range{display:flex;align-items:center;gap:0;padding:4px;background:rgba(10,8,20,0.6);border:0.5px solid rgba(255,255,255,0.06);border-radius:10px;position:relative;}
 .hero-range-thumb{position:absolute;top:4px;height:calc(100% - 8px);background:linear-gradient(135deg,rgba(167,139,250,0.3),rgba(52,211,153,0.3));border:1px solid rgba(167,139,250,0.4);border-radius:7px;box-shadow:0 0 20px rgba(167,139,250,0.3);transition:left 360ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms cubic-bezier(0.22, 1, 0.36, 1);pointer-events:none;}
 .rg-btn{position:relative;background:transparent;color:rgba(220,214,255,0.55);border:none;padding:6px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;font-weight:500;cursor:pointer;border-radius:7px;transition:color 200ms;z-index:1;}
 .rg-btn:hover{color:rgba(220,214,255,0.85);}
 .rg-btn.on{color:#fff;}
 
-/* Hero number */
 .hero-stats{margin-bottom:14px;}
 .net-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(220,214,255,0.4);text-transform:uppercase;margin-bottom:4px;}
 .net-row{display:flex;align-items:baseline;gap:6px;}
@@ -327,7 +319,6 @@ body::before{
 .net-val{font-family:'Geist','Inter',system-ui,sans-serif;font-size:56px;font-weight:500;letter-spacing:-1.8px;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff 30%,rgba(167,139,250,0.7) 130%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(167,139,250,0.25);}
 .net-val.negative{color:#fb7185;background:none;-webkit-text-fill-color:#fb7185;text-shadow:0 0 40px rgba(251,113,133,0.25);}
 
-/* Delta + legend chips */
 .hero-chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;align-items:center;}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);}
 .chip-up{background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.3);color:#34d399;}
@@ -341,7 +332,6 @@ body::before{
 .chip-dot.rew{background:#fbbf24;box-shadow:0 0 8px #fbbf24;}
 .chip-dot.val{background:rgba(52,211,153,0.45);box-shadow:0 0 6px rgba(52,211,153,0.35);}
 
-/* Chart */
 .hero-chart-wrap{margin-top:8px;margin-left:-8px;margin-right:-8px;}
 .hero-chart{position:relative;height:200px;}
 .hero-chart svg{width:100%;height:100%;display:block;}
@@ -351,13 +341,11 @@ body::before{
 .ht-pct{color:#a78bfa;font-size:10px;margin-top:2px;}
 .ht-pct.dn{color:#fb7185;}
 
-/* Hint strip */
 .hero-hint{display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(220,214,255,0.35);margin-top:6px;padding:0 6px;}
 .hero-hint kbd{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:1px 6px;border-radius:4px;font-family:inherit;font-size:10px;}
 .hero-clear-pins{background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.3);color:#c4b5fd;padding:3px 9px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;letter-spacing:0.3px;}
 .hero-clear-pins:hover{background:rgba(167,139,250,0.2);}
 
-/* Stat cards grid */
 .counts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px;padding-top:18px;border-top:0.5px solid rgba(255,255,255,0.06);}
 .count{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.05);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden;transition:transform 200ms, border-color 200ms, background 200ms;cursor:default;}
 .count::before{content:"";position:absolute;top:0;left:8px;right:8px;height:1px;background:linear-gradient(90deg,transparent 0%, var(--tone, rgba(255,255,255,0.1)) 50%, transparent 100%);opacity:0.6;pointer-events:none;}
@@ -374,14 +362,12 @@ body::before{
 .count.tone-amber{--tone:#fbbf24;}
 .count.tone-blue{--tone:#60a5fa;}
 
-/* Pulse animation */
 @keyframes pulseDot {
   0% { r: 4; opacity: 0.5; }
   100% { r: 14; opacity: 0; }
 }
 .pulse-end-outer { animation: pulseDot 2.4s ease-out infinite; transform-origin: center; }
 
-/* WALLET SELECTOR */
 .wallets{margin-bottom:14px;}
 .wallets-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
 .wallets-row{display:flex;gap:8px;flex-wrap:wrap;}
@@ -397,7 +383,6 @@ body::before{
 .wpill.on .wedit{display:inline-flex;}
 .wpill .wedit:hover{background:rgba(245,194,74,.2);color:var(--gold);}
 
-/* CHAIN SUB-FILTER */
 .chains-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:10px 14px;background:rgba(245,194,74,.04);border:1px solid rgba(245,194,74,.15);border-radius:10px;animation:slideDown .25s ease;}
 @keyframes slideDown{from{opacity:0;transform:translateY(-6px);max-height:0;padding:0 14px;}to{opacity:1;transform:translateY(0);max-height:120px;}}
 .chain-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;color:rgba(245,194,74,.7);text-transform:uppercase;padding-right:8px;border-right:1px solid var(--line);margin-right:4px;}
@@ -406,7 +391,6 @@ body::before{
 .cpill.on{background:rgba(245,194,74,.15);border-color:var(--gold);color:var(--gold);}
 .cdot{width:6px;height:6px;border-radius:50%;}
 
-/* RENAME MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
 .modal-overlay.show{display:flex;}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:440px;width:100%;padding:24px;max-height:80vh;overflow-y:auto;}
@@ -429,7 +413,6 @@ body::before{
 .btn-danger{background:transparent;border:1px solid rgba(255,95,109,.3);color:var(--red);}
 .btn-danger:hover{background:rgba(255,95,109,.1);}
 
-/* FILTER BAR */
 .filterbar{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:18px;gap:10px;flex-wrap:wrap;}
 .tabs{display:flex;gap:2px;flex-wrap:wrap;}
 .tab{background:transparent;border:0;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;padding:8px 14px;border-radius:6px;cursor:pointer;text-transform:uppercase;}
@@ -438,7 +421,6 @@ body::before{
 .fright{display:flex;gap:8px;}
 .sel{background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);padding:7px 11px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Space Grotesk',sans-serif;}
 
-/* DAY GROUPS */
 .group{margin-bottom:14px;}
 .day{display:flex;align-items:center;gap:12px;margin:14px 6px 12px;}
 .day-dot{width:6px;height:6px;border-radius:50%;}
@@ -449,13 +431,11 @@ body::before{
 .day-count{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:1px;}
 
 
-/* CARDS */
 .cards{display:flex;flex-direction:column;gap:8px;}
 .tx-card{background:var(--card);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;transition:border-color .15s;}
 .tx-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.6;}
 .tx-card:hover{border-color:var(--accent);}
 .tx-card.open{border-color:var(--accent);}
-/* ── SPAM badges ──────────────────────────────── */
 .tx-card.spam-suspect{background:rgba(255,159,67,.03);}
 .tx-card.spam-suspect::before{background:#ff9f43;opacity:.8;}
 .tx-card.spam-danger{background:rgba(255,95,109,.04);}
@@ -466,7 +446,6 @@ body::before{
 .spam-pill{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px;font-family:'JetBrains Mono',monospace;letter-spacing:.5px;border:1px solid;}
 .spam-pill.warn{background:rgba(255,159,67,.15);color:#ff9f43;border-color:rgba(255,159,67,.25);}
 .spam-pill.danger{background:rgba(255,95,109,.15);color:#ff5f6d;border-color:rgba(255,95,109,.25);}
-/* Spam tab in filter bar */
 .tab.spam-tab{display:inline-flex;align-items:center;gap:5px;}
 .tab.spam-tab .spam-count{background:rgba(255,95,109,.2);color:#ff5f6d;font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;font-family:'JetBrains Mono',monospace;letter-spacing:0;}
 .tab.spam-tab.on{background:rgba(255,95,109,.12);color:#ff5f6d;}
@@ -492,7 +471,6 @@ body::before{
 .val-avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:-.5px;flex-shrink:0;}
 .chain-dot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;flex-shrink:0;text-transform:uppercase;}
 
-/* EXPAND */
 .expand{border-top:1px dashed var(--line);background:rgba(0,0,0,.2);padding:18px 22px 18px 96px;animation:expand .2s ease;}
 @keyframes expand{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 .exp-grid{display:grid;grid-template-columns:1.5fr .8fr 1fr 1fr;gap:18px 24px;margin-bottom:14px;}
@@ -508,13 +486,11 @@ body::before{
 .exp-btn{background:rgba(245,194,74,.08);border:1px solid rgba(245,194,74,.25);color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;padding:7px 12px;border-radius:6px;cursor:pointer;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;}
 .exp-btn:hover{background:rgba(245,194,74,.16);}
 
-/* EMPTY STATE */
 .empty{text-align:center;padding:60px 20px;color:var(--muted);}
 .empty-icon{font-size:48px;margin-bottom:16px;opacity:.4;}
 .empty h3{font-size:18px;font-weight:500;color:var(--text);margin-bottom:8px;}
 .empty p{font-size:13px;line-height:1.6;max-width:400px;margin:0 auto 16px;}
 
-/* MOBILE BOTTOM NAV — V4 Floating Dock */
 #bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));background:transparent;z-index:300;pointer-events:none;}
 .bnav-inner{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(40,38,52,.95),rgba(20,18,28,.95));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);}
 .bnav-item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;border:1px solid transparent;background:transparent;cursor:pointer;text-decoration:none;color:#5a5963;font-family:-apple-system,BlinkMacSystemFont,'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:.2px;transition:all .2s;white-space:nowrap;}
@@ -525,7 +501,6 @@ body::before{
 .bnav-item.active .bnav-label{display:inline;}
 
 
-/* RESPONSIVE */
 @media(max-width:1023px){
   #app-grid{grid-template-columns:1fr;}
   #sidebar{display:none;}
@@ -564,7 +539,7 @@ body::before{
 <body>
 
 <div id="app">
-  <!-- TOPBAR -->
+  
   <div id="topbar">
     <a class="topbar-brand" href="demo.html">
       <div class="orbit-mark">
@@ -585,7 +560,7 @@ body::before{
   </div>
 
   <div id="app-grid">
-    <!-- SIDEBAR -->
+    
     <nav id="sidebar">
       <div class="nav-section">
         <div class="nav-label">Dashboard</div>
@@ -629,14 +604,14 @@ body::before{
       </div>
     </nav>
 
-    <!-- MAIN -->
+    
     <main id="main">
-      <!-- HERO -->
+      
       <div class="hero">
         <div class="hero-bg"></div>
         <div class="hero-content">
 
-          <!-- TOP: brand kicker + range pills -->
+          
           <div class="hero-top">
             <div class="hero-kicker">
               <div class="kicker-bar"></div>
@@ -652,7 +627,7 @@ body::before{
             </div>
           </div>
 
-          <!-- HERO NUMBER -->
+          
           <div class="hero-stats">
             <div class="net-lbl" id="net-label">Net flow · full history</div>
             <div class="net-row">
@@ -667,7 +642,7 @@ body::before{
             </div>
           </div>
 
-          <!-- CHART -->
+          
           <div class="hero-chart-wrap">
             <div class="hero-chart" id="hero-chart">
               <svg id="hero-chart-svg" viewBox="0 0 1000 200" width="100%" height="100%">
@@ -723,7 +698,7 @@ body::before{
             </div>
           </div>
 
-          <!-- COUNT CARDS -->
+          
           <div class="counts">
             <div class="count tone-lavender">
               <div class="count-top">
@@ -769,12 +744,12 @@ body::before{
 
       <div id="avg-cost-grid" style="display:none;"></div>
 
-      <!-- M.O. CARD -->
+      
       <div style="background:var(--card);border-radius:12px;border:1px solid var(--line);padding:16px 18px;margin-bottom:20px;">
         <div id="mo-chips-card"></div>
       </div>
 
-      <!-- WALLETS -->
+      
       <div class="wallets">
         <div class="wallets-lbl"><span>Wallet</span></div>
         <div class="wallets-row" id="wallets-row">
@@ -783,7 +758,7 @@ body::before{
         <div id="chains-container"></div>
       </div>
 
-      <!-- FILTER BAR -->
+      
       <div class="filterbar">
         <div class="tabs" id="type-tabs">
           <button class="tab on" data-type="all">All</button>
@@ -804,7 +779,7 @@ body::before{
         </div>
       </div>
 
-      <!-- TX STREAM -->
+      
       <div id="tx-stream">
         <div class="empty">
           <div class="empty-icon">◇</div>
@@ -815,7 +790,7 @@ body::before{
     </main>
   </div>
 
-  <!-- RENAME MODAL -->
+  
   <div class="modal-overlay" id="rename-modal">
     <div class="modal">
       <h3>✏️ Rename wallet</h3>
@@ -838,7 +813,7 @@ body::before{
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
+  
   <div id="bottom-nav">
     <div class="bnav-inner">
       <a class="bnav-item" href="demo.html">
@@ -868,13 +843,9 @@ body::before{
 </div>
 
 <script>
-// ──────────── Constants ────────────
 var SB_URL = "https://demo.invalid";
 var SB_ANON = "demo";
 
-// ──────────── Auth Helper ────────────
-// Reads JWT from localStorage (set by login.html via Supabase Auth)
-// and returns proper headers for authenticated requests.
 function getAuthHeaders() {
   var headers = {'apikey': SB_ANON};
   try {
@@ -887,15 +858,10 @@ function getAuthHeaders() {
       }
     }
   } catch(e) {}
-  // Fallback to anon (e.g. logged out users hitting public pages)
   headers['Authorization'] = 'Bearer ' + SB_ANON;
   return headers;
 }
 
-// Backward-compat shim — code that uses SB_H still works.
-// Note: This is evaluated once at load. For most cases this is fine
-// because we read it after login completes. If session changes mid-page,
-// callers should use getAuthHeaders() directly.
 var SB_H = getAuthHeaders();
 
 var TX_TYPES = {
@@ -920,10 +886,8 @@ var CHAIN_INFO = {
   'secret':        {name:'Secret',    color:'#5cc8c2', symbol:'SCRT', mintscan:'secret'}
 };
 
-// Wallet color palette (assigned in order)
 var WALLET_COLORS = ['#9f73ff','#ff9564','#ff5f6d','#64c8ff','#7dd67d','#f5c24a','#a78bfa'];
 
-// ──────────── State ────────────
 var state = {
   user: null,
   wallets: [],          // [{id, name, addr, chain, color, count, base_id}]
@@ -943,7 +907,6 @@ var state = {
 
 var COLOR_OPTIONS = ['#9f73ff','#ff9564','#ff5f6d','#64c8ff','#7dd67d','#f5c24a','#a78bfa','#ffb84d','#ec4899','#22c55e'];
 
-// ──────────── Auth ────────────
 function getCurrentUser() {
   try {
     var raw = sessionStorage.getItem('active_user') || localStorage.getItem('ggwall_active_user');
@@ -951,7 +914,6 @@ function getCurrentUser() {
   } catch(e) { return null; }
 }
 
-// ──────────── Init ────────────
 async function init() {
   state.user = getCurrentUser();
   if (!state.user || !state.user.id) {
@@ -969,7 +931,6 @@ async function init() {
   bindFilters();
 }
 
-// ──────────── Load Current Prices ────────────
 async function loadCurrentPrices() {
   try {
     var res = await fetch(SB_URL + '/rest/v1/prices_cache?select=coin_id,price_eur', { headers: SB_H });
@@ -983,10 +944,6 @@ async function loadCurrentPrices() {
   }
 }
 
-// ──────────── Load Balance History ────────────
-// Φέρνει sparse rows of το view daily_balance_history,
-// τα ομαδοποιεί ανά chain, fill-forward balance & price ανά μέρα,
-// και ενοποιεί in μία daily total value series.
 async function loadBalanceHistory() {
   try {
     var res = await fetch(SB_URL + '/rest/v1/daily_balance_history?select=chain_id,day,coin_balance,avg_price_eur&order=day.asc', {headers: SB_H});
@@ -1002,7 +959,6 @@ async function loadBalanceHistory() {
       return;
     }
 
-    // Group by chain
     var byChain = {};
     rows.forEach(function(r){
       if (!byChain[r.chain_id]) byChain[r.chain_id] = [];
@@ -1013,7 +969,6 @@ async function loadBalanceHistory() {
       });
     });
 
-    // Build full date series from earliest day to today
     var firstDayStr = rows[0].day;
     var firstDay = new Date(firstDayStr);
     var today = new Date();
@@ -1024,7 +979,6 @@ async function loadBalanceHistory() {
       allDays.push(d.toISOString().slice(0, 10));
     }
 
-    // For each chain, fill-forward balance & price
     var chainSeries = {};
     Object.keys(byChain).forEach(function(chainId){
       var pts = byChain[chainId];
@@ -1044,7 +998,6 @@ async function loadBalanceHistory() {
       chainSeries[chainId] = filled;
     });
 
-    // Sum across chains per day
     var totalSeries = allDays.map(function(day, idx){
       var total = 0;
       Object.keys(chainSeries).forEach(function(chainId){
@@ -1056,7 +1009,6 @@ async function loadBalanceHistory() {
       return { day: day, total_value_eur: total };
     });
 
-    // Drop leading days where total is 0 (no data yet)
     var firstNonZero = totalSeries.findIndex(function(p){ return p.total_value_eur > 0; });
     if (firstNonZero > 0) totalSeries = totalSeries.slice(firstNonZero);
 
@@ -1068,7 +1020,6 @@ async function loadBalanceHistory() {
   }
 }
 
-// ──────────── Load wallets ────────────
 async function loadCustomNames() {
   try {
     var res = await fetch(SB_URL + '/rest/v1/wallet_names?user_id=eq.' + encodeURIComponent(state.user.id) + '&select=base_id,custom_name,color', {headers: SB_H});
@@ -1092,13 +1043,11 @@ async function loadWallets() {
 
     var allAddrs = [];
 
-    // Cosmos addresses
     if (rows[0].cosmos_addrs) {
       var cosmosAddrs = rows[0].cosmos_addrs.split(/[\n,]+/).map(function(s){return s.trim();}).filter(Boolean);
       allAddrs = allAddrs.concat(cosmosAddrs);
     }
 
-    // Cardano addresses
     if (rows[0].cardano_addrs) {
       var cardanoAddrs = rows[0].cardano_addrs.split(/[\n,]+/).map(function(s){return s.trim();}).filter(Boolean);
       allAddrs = allAddrs.concat(cardanoAddrs);
@@ -1106,11 +1055,8 @@ async function loadWallets() {
 
     if (!allAddrs.length) return;
 
-    // Group by base_id
     var grouped = {};
     allAddrs.forEach(function(addr) {
-      // Cosmos: prefix1rest → base_id from rest
-      // Cardano: addr1rest → treat same way
       var match = addr.match(/^([a-z]+)1([a-z0-9]+)/);
       if (!match) return;
       var rest = match[2];
@@ -1130,7 +1076,6 @@ async function loadWallets() {
       if (grouped[baseId].chains.indexOf(prefix) < 0) grouped[baseId].chains.push(prefix);
     });
 
-    // Apply custom names + assign default names/colors
     var idx = 0;
     Object.values(grouped).forEach(function(w) {
       idx++;
@@ -1146,7 +1091,6 @@ async function loadWallets() {
   }
 }
 
-// ──────────── Load validators ────────────
 async function loadValidators() {
   try {
     var res = await fetch(SB_URL + '/rest/v1/validators_cache?user_id=eq.' + encodeURIComponent(state.user.id) + '&select=address,moniker,logo_url,chain_id', {headers: SB_H});
@@ -1161,7 +1105,6 @@ async function loadValidators() {
   }
 }
 
-// ──────────── Load transactions ────────────
 async function loadTransactions() {
   try {
     var res = await fetch(SB_URL + '/rest/v1/transactions?user_id=eq.' + encodeURIComponent(state.user.id) + '&select=*&order=timestamp.desc&limit=2000', {headers: SB_H});
@@ -1169,7 +1112,6 @@ async function loadTransactions() {
     state.transactions = rows || [];
     console.log('[history] loaded txs:', state.transactions.length);
 
-    // Φέρε το last_seen_tx_at για να υπολογίσουμε new tx ανά wallet
     var lastSeen = null;
     try {
       var ur = await fetch(SB_URL + '/rest/v1/cloud_users?id=eq.' + encodeURIComponent(state.user.id) + '&select=last_seen_tx_at', {headers: SB_H});
@@ -1180,7 +1122,6 @@ async function loadTransactions() {
     } catch(e) {}
     state.lastSeenTxAt = lastSeen;
 
-    // Update wallet counts (total + new since last seen)
     state.wallets.forEach(function(w) {
       var walletTxs = state.transactions.filter(function(t){return w.addrs.indexOf(t.wallet_addr) >= 0;});
       w.count = walletTxs.length;
@@ -1189,9 +1130,6 @@ async function loadTransactions() {
         : 0;
     });
 
-    // Mark all as seen → update last_seen_tx_at = NOW()
-    // Done in background so it doesn't block render. Dots παραμένουν για αυτό το page view
-    // και θα εξαφανιστούν στην επόμενη φόρτωση.
     _updateLastSeenTxAt();
   } catch(e) {
     console.error('[history] loadTransactions:', e);
@@ -1211,7 +1149,6 @@ async function _updateLastSeenTxAt(){
   }
 }
 
-// ──────────── Render ────────────
 function render() {
   renderHero();
   renderWallets();
@@ -1247,7 +1184,6 @@ function renderHero() {
     netPlus.style.color = '#a78bfa';
   }
 
-  // Chips
   document.getElementById('chip-in').textContent = '€' + Math.round(inSum).toLocaleString('en-GB');
   document.getElementById('chip-out').textContent = '€' + Math.round(outSum).toLocaleString('en-GB');
   document.getElementById('chip-rew').textContent = '€' + Math.round(rewSum).toLocaleString('en-GB');
@@ -1257,14 +1193,12 @@ function renderHero() {
   if (activeWallet) lbl += ' · ' + activeWallet.name;
   document.getElementById('net-label').textContent = lbl;
 
-  // Counts
   document.getElementById('cnt-total').textContent = filtered.length.toLocaleString('en-GB');
   document.getElementById('cnt-in').textContent = inCount.toLocaleString('en-GB');
   document.getElementById('cnt-out').textContent = outCount.toLocaleString('en-GB');
   document.getElementById('cnt-rew').textContent = rewCount.toLocaleString('en-GB');
   document.getElementById('cnt-stk').textContent = stkCount.toLocaleString('en-GB');
 
-  // Sub texts under counts
   var subIn = document.getElementById('cnt-in-sub');
   var subOut = document.getElementById('cnt-out-sub');
   var subRew = document.getElementById('cnt-rew-sub');
@@ -1272,22 +1206,17 @@ function renderHero() {
   if (subOut) subOut.textContent = '−€' + Math.round(outSum).toLocaleString('en-GB');
   if (subRew) subRew.textContent = '+€' + Math.round(rewSum).toLocaleString('en-GB');
 
-  // Spam count (of όλα τα transactions, όχι μόνο τα filtered)
   var spamCount = state.transactions.filter(function(t){return t.spam_score && t.spam_score > 0;}).length;
   var spamCountEl = document.getElementById('spam-count');
   if (spamCountEl) spamCountEl.textContent = spamCount;
-  // Hide spam tab αν δεν υπάρχει spam
   var spamTab = document.querySelector('.tab.spam-tab');
   if (spamTab) spamTab.style.display = spamCount > 0 ? '' : 'none';
 
-  // Render hero chart
   renderHeroChart(filtered);
 
-  // Update range thumb position
   updateRangeThumb();
 }
 
-// Slide range thumb to active button
 function updateRangeThumb() {
   var thumb = document.getElementById('rg-thumb');
   var active = document.querySelector('.rg-btn.on');
@@ -1299,17 +1228,13 @@ function updateRangeThumb() {
   thumb.style.width = active.offsetWidth + 'px';
 }
 
-// ── Normalize tx type to canonical: send/receive/rewards/delegate/etc ──
 function normalizeType(tx) {
   var t = String(tx.type || '').toLowerCase();
-  // Old short types (live source)
   if (t === 'send' || t === 'receive' || t === 'rewards' || t === 'delegate' ||
       t === 'undelegate' || t === 'redelegate' || t === 'swap' || t === 'ibc_transfer') {
     return t;
   }
-  // Auto-restake virtual reward
   if (t === 'auto_restake_reward') return 'rewards';
-  // Mintscan-style types (full proto path)
   if (t.indexOf('msgwithdrawdelegatorreward') >= 0) return 'rewards';
   if (t.indexOf('msgbeginredelegate') >= 0) return 'redelegate';
   if (t.indexOf('msgdelegate') >= 0) return 'delegate';
@@ -1324,8 +1249,6 @@ function normalizeType(tx) {
   return 'other';
 }
 
-// ── Hero cumulative net flow chart (Catmull-Rom + glow + pins) ──
-// 🎯 Δυναμικές διαστάσεις που matching το container (no stretching)
 var CHART_W = 1000, CHART_H = 200;
 var CHART_PAD_L = 56, CHART_PAD_R = 24, CHART_PAD_T = 24, CHART_PAD_B = 30;
 
@@ -1333,13 +1256,11 @@ function syncChartDimensions() {
   var svg = document.getElementById('hero-chart-svg');
   if (!svg) return;
   var rect = svg.getBoundingClientRect();
-  var w = Math.max(600, Math.round(rect.width));   // min 600 για mobile
-  var h = Math.max(180, Math.round(rect.height));  // min 180
-  // Update viewBox να ταιριάζει 1:1 με τα pixels — zero stretching
+  var w = Math.max(600, Math.round(rect.width));
+  var h = Math.max(180, Math.round(rect.height));
   svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
   CHART_W = w;
   CHART_H = h;
-  // Adapt padding analogically (πιο φαρδιά οθόνη → λίγο μεγαλύτερο left padding για y-labels)
   CHART_PAD_L = Math.max(48, Math.round(w * 0.05));
   CHART_PAD_R = Math.max(16, Math.round(w * 0.022));
   CHART_PAD_T = 22;
@@ -1354,7 +1275,6 @@ function renderHeroChart(txs) {
     '30d': 30*864e5, '90d': 90*864e5, '1y': 365*864e5, '2y': 730*864e5
   }[range];
 
-  // Build chronological cash flow series
   var sorted = txs.slice().sort(function(a,b){
     return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
   });
@@ -1366,7 +1286,6 @@ function renderHeroChart(txs) {
     });
   }
 
-  // Group by day → daily net
   var dayMap = {};
   sorted.forEach(function(t){
     var v = parseFloat(t.value_eur || 0);
@@ -1397,25 +1316,21 @@ function renderHeroChart(txs) {
   }
   if (endDotGroup) endDotGroup.style.display = '';
 
-  // Cumulative
   var cum = 0;
   var points = days.map(function(d){
     cum += dayMap[d].net;
     return { day: d, cum: cum, daily: dayMap[d].net };
   });
 
-  // ── Adaptive smoothing για τη ροή (d raw cum διατηρείται για το tooltip) ──
   var winFlow = smoothingWindow(points.length);
   var smoothedCum = rollingAvg(points, winFlow, function(p){ return p.cum; });
   points = points.map(function(p, i){
     return { day: p.day, cum: p.cum, daily: p.daily, smoothCum: smoothedCum[i] };
   });
 
-  // Plot area
   var plotW = CHART_W - CHART_PAD_L - CHART_PAD_R;
   var plotH = CHART_H - CHART_PAD_T - CHART_PAD_B;
 
-  // ── Filter balance series to current view range ────────────
   var balSeriesAll = state.balanceSeries || [];
   var firstFlowTs = new Date(points[0].day).getTime();
   var lastFlowTs = new Date(points[points.length-1].day).getTime();
@@ -1429,7 +1344,6 @@ function renderHeroChart(txs) {
 
   var minCum = Math.min.apply(null, points.map(function(p){return p.smoothCum;}));
   var maxCum = Math.max.apply(null, points.map(function(p){return p.smoothCum;}));
-  // Expand range to include wallet value scale
   if (balSeries.length) {
     var minVal = Math.min.apply(null, balSeries.map(function(b){return b.total_value_eur;}));
     var maxVal = Math.max.apply(null, balSeries.map(function(b){return b.total_value_eur;}));
@@ -1437,7 +1351,6 @@ function renderHeroChart(txs) {
     if (maxVal > maxCum) maxCum = maxVal;
   }
   if (maxCum === minCum) maxCum = minCum + 1;
-  // Add padding to range
   var pad = (maxCum - minCum) * 0.1;
   minCum -= pad;
   maxCum += pad;
@@ -1446,8 +1359,6 @@ function renderHeroChart(txs) {
   var lastTs = new Date(points[points.length-1].day).getTime();
   if (lastTs === firstTs) lastTs = firstTs + 864e5;
 
-  // Coordinates (d y-θέση χρησιμοποιεί smoothCum, αλλά cum/daily κρατιούνται για tooltip)
-  // Guard against zero-range scenarios (e.g. wallet με μόνο delegate txs → όλα cum=0)
   var rangeCum = (maxCum - minCum) || 1;
   var coords = points.map(function(p){
     var ts = new Date(p.day).getTime();
@@ -1456,7 +1367,6 @@ function renderHeroChart(txs) {
     return { x: x, y: y, cum: p.cum, daily: p.daily, day: p.day };
   });
 
-  // Catmull-Rom → cubic bezier path
   var linePath = catmullRomPath(coords);
   var areaPath = linePath + ' L ' + (CHART_PAD_L + plotW) + ',' + (CHART_PAD_T + plotH) + ' L ' + CHART_PAD_L + ',' + (CHART_PAD_T + plotH) + ' Z';
 
@@ -1464,13 +1374,11 @@ function renderHeroChart(txs) {
   document.getElementById('hero-line-blur').setAttribute('d', linePath);
   document.getElementById('hero-area').setAttribute('d', areaPath);
 
-  // ── Value series (wallet value over time) ─────────────────
   var valueLineEl = document.getElementById('hero-value-line');
   var valueAreaEl = document.getElementById('hero-value-area');
   var chipValueWrap = document.getElementById('chip-value-wrap');
   var chipValueEl = document.getElementById('chip-value');
   if (balSeries.length >= 2) {
-    // Adaptive smoothing για την αξία (raw values διατηρούνται για το tooltip)
     var winVal = smoothingWindow(balSeries.length);
     var smoothedVals = rollingAvg(balSeries, winVal, function(b){ return b.total_value_eur; });
     var valueCoords = balSeries.map(function(b, i){
@@ -1501,7 +1409,6 @@ function renderHeroChart(txs) {
   document.getElementById('hero-end-pulse').setAttribute('cx', endC.x);
   document.getElementById('hero-end-pulse').setAttribute('cy', endC.y);
 
-  // Y-axis labels + grid lines (dynamic)
   var yax = document.getElementById('hero-yaxis');
   var grid = document.getElementById('hero-grid');
   var yTicks = [];
@@ -1520,7 +1427,6 @@ function renderHeroChart(txs) {
   yax.innerHTML = yTicks.join('');
   if (grid) grid.innerHTML = gridLines.join('');
 
-  // X-axis labels (dynamic count + font size)
   var xax = document.getElementById('hero-xaxis-svg');
   var xLabels = [];
   if (coords.length > 1) {
@@ -1538,18 +1444,15 @@ function renderHeroChart(txs) {
   }
   xax.innerHTML = xLabels.join('');
 
-  // Store for hover/pin
   state._heroCoords = coords;
 
-  // Re-render pins
   renderPins();
 }
 
-// Catmull-Rom spline → cubic bezier path string
 function catmullRomPath(pts) {
   if (pts.length < 2) return pts.length ? 'M ' + pts[0].x + ',' + pts[0].y : '';
   var d = 'M ' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
-  var tension = 6; // 1/6 ratio
+  var tension = 6;
   for (var i = 0; i < pts.length - 1; i++) {
     var p0 = pts[i - 1] || pts[i];
     var p1 = pts[i];
@@ -1564,8 +1467,6 @@ function catmullRomPath(pts) {
   return d;
 }
 
-// Adaptive smoothing window βάσει αριθμού σημείων.
-// Πάντα soft καμπύλες, χωρίς να χάνουμε λεπτομέρεια in μικρά ranges.
 function smoothingWindow(pointCount) {
   if (pointCount > 800) return 14;
   if (pointCount > 500) return 10;
@@ -1575,7 +1476,6 @@ function smoothingWindow(pointCount) {
   return 1;
 }
 
-// Centered rolling average — διατηρεί την κορυφή (όχι "delay") in σχέση με trailing.
 function rollingAvg(arr, win, accessor) {
   var get = accessor || function(x){ return x; };
   if (win <= 1) return arr.map(get);
@@ -1597,7 +1497,6 @@ function formatShort(v) {
   return (v < 0 ? '−' : '') + '€' + Math.round(abs);
 }
 
-// ── Hero chart hover + click-to-pin ──
 function bindHeroChartHover() {
   var wrap = document.getElementById('hero-chart');
   var tooltip = document.getElementById('hero-tooltip');
@@ -1620,7 +1519,6 @@ function bindHeroChartHover() {
     var closest = coords[closestIdx];
     state._hoverIdx = closestIdx;
 
-    // Tooltip content
     var date = new Date(closest.day);
     var dateStr = date.getDate() + ' ' + ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][date.getMonth()] + ' ' + date.getFullYear();
     document.getElementById('ht-date').textContent = dateStr;
@@ -1637,12 +1535,10 @@ function bindHeroChartHover() {
       dailyEl.classList.add('dn');
     }
 
-    // ── Wallet value στο ίδιο day (of state.balanceSeries) ──
     var htValue = document.getElementById('ht-value');
     if (htValue) {
       var bs = state.balanceSeries || [];
       if (bs.length) {
-        // Find closest day in balance series (≤ closest.day)
         var closestDay = closest.day;
         var matchedVal = null;
         for (var bi = bs.length - 1; bi >= 0; bi--) {
@@ -1662,7 +1558,6 @@ function bindHeroChartHover() {
       }
     }
 
-    // Position tooltip (clamp to chart bounds)
     var tipLeft = (closest.x / CHART_W) * rect.width;
     var tipMin = 80, tipMax = rect.width - 80;
     tipLeft = Math.max(tipMin, Math.min(tipMax, tipLeft));
@@ -1670,7 +1565,6 @@ function bindHeroChartHover() {
     tooltip.style.top = (closest.y / CHART_H) * rect.height - 16 + 'px';
     tooltip.style.display = 'block';
 
-    // Cursor crosshair + crystal point
     var line = document.getElementById('hero-cursor-line');
     line.setAttribute('x1', closest.x);
     line.setAttribute('x2', closest.x);
@@ -1693,7 +1587,6 @@ function bindHeroChartHover() {
     state._hoverIdx = -1;
   });
 
-  // Click-to-pin
   wrap.addEventListener('click', function(){
     var idx = state._hoverIdx;
     if (idx == null || idx < 0) return;
@@ -1702,13 +1595,11 @@ function bindHeroChartHover() {
 
     state._pins = state._pins || [];
 
-    // Toggle: if a pin near this idx exists, remove it
     var existingIdx = state._pins.findIndex(function(p){return Math.abs(p.idx - idx) <= 2;});
     if (existingIdx >= 0) {
       state._pins.splice(existingIdx, 1);
     } else {
       state._pins.push({idx: idx});
-      // FIFO: max 4 pins
       if (state._pins.length > 4) state._pins.shift();
     }
     renderPins();
@@ -1737,7 +1628,6 @@ function renderPins() {
   });
   pinsG.innerHTML = html;
 
-  // Update clear-pins button
   var btn = document.getElementById('clear-pins-btn');
   var cnt = document.getElementById('pin-count');
   if (btn) {
@@ -1776,10 +1666,9 @@ function renderWallets() {
   row.innerHTML = html;
   row.querySelectorAll('.wpill').forEach(function(btn) {
     btn.addEventListener('click', function(e) {
-      // Don't trigger filter on edit click
       if (e.target.closest('.wedit')) return;
       state.filters.wallet = btn.dataset.wallet;
-      state.filters.chain = 'all'; // reset chain when wallet changes
+      state.filters.chain = 'all';
       render();
     });
   });
@@ -1791,7 +1680,6 @@ function renderWallets() {
     });
   });
 
-  // Render chain sub-filter
   renderChainFilter();
 }
 
@@ -1810,7 +1698,6 @@ function renderChainFilter() {
     return;
   }
 
-  // Count txs per chain for this wallet
   var chainCounts = {};
   state.transactions.forEach(function(tx) {
     if (w.addrs.indexOf(tx.wallet_addr) < 0) return;
@@ -1843,12 +1730,10 @@ function renderChainFilter() {
   });
 }
 
-// ──────────── Rename Modal ────────────
 function openRenameModal(wallet) {
   state.renameTarget = wallet;
   document.getElementById('rename-input').value = wallet.name;
 
-  // Color picker
   var picker = document.getElementById('color-picker');
   picker.innerHTML = COLOR_OPTIONS.map(function(c) {
     var on = c.toLowerCase() === wallet.color.toLowerCase() ? ' on' : '';
@@ -1861,7 +1746,6 @@ function openRenameModal(wallet) {
     });
   });
 
-  // Address list
   var list = document.getElementById('addr-list');
   list.innerHTML = wallet.addrs.map(function(a) {
     var prefix = a.match(/^([a-z]+)/)[0];
@@ -1905,7 +1789,6 @@ async function saveWalletName() {
       })
     });
 
-    // Update local state
     state.customNames[state.renameTarget.base_id] = {name: name, color: color};
     state.renameTarget.name = name;
     state.renameTarget.color = color;
@@ -1949,10 +1832,8 @@ function renderStream() {
     return;
   }
 
-  // Init expanded months if not set
   if(!state.expandedMonths) state.expandedMonths = {};
 
-  // Group by month first, then by day
   var monthMap = {};
   var monthOrder = [];
 
@@ -1968,10 +1849,8 @@ function renderStream() {
     monthMap[mk].txs.push(tx);
   });
 
-  // Sort months descending
   monthOrder.sort().reverse();
 
-  // Auto-expand latest month if nothing expanded
   if(Object.keys(state.expandedMonths).length === 0 && monthOrder.length > 0){
     state.expandedMonths[monthOrder[0]] = true;
   }
@@ -1985,7 +1864,6 @@ function renderStream() {
     var eurStr = (totalEur >= 0 ? '+' : '−') + '€' + Math.abs(totalEur).toFixed(2);
     var eurColor = totalEur >= 0 ? 'var(--green)' : 'var(--red)';
 
-    // Month header (always visible)
     html += '<div class="month-group" data-mk="' + mk + '">';
     html += '<div class="month-header" onclick="toggleMonth(\'' + mk + '\')" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:' + (isOpen ? '10px 10px 0 0' : '10px') + ';cursor:pointer;user-select:none;margin-bottom:' + (isOpen ? '0' : '8px') + ';">';
     html += '<div style="display:flex;align-items:center;gap:10px;">';
@@ -1997,7 +1875,6 @@ function renderStream() {
     html += '<span style="font-size:14px;color:var(--muted);transform:rotate(' + (isOpen?'180':'0') + 'deg);display:inline-block;transition:transform 0.2s;">▾</span>';
     html += '</div></div>';
 
-    // Month body (only if open)
     if(isOpen){
       var groups = groupByDay(m.txs);
       html += '<div class="month-body" style="border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;margin-bottom:8px;overflow:hidden;">';
@@ -2019,7 +1896,6 @@ function renderStream() {
 
   stream.innerHTML = html;
 
-  // Bind expand handlers
   stream.querySelectorAll('.tx-card').forEach(function(card) {
     var main = card.querySelector('.tx-main');
     main.addEventListener('click', function(e) {
@@ -2030,7 +1906,6 @@ function renderStream() {
     });
   });
 
-  // Bind copy buttons
   stream.querySelectorAll('.copy-btn').forEach(function(btn) {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
@@ -2067,7 +1942,6 @@ function renderTxCard(tx, isLive) {
 
   var cpHtml = renderCounterparty(tx, t.color);
 
-  // ── Spam detection ─────────────────────────────────
   var spamScore = tx.spam_score || 0;
   var spamReasons = tx.spam_reasons || '';
   var spamClass = '';
@@ -2124,7 +1998,6 @@ function renderCounterparty(tx, accent) {
     return '<span class="cp-row"><span class="cp-protocol" style="background:' + accent + '22;color:' + accent + ';">◇</span><span>' + escapeHtml(val) + '</span></span>';
   }
 
-  // address — shortened
   var short = val.length > 16 ? val.slice(0,8) + '…' + val.slice(-4) : val;
   return '<span class="cp-addr">' + escapeHtml(short) + '</span>';
 }
@@ -2161,14 +2034,12 @@ function renderExpand(tx, isLive, w) {
   return html;
 }
 
-// ──────────── Filtering ────────────
 function applyFilters() {
   var f = state.filters;
   var now = Date.now();
   var cutoff = f.period === 'all' ? 0 : now - (parseInt(f.period) * 24 * 60 * 60 * 1000);
 
   return state.transactions.filter(function(tx) {
-    // Special: 'spam' type filter shows ONLY spam txs
     if (f.type === 'spam') {
       if (!tx.spam_score || tx.spam_score === 0) return false;
     } else if (f.type !== 'all' && tx.type !== f.type) {
@@ -2194,7 +2065,6 @@ function groupByDay(txs) {
     }
     map[key].txs.push(tx);
   });
-  // Sort groups newest first
   var arr = Object.values(map).sort(function(a,b){return b.date.localeCompare(a.date);});
   return arr;
 }
@@ -2245,7 +2115,6 @@ function resetFilters() {
   render();
 }
 
-// ──────────── Bindings ────────────
 function bindFilters() {
   document.querySelectorAll('.tab').forEach(function(tab) {
     tab.addEventListener('click', function() {
@@ -2261,7 +2130,6 @@ function bindFilters() {
     render();
   });
 
-  // Hero chart range buttons
   var savedRange = localStorage.getItem('ggwall_chart_range') || 'all';
   state.filters.chartRange = savedRange;
   document.querySelectorAll('.rg-btn').forEach(function(b){
@@ -2276,10 +2144,8 @@ function bindFilters() {
     });
   });
 
-  // Hero chart hover tooltip
   bindHeroChartHover();
 
-  // Update range thumb + re-render chart on window resize (debounced)
   var _resizeTimer = null;
   window.addEventListener('resize', function(){
     updateRangeThumb();
@@ -2293,30 +2159,18 @@ function bindFilters() {
   });
 }
 
-// ──────────── News notification dot ────────────
-// Lights up the gold dot on News buttons when EITHER a new release OR
-// a newly-analyzed governance proposal appears since the user's last 
-// visit to news.html. Two separate localStorage timestamps are tracked
-// because the two data sources have independent freshness:
-//   gg-news-last-seen  ← latest chain_news_cache.published_at the user has seen
-//   gg-gov-last-seen   ← latest proposals_cache.ai_processed_at the user has seen
-// news.html updates both keys whenever it loads.
 async function _checkNewNews(){
   try{
-    // Default "last seen" = 30 days ago (avoids spammy badge on fresh install)
     var defaultLastSeen = new Date(Date.now() - 30*24*60*60*1000).toISOString();
     var lastSeenNews = localStorage.getItem('gg-news-last-seen') || defaultLastSeen;
     var lastSeenGov  = localStorage.getItem('gg-gov-last-seen')  || defaultLastSeen;
     
-    // chain_news_cache uses Coingecko slugs (cosmoshub, juno, saga)
     var newsUrl = SB_URL + "/rest/v1/chain_news_cache"
                 + "?chain_id=in.(cosmoshub,osmosis,juno,cardano,saga,dymension)"
                 + "&ai_summary_el=not.is.null"
                 + "&published_at=gt." + encodeURIComponent(lastSeenNews)
                 + "&select=id&limit=1";
     
-    // proposals_cache uses Cosmos SDK chain names. Dashed identifiers 
-    // (juno-network, saga-2) need double-quoting in PostgREST in().
     var govUrl = SB_URL + "/rest/v1/proposals_cache"
                + '?chain_id=in.("cosmos","osmosis","juno-network","saga-2","dymension")'
                + "&ai_summary_el=not.is.null"
@@ -2353,21 +2207,13 @@ async function _checkNewNews(){
   }
 }
 
-// Real-time-ish polling: re-check every 3 minutes while the tab is visible.
-// (Skip while backgrounded — saves Supabase egress and battery on mobile.)
 setInterval(function(){
   if(document.visibilityState === 'visible') _checkNewNews();
 }, 3 * 60 * 1000);
 
-// ──────────── Run ────────────
 init();
 _checkNewNews();
 
-// ════════════════════════════════════════════════════════════════════
-// Calculate & render Average Cost (M.O.) per chain
-// Μετράμε: receive, rewards, auto_restake
-// Αγνοούμε: send, delegate, undelegate, swap, spam
-// ════════════════════════════════════════════════════════════════════
 var MO_LOGOS = {
   cosmos: 'https://assets.coingecko.com/coins/images/1481/small/cosmos_hub.png',
   osmosis: 'https://assets.coingecko.com/coins/images/16724/small/osmo.png',
