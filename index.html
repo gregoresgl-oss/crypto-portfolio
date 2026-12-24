@@ -2976,65 +2976,149 @@ function _renderCosmos(main,right){
   if(right)right.innerHTML="";
 }
 
+var _adaX={info:[],px:[],tx:[],at:0,busy:false,uid:null};
+function _adaEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function _adaNum(v,d){return Number(v||0).toLocaleString('el-GR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+async function _adaLoad(){
+  if(!_user||!_user.id)return;
+  var uid=_user.id;
+  if(_adaX.busy||(_adaX.uid===uid&&Date.now()-_adaX.at<300000))return;
+  _adaX.busy=true;
+  async function get(q){
+    try{var r=await fetch(_SB_URL+"/rest/v1/"+q,{headers:_SB_H,signal:AbortSignal.timeout(10000)});return r.ok?await r.json():[];}
+    catch(e){return[];}
+  }
+  var since=new Date(Date.now()-30*86400000).toISOString();
+  var res=await Promise.all([
+    get("cardano_info?select=address,data,updated_at&user_id=eq."+uid),
+    get("price_history_hourly?select=created_at,price_eur&coin_id=eq.cardano&created_at=gte."+since+"&order=created_at.asc&limit=1000"),
+    get("transactions?select=type,timestamp,amount,spam_score&user_id=eq."+uid+"&chain_id=eq.cardano&order=timestamp.desc&limit=20")
+  ]);
+  _adaX={info:res[0]||[],px:res[1]||[],tx:(res[2]||[]).filter(function(t){return !t.spam_score;}).slice(0,4),at:Date.now(),busy:false,uid:uid};
+  if(_nav==='cardano')_renderSection('cardano');
+}
+
+function _adaHead(t){return '<div style="font-size:10px;letter-spacing:2px;color:#0d9de8;font-weight:700;font-family:\'JetBrains Mono\',monospace;margin-bottom:12px;">'+t+'</div>';}
+function _adaEmpty(t){return '<div style="font-size:11px;color:var(--muted);padding:18px 0;">'+t+'</div>';}
+
+function _adaPool(d){
+  if(!d)return _adaEmpty('Περιμένω τα πρώτα στοιχεία του pool…');
+  if(!d.pool_id)return _adaEmpty('Το wallet δεν κάνει stake σε κανένα pool.');
+  var p=d.pool||{};
+  var sat=p.saturation;
+  var col=sat>100?'#f87171':sat>90?'#f5c24a':'#0d9de8';
+  var C=2*Math.PI*58, fill=Math.max(0,Math.min(100,sat||0))/100*C;
+  var ring='<svg width="140" height="140" viewBox="0 0 150 150" style="flex-shrink:0;"><circle cx="75" cy="75" r="58" fill="none" stroke="rgba(125,140,170,.18)" stroke-width="13"/>'
+    +'<circle cx="75" cy="75" r="58" fill="none" stroke="'+col+'" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+fill.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 75 75)"/>'
+    +'<text x="75" y="78" text-anchor="middle" style="fill:var(--cream);font:700 25px \'JetBrains Mono\',monospace;">'+(sat!=null?sat.toFixed(0)+'%':'—')+'</text>'
+    +'<text x="75" y="97" text-anchor="middle" style="fill:var(--muted);font-size:9px;">SATURATION</text></svg>';
+  function box(l,v){return '<div style="background:var(--tint-card-bg);border:1px solid var(--tint-card-border);border-radius:10px;padding:10px;"><div style="font-size:9px;color:var(--muted);">'+l+'</div><div class="mono" style="font-size:14px;font-weight:700;color:var(--cream);margin-top:4px;">'+v+'</div></div>';}
+  function chip(t,c,bg){return '<span style="display:inline-block;padding:5px 11px;border-radius:20px;font-size:11px;border:1px solid '+c+';color:'+c+';background:'+bg+';">'+t+'</span>';}
+  var status=p.status==='retiring'?chip('⚠ Κλείνει στο epoch '+_adaEsc(p.retiring_epoch),'#f87171','rgba(248,113,113,.08)')
+    :p.status==='retired'?chip('⚠ Έχει κλείσει','#f87171','rgba(248,113,113,.08)')
+    :p.status?chip('● Ενεργό','#34d399','rgba(52,211,153,.08)'):'';
+  var drep=!d.drep?chip('⚠ Χωρίς DRep · δεν γίνεται ανάληψη rewards','#f5c24a','rgba(245,194,74,.08)')
+    :chip('🗳 DRep: '+(d.drep==='drep_always_abstain'?'Always Abstain':d.drep==='drep_always_no_confidence'?'No Confidence':_adaEsc(d.drep.slice(0,12))+'…'),'#34d399','rgba(52,211,153,.08)');
+  var home=/^https?:\/\//i.test(p.homepage||'')?'<a href="'+_adaEsc(p.homepage)+'" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--tint-card-border);border-radius:20px;padding:5px 11px;">Ιστοσελίδα pool ↗</a>':'';
+  var fee=p.margin!=null?_adaNum(p.margin*100,p.margin*100%1?1:0)+'% + '+_adaNum(p.fixed_cost,0)+' ₳':'—';
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">'
+      +'<div><span style="font-size:19px;font-weight:700;color:var(--cream);">'+_adaEsc(p.name||(d.pool_id.slice(0,14)+'…'))+'</span>'
+      +(p.ticker?' <span style="font-size:11px;color:#0d9de8;border:1px solid rgba(13,157,232,.35);border-radius:20px;padding:3px 9px;margin-left:6px;">'+_adaEsc(p.ticker)+'</span>':'')+'</div>'+status+'</div>'
+    +'<div class="ada-pool">'+ring+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:220px;">'
+      +box('ΠΡΟΜΗΘΕΙΑ',fee)+box('APR (10 epochs)',d.apr!=null?_adaNum(d.apr,2)+'%':'—')
+      +box('DELEGATORS',p.delegators!=null?_adaNum(p.delegators,0):'—')+box('BLOCKS',p.blocks!=null?_adaNum(p.blocks,0):'—')+'</div></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">'+drep+home+'</div>';
+}
+
+function _adaBars(d){
+  var rw=(d&&d.rewards)||[];
+  if(!rw.length)return _adaEmpty('Δεν υπάρχουν ακόμη rewards ανά epoch.');
+  var max=Math.max.apply(null,rw.map(function(r){return r.ada;}))||1;
+  var sum=rw.reduce(function(a,r){return a+r.ada;},0);
+  var bars=rw.map(function(r,i){
+    var last=i===rw.length-1;
+    return '<div style="flex:1;min-width:0;text-align:center;" title="Epoch '+r.epoch+': '+_adaNum(r.ada,2)+' ADA">'
+      +'<div class="ada-bv mono">'+_adaNum(r.ada,1)+'</div>'
+      +'<div style="height:'+Math.max(4,r.ada/max*120).toFixed(0)+'px;margin:5px 0;border-radius:6px 6px 2px 2px;background:linear-gradient(#34d399,#146c43);opacity:'+(last?1:.7)+';'+(last?'box-shadow:0 0 14px rgba(52,211,153,.5);':'')+'"></div>'
+      +'<div class="ada-bv" style="color:var(--muted);">'+r.epoch+'</div></div>';
+  }).join('');
+  var next='';
+  if(d.epoch_end){
+    var left=d.epoch_end-Date.now()/1000, no=d.epoch_no;
+    while(left<0){left+=432000;no++;}
+    next='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:14px;"><span>Epoch '+(no+1)+' σε <b style="color:var(--cream);">'+Math.floor(left/86400)+'η '+Math.floor(left%86400/3600)+'ω</b></span><span>Σύνολο '+rw.length+' epochs: <b class="text-green">+'+_adaNum(sum,1)+' ₳</b></span></div>'
+      +'<div style="height:9px;border-radius:6px;background:rgba(125,140,170,.18);margin-top:7px;overflow:hidden;"><div style="height:100%;width:'+((1-left/432000)*100).toFixed(1)+'%;background:linear-gradient(90deg,#8a6a1f,#f5c24a);"></div></div>';
+  }
+  return '<div style="display:flex;align-items:flex-end;gap:8px;min-height:165px;">'+bars+'</div>'+next;
+}
+
+function _adaChart(){
+  var v=_adaX.px.map(function(r){return +r.price_eur;}).filter(function(x){return x>0;});
+  if(v.length<2)return _adaEmpty('Φορτώνει το γράφημα…');
+  var lo=Math.min.apply(null,v), hi=Math.max.apply(null,v), W=800, H=170;
+  var d='M'+v.map(function(x,i){return (i*W/(v.length-1)).toFixed(1)+' '+(H-8-(x-lo)/((hi-lo)||1)*(H-16)).toFixed(1);}).join(' L');
+  var ch=(v[v.length-1]/v[0]-1)*100;
+  return '<div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px;"><span>€'+lo.toFixed(4)+' – €'+hi.toFixed(4)+'</span><span class="'+(ch>=0?'text-green':'text-red')+'">'+(ch>=0?'+':'')+ch.toFixed(1)+'% · 30 ημ.</span></div>'
+    +'<svg width="100%" height="170" viewBox="0 0 800 170" preserveAspectRatio="none"><defs><linearGradient id="adaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d9de8" stop-opacity=".35"/><stop offset="1" stop-color="#0d9de8" stop-opacity="0"/></linearGradient></defs>'
+    +'<path d="'+d+' L800 170 L0 170Z" fill="url(#adaG)"/><path d="'+d+'" fill="none" stroke="#0d9de8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+}
+
+function _adaTx(){
+  if(!_adaX.tx.length)return _adaEmpty('Δεν υπάρχουν καταγεγραμμένες κινήσεις.');
+  var names={receive:'↓ Λήψη',send:'↑ Αποστολή',delegate:'⚡ Delegation',delegation:'⚡ Delegation',claim:'★ Ανάληψη rewards',withdraw:'★ Ανάληψη rewards',claim_rewards:'★ Ανάληψη rewards'};
+  return _adaX.tx.map(function(t){
+    var a=String(t.amount||'—'), c=a.charAt(0)==='+'?'#34d399':(a.charAt(0)==='-'||a.charAt(0)==='−')?'#f87171':'var(--muted)';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--tint-card-border);font-size:12px;"><span style="color:var(--cream);">'+(names[t.type]||_adaEsc(t.type))
+      +'<div style="font-size:10px;color:var(--muted);">'+new Date(t.timestamp).toLocaleDateString('el-GR',{day:'2-digit',month:'short',year:'2-digit'})+'</div></span><b class="mono" style="color:'+c+';">'+_adaEsc(a)+'</b></div>';
+  }).join('');
+}
+
 function _renderCardano(main,right){
   if(!main)return;
   var ud=userdata['cardano']||{liquid:0,staked:0,rewards:0,addrs:[]};
   var p=prices['cardano']||0;
   var ch=changes['cardano']||0;
   var total=(ud.liquid||0)+(ud.staked||0)+(ud.rewards||0);
-  var totalEur=total*p;
-  var stakedEur=(ud.staked||0)*p;
-  var rewardsEur=(ud.rewards||0)*p;
-  var liquidEur=(ud.liquid||0)*p;
-  var apr=CHAIN_APR['cardano']||3.0;
-  var dailyEur=(ud.staked||0)*apr/100/365*p;
   var addr=(ud.addrs&&ud.addrs[0])||'';
   var addrShort=addr?(addr.slice(0,12)+'...'+addr.slice(-8)):'—';
-  
-  main.innerHTML=''
-    +'<div class="card" style="background:linear-gradient(135deg,rgba(13,157,232,.04),rgba(13,157,232,.01));border:1px solid rgba(13,157,232,.18);">'
-      +'<div class="card-head" style="border-bottom:1px solid rgba(13,157,232,.12);">'
-        +'<span class="card-title" style="color:#0d9de8;">&#128309; CARDANO WALLET</span>'
-        +(addr?'<span class="mono" style="font-size:9px;color:rgba(167,139,250,.5);">'+addrShort+'</span>':'')
-      +'</div>'
-      +'<div style="padding:14px 0;">'
-        +'<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;">'
-          +'<span class="mono" style="font-size:28px;font-weight:700;color:var(--cream);">'+_fmtExact(totalEur)+'</span>'
-          +'<span class="mono '+(ch>=0?"text-green":"text-red")+'" style="font-size:12px;">'+(ch>=0?"+":"")+ch.toFixed(2)+'%</span>'
-        +'</div>'
-        +'<div style="font-size:11px;color:var(--muted);font-family:\'JetBrains Mono\',monospace;">'+total.toFixed(2)+' ADA · €'+p.toFixed(4)+' / ADA</div>'
-      +'</div>'
-      +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">'
-        +'<div style="background:var(--tint-card-bg);border:1px solid var(--tint-card-border);border-radius:8px;padding:11px;">'
-          +'<div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-family:\'JetBrains Mono\',monospace;">Liquid</div>'
-          +'<div class="mono" style="font-size:14px;font-weight:600;color:var(--cream);margin-top:3px;">'+(ud.liquid||0).toFixed(2)+'</div>'
-          +'<div class="mono" style="font-size:10px;color:var(--muted);">'+_fmt(liquidEur)+'</div>'
-        +'</div>'
-        +'<div style="background:rgba(13,157,232,.05);border:1px solid rgba(13,157,232,.18);border-radius:8px;padding:11px;">'
-          +'<div style="font-size:9px;color:#0d9de8;text-transform:uppercase;letter-spacing:.5px;font-family:\'JetBrains Mono\',monospace;">Staked</div>'
-          +'<div class="mono" style="font-size:14px;font-weight:600;color:var(--cream);margin-top:3px;">'+(ud.staked||0).toFixed(2)+'</div>'
-          +'<div class="mono" style="font-size:10px;color:var(--muted);">'+_fmt(stakedEur)+'</div>'
-        +'</div>'
-        +'<div style="background:rgba(52,211,153,.04);border:1px solid rgba(52,211,153,.18);border-radius:8px;padding:11px;">'
-          +'<div style="font-size:9px;color:#34d399;text-transform:uppercase;letter-spacing:.5px;font-family:\'JetBrains Mono\',monospace;">Rewards</div>'
-          +'<div class="mono" style="font-size:14px;font-weight:600;color:var(--cream);margin-top:3px;">+'+(ud.rewards||0).toFixed(2)+'</div>'
-          +'<div class="mono" style="font-size:10px;color:#34d399;">+'+_fmt(rewardsEur)+'</div>'
+  var row=(_user&&_adaX.uid===_user.id)?(_adaX.info.filter(function(r){return r.address===addr;})[0]||_adaX.info[0]):null;
+  var d=row?row.data:null;
+  var apr=(d&&d.apr)||CHAIN_APR['cardano']||3.0;
+  var dailyEur=(ud.staked||0)*apr/100/365*p;
+  function pct(v){return total?(v/total*100).toFixed(2):0;}
+  function leg(c,l,v,extra){return '<span style="white-space:nowrap;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c+';margin-right:7px;"></i><span style="color:var(--muted);">'+l+'</span> <b class="mono" style="color:var(--cream);">'+v+'</b>'+(extra||'')+'</span>';}
+  var orb='';
+  [[170,0],[170,60],[170,120],[115,30],[115,90],[115,150]].forEach(function(e){orb+='<ellipse cx="200" cy="200" rx="'+e[0]+'" ry="'+Math.round(e[0]*.42)+'" fill="none" stroke="#0d9de8" stroke-opacity=".22" transform="rotate('+e[1]+' 200 200)"/>';});
+  [[40,7,0,.7],[75,5,.52,.55],[115,4,0,.4],[155,3,.52,.3]].forEach(function(g){for(var k=0;k<6;k++){var an=k*Math.PI/3+g[2];orb+='<circle cx="'+(200+g[0]*Math.cos(an)).toFixed(0)+'" cy="'+(200+g[0]*Math.sin(an)).toFixed(0)+'" r="'+g[1]+'" fill="#0d9de8" opacity="'+g[3]+'"/>';}});
+
+  main.innerHTML='<style>.ada-grid{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr));}@media(max-width:900px){.ada-grid{grid-template-columns:minmax(0,1fr);}}.ada-grid>.card{margin:0;min-width:0;}.ada-pool{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;}.ada-bv{font-size:9px;color:#34d399;overflow:hidden;}.ada-orb{position:absolute;right:10px;top:-90px;width:380px;height:380px;pointer-events:none;}@media(max-width:700px){.ada-orb{opacity:.35;right:-150px;}.ada-bv{font-size:7px;}}</style>'
+    +'<div class="card" style="position:relative;overflow:hidden;background:radial-gradient(700px 260px at 85% 0%,rgba(13,157,232,.22),transparent),linear-gradient(135deg,rgba(13,157,232,.08),rgba(13,157,232,.02));border:1px solid rgba(13,157,232,.28);">'
+      +'<svg class="ada-orb" viewBox="0 0 400 400">'+orb+'<circle cx="200" cy="200" r="10" fill="#0d9de8"/></svg>'
+      +'<div style="position:relative;">'
+        +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">'+_adaHead('₳ CARDANO WALLET')+(addr?'<span class="mono" style="font-size:9px;color:var(--muted);">'+_adaEsc(addrShort)+'</span>':'')+'</div>'
+        +'<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;"><span class="mono" style="font-size:44px;font-weight:700;color:var(--cream);">'+_fmtExact(total*p)+'</span><span class="mono '+(ch>=0?'text-green':'text-red')+'" style="font-size:16px;">'+(ch>=0?'▲ +':'▼ ')+ch.toFixed(2)+'%</span></div>'
+        +'<div class="mono" style="font-size:12px;color:var(--muted);">'+total.toFixed(2)+' ADA · €'+p.toFixed(4)+' / ADA</div>'
+        +'<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(125,140,170,.18);margin:14px 0 10px;max-width:760px;"><u style="width:'+pct(ud.staked||0)+'%;background:linear-gradient(90deg,#1565c0,#0d9de8);"></u><u style="width:'+pct(ud.rewards||0)+'%;min-width:'+(ud.rewards?'4px':'0')+';background:#34d399;"></u></div>'
+        +'<div style="display:flex;gap:8px 26px;flex-wrap:wrap;font-size:12px;">'
+          +leg('#0d9de8','Staked',(ud.staked||0).toFixed(2))
+          +leg('#34d399','Rewards','+'+(ud.rewards||0).toFixed(2),' <span class="mono text-green">('+_fmt((ud.rewards||0)*p)+')</span>')
+          +leg('#6b748a','Liquid',(ud.liquid||0).toFixed(2))
+          +(d&&d.withdrawn?leg('#f5c24a','Έχουν αναληφθεί',_adaNum(d.withdrawn,2)):'')
         +'</div>'
       +'</div>'
-      +'<div style="background:rgba(245,194,74,.04);border:1px solid rgba(245,194,74,.18);border-radius:8px;padding:12px;">'
-        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">'
-          +'<span style="font-size:10px;color:rgba(245,194,74,.85);font-family:\'JetBrains Mono\',monospace;letter-spacing:.5px;text-transform:uppercase;">⚡ Staking Rewards</span>'
-          +'<span style="font-size:9px;color:rgba(167,139,250,.5);">APR ~'+apr.toFixed(1)+'%</span>'
-        +'</div>'
-        +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;">'
-          +'<div><div style="font-size:9px;color:var(--muted);">ΗΜΕΡΑ</div><div class="mono text-green" style="font-size:12px;font-weight:600;">+'+_fmt(dailyEur)+'</div></div>'
-          +'<div><div style="font-size:9px;color:var(--muted);">ΕΒΔΟΜΑΔΑ</div><div class="mono text-green" style="font-size:12px;font-weight:600;">+'+_fmt(dailyEur*7)+'</div></div>'
-          +'<div><div style="font-size:9px;color:var(--muted);">ΧΡΟΝΟΣ</div><div class="mono text-green" style="font-size:12px;font-weight:600;">+'+_fmt(dailyEur*365)+'</div></div>'
-        +'</div>'
-      +'</div>'
+    +'</div>'
+    +'<div class="ada-grid">'
+      +'<div class="card">'+_adaHead('ΤΟ POOL ΜΟΥ')+_adaPool(d)+'</div>'
+      +'<div class="card">'+_adaHead('REWARDS ΑΝΑ EPOCH (ADA)')+_adaBars(d)
+        +'<div style="font-size:11px;color:var(--muted);margin-top:14px;">Εκτίμηση (APR '+apr.toFixed(2)+'%): <b class="mono text-green">+'+_fmt(dailyEur)+'</b> / ημέρα · <b class="mono text-green">+'+_fmt(dailyEur*7)+'</b> / εβδομάδα · <b class="mono text-green">+'+_fmt(dailyEur*365)+'</b> / χρόνο</div></div>'
+      +'<div class="card">'+_adaHead('ΤΙΜΗ ADA · 30 ΗΜΕΡΕΣ')+_adaChart()+'</div>'
+      +'<div class="card">'+_adaHead('ΤΕΛΕΥΤΑΙΕΣ ΚΙΝΗΣΕΙΣ')+_adaTx()+'</div>'
     +'</div>';
   if(right)right.innerHTML="";
+  _adaLoad();
 }
+
 
 // ─── Fear & Greed ─────────────────────────────────────────────────
 async function fetchFearGreed(){
