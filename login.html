@@ -3788,7 +3788,7 @@ async function _validateCachedUsersAgainstDB(){
 .gg-xm .trees.r{right:1.5vw;transform:scaleX(-1);}
 .gg-xm .sleigh{position:absolute;top:8vh;left:-320px;width:clamp(150px,15vw,300px);color:#f5c24a;opacity:.85;animation:ggxSleigh 30s linear infinite;}
 @keyframes ggxSleigh{0%{left:-320px;transform:translateY(18px);}20%{transform:translateY(-6px);}42%{left:100%;transform:translateY(12px);}100%{left:100%;}}
-.gg-hat{position:absolute;width:42px;height:36px;pointer-events:none;z-index:2;}
+.gg-hat{position:absolute;width:55px;height:47px;pointer-events:none;z-index:2;}
 @media (max-width:700px){.gg-xm .trees{height:78px;bottom:6px;}.gg-xm .trees.l{left:-12px;}.gg-xm .trees.r{right:-12px;}}
 @media (prefers-reduced-motion:reduce){.gg-xm .snow{animation:none;}.gg-xm .sleigh{display:none;}}
 </style>
@@ -3845,8 +3845,8 @@ async function _validateCachedUsersAgainstDB(){
       var hat=row.querySelector('.gg-hat');
       var place=function(){
         if(!av.offsetWidth) return;
-        hat.style.left=(av.offsetLeft-4)+'px';
-        hat.style.top=(av.offsetTop-20)+'px';
+        hat.style.left=(av.offsetLeft-7)+'px';
+        hat.style.top=(av.offsetTop-24)+'px';
         hat.style.transform='rotate(-18deg)';
       };
       if(window.ResizeObserver) new ResizeObserver(place).observe(row);
