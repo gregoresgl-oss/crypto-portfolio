@@ -567,47 +567,9 @@ body::before{
 
           <!-- CHART -->
           <div class="hero-chart-wrap">
+            <div class="hc-key"><span><i class="net"></i>Συνολική καθαρή ροή</span><span><i class="in"></i>Εισερχόμενα</span><span><i class="rew"></i>Rewards</span><span><i class="out"></i>Εξερχόμενα</span></div>
             <div class="hero-chart" id="hero-chart">
-              <svg id="hero-chart-svg" viewBox="0 0 1000 200" width="100%" height="100%">
-                <defs>
-                  <linearGradient id="heroLineGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#a78bfa"/>
-                    <stop offset="100%" stop-color="#34d399"/>
-                  </linearGradient>
-                  <linearGradient id="heroAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.35"/>
-                    <stop offset="55%" stop-color="#34d399" stop-opacity="0.12"/>
-                    <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
-                  </linearGradient>
-                  <linearGradient id="heroValueAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.32"/>
-                    <stop offset="60%" stop-color="#34d399" stop-opacity="0.10"/>
-                    <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
-                  </linearGradient>
-                  <filter id="heroLineGlow"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-                </defs>
-                <g id="hero-grid"></g>
-                <g id="hero-yaxis"></g>
-                <path id="hero-value-area" d="" fill="url(#heroValueAreaGrad)" opacity="0.85"/>
-                <path id="hero-value-line" d="" fill="none" stroke="rgba(52,211,153,0.75)" stroke-width="1.6" stroke-linecap="round"/>
-                <path id="hero-area" d="" fill="url(#heroAreaGrad)"/>
-                <g id="hero-line-glow" filter="url(#heroLineGlow)" opacity="0.6">
-                  <path id="hero-line-blur" d="" fill="none" stroke="url(#heroLineGrad)" stroke-width="2.5" stroke-linecap="round"/>
-                </g>
-                <path id="hero-line" d="" fill="none" stroke="url(#heroLineGrad)" stroke-width="2" stroke-linecap="round"/>
-                <g id="hero-pins"></g>
-                <g id="hero-cursor" style="display:none;">
-                  <line id="hero-cursor-line" x1="0" y1="20" x2="0" y2="180" stroke="rgba(167,139,250,0.4)" stroke-width="1" stroke-dasharray="4 4"/>
-                  <circle cx="0" cy="0" r="14" fill="#a78bfa" opacity="0.12" id="cursor-c1"/>
-                  <circle cx="0" cy="0" r="8" fill="#a78bfa" opacity="0.25" id="cursor-c2"/>
-                  <rect x="0" y="0" width="12" height="12" fill="#a78bfa" stroke="#fff" stroke-width="1.2" id="cursor-diamond"/>
-                </g>
-                <g id="hero-end-dot-group" style="display:none;">
-                  <circle id="hero-end-pulse" cx="0" cy="0" r="4" fill="#34d399" opacity="0.5" class="pulse-end-outer"/>
-                  <circle id="hero-end-dot" cx="0" cy="0" r="4" fill="#34d399"/>
-                </g>
-                <g id="hero-xaxis-svg"></g>
-              </svg>
+              <svg id="hero-chart-svg" viewBox="0 0 1000 330" width="100%" height="100%"></svg>
               <div id="hero-tooltip" class="hero-tooltip" style="display:none;">
                 <div class="ht-date" id="ht-date">—</div>
                 <div class="ht-val" id="ht-cum">+€0</div>
@@ -1203,186 +1165,107 @@ function syncChartDimensions() {
 }
 
 function renderHeroChart(txs) {
-  syncChartDimensions();
+  var wrap = document.getElementById('hero-chart'), svg = document.getElementById('hero-chart-svg');
+  if (!wrap || !svg) return;
+  var vw = document.getElementById('chip-value-wrap'), vv = document.getElementById('chip-value');
+  if (vw && vv) {
+    vv.textContent = '€' + Math.round(state.currentValue || 0).toLocaleString('el-GR');
+    vw.style.display = state.currentValue > 0 ? '' : 'none';
+  }
   var range = state.filters.chartRange || 'all';
-  var now = Date.now();
-  var rangeMs = {
-    '30d': 30*864e5, '90d': 90*864e5, '1y': 365*864e5, '2y': 730*864e5
-  }[range];
-
-  // Build chronological cash flow series
-  var sorted = txs.slice().sort(function(a,b){
-    return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
+  var days = { '30d': 30, '90d': 90, '1y': 365, '2y': 730 }[range];
+  var unit = range === '30d' ? 'd' : range === '90d' ? 'w' : 'm';
+  var from = days ? Date.now() - days * 864e5 : 0;
+  var startOf = function(ts) {
+    var d = new Date(ts); d.setHours(12, 0, 0, 0);
+    if (unit === 'm') d.setDate(1);
+    if (unit === 'w') d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d;
+  };
+  var map = {}, first = null;
+  txs.forEach(function(t) {
+    var v = Math.abs(parseFloat(t.value_eur || 0)), ts = new Date(t.timestamp).getTime(), nt = normalizeType(t);
+    if (!v || !(ts >= from) || (nt !== 'receive' && nt !== 'send' && nt !== 'rewards')) return;
+    var s = startOf(ts), k = s.getTime();
+    var b = map[k] || (map[k] = {in: 0, out: 0, rew: 0});
+    b[nt === 'receive' ? 'in' : nt === 'send' ? 'out' : 'rew'] += v;
+    if (first === null || k < first) first = k;
   });
-
-  if (rangeMs) {
-    var cutoff = now - rangeMs;
-    sorted = sorted.filter(function(t){
-      return new Date(t.timestamp).getTime() >= cutoff;
-    });
-  }
-
-  // Group by day → daily net
-  var dayMap = {};
-  sorted.forEach(function(t){
-    var v = parseFloat(t.value_eur || 0);
-    if (!v) return;
-    var day = localDayKey(new Date(t.timestamp));
-    if (!dayMap[day]) dayMap[day] = {net:0, in:0, out:0};
-    var nt = normalizeType(t);
-    if (nt === 'receive') { dayMap[day].in += v; dayMap[day].net += v; }
-    else if (nt === 'send') { dayMap[day].out += Math.abs(v); dayMap[day].net -= Math.abs(v); }
-    else if (nt === 'rewards') { dayMap[day].in += v; dayMap[day].net += v; }
-  });
-
-  var days = Object.keys(dayMap).sort();
-  var endDotGroup = document.getElementById('hero-end-dot-group');
-  if (!days.length) {
-    document.getElementById('hero-area').setAttribute('d', '');
-    document.getElementById('hero-line').setAttribute('d', '');
-    document.getElementById('hero-line-blur').setAttribute('d', '');
-    document.getElementById('hero-value-line').setAttribute('d', '');
-    document.getElementById('hero-value-area').setAttribute('d', '');
-    document.getElementById('hero-yaxis').innerHTML = '';
-    document.getElementById('hero-xaxis-svg').innerHTML = '';
-    document.getElementById('hero-grid').innerHTML = '';
-    var cvw = document.getElementById('chip-value-wrap');
-    if (cvw) cvw.style.display = 'none';
-    if (endDotGroup) endDotGroup.style.display = 'none';
-    return;
-  }
-  if (endDotGroup) endDotGroup.style.display = '';
-
-  // Cumulative
-  var cum = 0;
-  var points = days.map(function(d){
-    cum += dayMap[d].net;
-    return { day: d, cum: cum, daily: dayMap[d].net };
-  });
-
-  // ── Adaptive smoothing για τη ροή (η raw cum διατηρείται για το tooltip) ──
-  var winFlow = smoothingWindow(points.length);
-  var smoothedCum = rollingAvg(points, winFlow, function(p){ return p.cum; });
-  points = points.map(function(p, i){
-    return { day: p.day, cum: p.cum, daily: p.daily, smoothCum: smoothedCum[i] };
-  });
-
-  // Plot area
-  var plotW = CHART_W - CHART_PAD_L - CHART_PAD_R;
-  var plotH = CHART_H - CHART_PAD_T - CHART_PAD_B;
-
-  // ── Filter balance series to current view range ────────────
-  var balSeriesAll = state.balanceSeries || [];
-  var firstFlowTs = new Date(points[0].day).getTime();
-  var lastFlowTs = new Date(points[points.length-1].day).getTime();
-  var balSeries = balSeriesAll.filter(function(b){
-    var ts = new Date(b.day).getTime();
-    if (rangeMs && ts < (now - rangeMs)) return false;
-    if (ts < firstFlowTs - 864e5) return false;
-    if (ts > lastFlowTs + 864e5) return false;
-    return b.total_value_eur > 0;
-  });
-
-  var minCum = Math.min.apply(null, points.map(function(p){return p.smoothCum;}));
-  var maxCum = Math.max.apply(null, points.map(function(p){return p.smoothCum;}));
-  // Expand range to include wallet value scale
-  if (balSeries.length) {
-    var minVal = Math.min.apply(null, balSeries.map(function(b){return b.total_value_eur;}));
-    var maxVal = Math.max.apply(null, balSeries.map(function(b){return b.total_value_eur;}));
-    if (minVal < minCum) minCum = minVal;
-    if (maxVal > maxCum) maxCum = maxVal;
-  }
-  if (maxCum === minCum) maxCum = minCum + 1;
-  // Add padding to range
-  var pad = (maxCum - minCum) * 0.1;
-  minCum -= pad;
-  maxCum += pad;
-
-  var firstTs = new Date(points[0].day).getTime();
-  var lastTs = new Date(points[points.length-1].day).getTime();
-  if (lastTs === firstTs) lastTs = firstTs + 864e5;
-
-  // Coordinates (η y-θέση χρησιμοποιεί smoothCum, αλλά cum/daily κρατιούνται για tooltip)
-  // Guard against zero-range scenarios (e.g. wallet με μόνο delegate txs → όλα cum=0)
-  var rangeCum = (maxCum - minCum) || 1;
-  var coords = points.map(function(p){
-    var ts = new Date(p.day).getTime();
-    var x = CHART_PAD_L + ((ts - firstTs) / (lastTs - firstTs)) * plotW;
-    var y = CHART_PAD_T + plotH - ((p.smoothCum - minCum) / rangeCum) * plotH;
-    return { x: x, y: y, cum: p.cum, daily: p.daily, day: p.day };
-  });
-
-  // Catmull-Rom → cubic bezier path
-  var linePath = catmullRomPath(coords);
-  var areaPath = linePath + ' L ' + (CHART_PAD_L + plotW) + ',' + (CHART_PAD_T + plotH) + ' L ' + CHART_PAD_L + ',' + (CHART_PAD_T + plotH) + ' Z';
-
-  document.getElementById('hero-line').setAttribute('d', linePath);
-  document.getElementById('hero-line-blur').setAttribute('d', linePath);
-  document.getElementById('hero-area').setAttribute('d', areaPath);
-
-  // ── Value series (wallet value over time) ─────────────────
-  var valueLineEl = document.getElementById('hero-value-line');
-  var valueAreaEl = document.getElementById('hero-value-area');
-  var chipValueWrap = document.getElementById('chip-value-wrap');
-  var chipValueEl = document.getElementById('chip-value');
-  valueLineEl.setAttribute('d', '');
-  valueAreaEl.setAttribute('d', '');
-  if (chipValueWrap && chipValueEl) {
-    chipValueEl.textContent = '€' + Math.round(state.currentValue || 0).toLocaleString('el-GR');
-    chipValueWrap.style.display = state.currentValue > 0 ? '' : 'none';
-  }
-
-  var endC = coords[coords.length-1];
-  document.getElementById('hero-end-dot').setAttribute('cx', endC.x);
-  document.getElementById('hero-end-dot').setAttribute('cy', endC.y);
-  document.getElementById('hero-end-pulse').setAttribute('cx', endC.x);
-  document.getElementById('hero-end-pulse').setAttribute('cy', endC.y);
-
-  // Y-axis labels + grid lines (dynamic)
-  var yax = document.getElementById('hero-yaxis');
-  var grid = document.getElementById('hero-grid');
-  var yTicks = [];
-  var gridLines = [];
-  var fontY = CHART_W < 800 ? 9.5 : 11;
-  var rightX = CHART_W - CHART_PAD_R;
-  for (var yi = 0; yi <= 4; yi++) {
-    var ratio = yi / 4;
-    var val = minCum + (maxCum - minCum) * (1 - ratio);
-    var y = CHART_PAD_T + ratio * plotH;
-    yTicks.push('<text x="' + (CHART_PAD_L - 10) + '" y="' + (y + 4) + '" text-anchor="end" fill="rgba(220,214,255,0.35)" font-family="\'JetBrains Mono\',monospace" font-size="' + fontY + '">' + formatShort(val) + '</text>');
-    if (yi > 0 && yi < 4) {
-      gridLines.push('<line x1="' + CHART_PAD_L + '" y1="' + y + '" x2="' + rightX + '" y2="' + y + '" stroke="rgba(255,255,255,0.04)" stroke-dasharray="2 4"/>');
+  var list = [];
+  if (first !== null) {
+    var cum = 0, end = startOf(Date.now()).getTime();
+    for (var d = new Date(first); d.getTime() <= end; ) {
+      var b = map[d.getTime()] || {in: 0, out: 0, rew: 0};
+      cum += b.in + b.rew - b.out;
+      list.push({t: d.getTime(), in: b.in, out: b.out, rew: b.rew, cum: cum});
+      if (unit === 'm') d.setMonth(d.getMonth() + 1); else d.setDate(d.getDate() + (unit === 'w' ? 7 : 1));
     }
   }
-  yax.innerHTML = yTicks.join('');
-  if (grid) grid.innerHTML = gridLines.join('');
 
-  // X-axis labels (dynamic count + font size)
-  var xax = document.getElementById('hero-xaxis-svg');
-  var xLabels = [];
-  if (coords.length > 1) {
-    var labelCount = CHART_W < 700 ? 4 : (CHART_W < 1100 ? 5 : 6);
-    var fontX = CHART_W < 800 ? 9 : 10.5;
-    for (var xi = 0; xi < labelCount; xi++) {
-      var p = xi / (labelCount - 1);
-      var idx = Math.floor(p * (coords.length - 1));
-      var c = coords[idx];
-      var d = new Date(c.day);
-      var month = ['ΙΑΝ','ΦΕΒ','ΜΑΡ','ΑΠΡ','ΜΑΪ','ΙΟΥΝ','ΙΟΥΛ','ΑΥΓ','ΣΕΠ','ΟΚΤ','ΝΟΕ','ΔΕΚ'][d.getMonth()];
-      var lbl = month + ' ' + String(d.getFullYear()).slice(2);
-      xLabels.push('<text x="' + c.x + '" y="' + (CHART_H - 8) + '" text-anchor="middle" fill="rgba(220,214,255,0.35)" font-family="\'JetBrains Mono\',monospace" font-size="' + fontX + '">' + lbl + '</text>');
-    }
-  }
-  xax.innerHTML = xLabels.join('');
+  var W = Math.max(280, Math.round(wrap.clientWidth)), H = Math.max(240, Math.round(wrap.clientHeight));
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var L = 52, R = 12, T = 26, B = 22, GAP = 22;
+  var topH = Math.round((H - T - B - GAP) * 0.6), botH = H - T - B - GAP - topH;
+  var botTop = T + topH + GAP;
+  var g = {list: list, unit: unit, W: W, H: H, L: L, R: R, T: T, B: B, pts: []};
+  state._hc = g;
+  state._pins = [];
+  if (!list.length) { svg.innerHTML = ''; renderPins(); return; }
 
-  // Store for hover/pin
-  state._heroCoords = coords;
+  var step = (W - L - R) / list.length;
+  var cums = list.map(function(p){ return p.cum; });
+  var lo = Math.min(0, Math.min.apply(null, cums)), hi = Math.max(0, Math.max.apply(null, cums));
+  if (hi === lo) hi = lo + 1;
+  var Y = function(v){ return T + topH - (v - lo) / (hi - lo) * topH; };
+  var up = Math.max.apply(null, list.map(function(p){ return p.in + p.rew; }));
+  var dn = Math.max.apply(null, list.map(function(p){ return p.out; }));
+  var span = (up + Math.max(dn, up * 0.15)) || 1;
+  var k = botH / span, zero = botTop + up * k;
+  var txt = function(x, y, s, anchor, cls) {
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '" class="' + cls + '">' + s + '</text>';
+  };
+  var grid = function(y, v) {
+    return '<line class="hc-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>' + txt(L - 6, y + 3.5, formatShort(v), 'end', 'hc-lbl');
+  };
+  var h = '<defs><linearGradient id="hcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d8cff" stop-opacity=".35"/><stop offset="1" stop-color="#9d8cff" stop-opacity="0"/></linearGradient></defs>';
+  h += grid(Y(lo), lo) + grid(Y((lo + hi) / 2), (lo + hi) / 2) + grid(Y(hi), hi);
+  if (up > 0) h += grid(zero - up * k, up);
+  h += grid(zero, 0);
 
-  // Re-render pins
+  list.forEach(function(p, i){ g.pts.push({x: L + step * (i + 0.5), y: Y(p.cum)}); });
+  var line = g.pts.map(function(c){ return c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
+  var last = g.pts[g.pts.length - 1];
+  h += '<polygon fill="url(#hcFill)" points="' + g.pts[0].x.toFixed(1) + ',' + (T + topH) + ' ' + line + ' ' + last.x.toFixed(1) + ',' + (T + topH) + '"/>';
+  h += '<polyline class="hc-line" points="' + line + '"/>';
+  h += '<circle class="hc-dot" cx="' + last.x + '" cy="' + last.y + '" r="4.5"/>';
+
+  var bw = Math.max(2, Math.min(26, step * 0.64));
+  var rect = function(x, y, height, cls) {
+    return '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + height.toFixed(1) + '" rx="' + Math.min(3, bw / 2) + '"/>';
+  };
+  list.forEach(function(p, i){
+    var x = g.pts[i].x - bw / 2, a = p.in > 0 ? Math.max(2, p.in * k) : 0;
+    if (a) h += rect(x, zero - a, a, 'hc-in');
+    if (p.rew > 0) { var r = Math.max(3, p.rew * k); h += rect(x, zero - a - r - (a ? 1.5 : 0), r, 'hc-rew'); }
+    if (p.out > 0) h += rect(x, zero + 1.5, Math.max(2, p.out * k), 'hc-out');
+  });
+
+  var every = Math.max(1, Math.ceil(list.length / Math.floor((W - L - R) / 58)));
+  list.forEach(function(p, i){
+    if ((list.length - 1 - i) % every === 0) h += txt(g.pts[i].x, H - 6, hcDate(p.t, unit, true), 'middle', 'hc-lbl');
+  });
+  h += '<line id="hc-cursor" class="hc-cursor" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/><g id="hero-pins"></g>';
+  svg.innerHTML = h;
   renderPins();
 }
 
-// Catmull-Rom spline → cubic bezier path string
+function hcDate(t, unit, short) {
+  var M = ['Ιαν','Φεβ','Μαρ','Απρ','Μαϊ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+  var d = new Date(t), y = String(d.getFullYear()).slice(2);
+  if (unit === 'm') return M[d.getMonth()] + ' ' + y;
+  return d.getDate() + ' ' + M[d.getMonth()] + (short ? '' : ' ' + y);
+}
+
 function catmullRomPath(pts) {
   if (pts.length < 2) return pts.length ? 'M ' + pts[0].x + ',' + pts[0].y : '';
   var d = 'M ' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
@@ -1435,156 +1318,65 @@ function formatShort(v) {
 }
 
 // ── Hero chart hover + click-to-pin ──
+function hcMoney(v) { return (v < 0 ? '−' : '') + '€' + Math.round(Math.abs(v)).toLocaleString('el-GR'); }
+
 function bindHeroChartHover() {
-  var wrap = document.getElementById('hero-chart');
-  var tooltip = document.getElementById('hero-tooltip');
-  var cursor = document.getElementById('hero-cursor');
+  var wrap = document.getElementById('hero-chart'), tip = document.getElementById('hero-tooltip');
   if (!wrap) return;
-
-  wrap.addEventListener('mousemove', function(e){
-    var coords = state._heroCoords;
-    if (!coords || !coords.length) return;
-    var rect = wrap.getBoundingClientRect();
-    var pxX = e.clientX - rect.left;
-    var ratioX = pxX / rect.width;
-    var svgX = ratioX * CHART_W;
-
-    var closestIdx = 0, minDist = Infinity;
-    for (var i = 0; i < coords.length; i++) {
-      var d = Math.abs(coords[i].x - svgX);
-      if (d < minDist) { minDist = d; closestIdx = i; }
-    }
-    var closest = coords[closestIdx];
-    state._hoverIdx = closestIdx;
-
-    // Tooltip content
-    var date = new Date(closest.day);
-    var dateStr = date.getDate() + ' ' + ['ΙΑΝ','ΦΕΒ','ΜΑΡ','ΑΠΡ','ΜΑΪ','ΙΟΥΝ','ΙΟΥΛ','ΑΥΓ','ΣΕΠ','ΟΚΤ','ΝΟΕ','ΔΕΚ'][date.getMonth()] + ' ' + date.getFullYear();
-    document.getElementById('ht-date').textContent = dateStr;
-
-    var cumStr = (closest.cum >= 0 ? '+' : '−') + '€' + Math.abs(Math.round(closest.cum)).toLocaleString('el-GR');
-    document.getElementById('ht-cum').textContent = cumStr;
-
-    var dailyEl = document.getElementById('ht-pct');
-    if (closest.daily >= 0) {
-      dailyEl.textContent = '▲ +€' + Math.round(closest.daily).toLocaleString('el-GR') + ' ημέρα';
-      dailyEl.classList.remove('dn');
-    } else {
-      dailyEl.textContent = '▼ −€' + Math.abs(Math.round(closest.daily)).toLocaleString('el-GR') + ' ημέρα';
-      dailyEl.classList.add('dn');
-    }
-
-    // ── Wallet value στο ίδιο day (από state.balanceSeries) ──
-    var htValue = document.getElementById('ht-value');
-    if (htValue) {
-      var bs = state.balanceSeries || [];
-      if (bs.length) {
-        // Find closest day in balance series (≤ closest.day)
-        var closestDay = closest.day;
-        var matchedVal = null;
-        for (var bi = bs.length - 1; bi >= 0; bi--) {
-          if (bs[bi].day <= closestDay) {
-            matchedVal = bs[bi].total_value_eur;
-            break;
-          }
-        }
-        if (matchedVal != null && matchedVal > 0) {
-          htValue.textContent = 'αξία €' + Math.round(matchedVal).toLocaleString('el-GR');
-          htValue.style.display = 'block';
-        } else {
-          htValue.style.display = 'none';
-        }
-      } else {
-        htValue.style.display = 'none';
-      }
-    }
-
-    // Position tooltip (clamp to chart bounds)
-    var tipLeft = (closest.x / CHART_W) * rect.width;
-    var tipMin = 80, tipMax = rect.width - 80;
-    tipLeft = Math.max(tipMin, Math.min(tipMax, tipLeft));
-    tooltip.style.left = tipLeft + 'px';
-    tooltip.style.top = (closest.y / CHART_H) * rect.height - 16 + 'px';
-    tooltip.style.display = 'block';
-
-    // Cursor crosshair + crystal point
-    var line = document.getElementById('hero-cursor-line');
-    line.setAttribute('x1', closest.x);
-    line.setAttribute('x2', closest.x);
-    line.setAttribute('y1', CHART_PAD_T);
-    line.setAttribute('y2', CHART_H - CHART_PAD_B);
-    document.getElementById('cursor-c1').setAttribute('cx', closest.x);
-    document.getElementById('cursor-c1').setAttribute('cy', closest.y);
-    document.getElementById('cursor-c2').setAttribute('cx', closest.x);
-    document.getElementById('cursor-c2').setAttribute('cy', closest.y);
-    var diamond = document.getElementById('cursor-diamond');
-    diamond.setAttribute('x', closest.x - 6);
-    diamond.setAttribute('y', closest.y - 6);
-    diamond.setAttribute('transform', 'rotate(45 ' + closest.x + ' ' + closest.y + ')');
-    cursor.style.display = '';
-  });
-
-  wrap.addEventListener('mouseleave', function(){
-    tooltip.style.display = 'none';
-    cursor.style.display = 'none';
-    state._hoverIdx = -1;
-  });
-
-  // Click-to-pin
-  wrap.addEventListener('click', function(){
-    var idx = state._hoverIdx;
-    if (idx == null || idx < 0) return;
-    var coords = state._heroCoords;
-    if (!coords || !coords[idx]) return;
-
-    state._pins = state._pins || [];
-
-    // Toggle: if a pin near this idx exists, remove it
-    var existingIdx = state._pins.findIndex(function(p){return Math.abs(p.idx - idx) <= 2;});
-    if (existingIdx >= 0) {
-      state._pins.splice(existingIdx, 1);
-    } else {
-      state._pins.push({idx: idx});
-      // FIFO: max 4 pins
-      if (state._pins.length > 4) state._pins.shift();
-    }
+  var indexAt = function(e) {
+    var g = state._hc;
+    if (!g || !g.list.length) return -1;
+    var box = wrap.getBoundingClientRect();
+    var x = (e.clientX - box.left) / box.width * g.W;
+    return Math.max(0, Math.min(g.list.length - 1, Math.floor((x - g.L) / ((g.W - g.L - g.R) / g.list.length))));
+  };
+  var hide = function() {
+    tip.style.display = 'none';
+    var c = document.getElementById('hc-cursor'); if (c) c.style.display = 'none';
+  };
+  var show = function(e) {
+    var i = indexAt(e); if (i < 0) return;
+    var g = state._hc, p = g.list[i], box = wrap.getBoundingClientRect();
+    var row = function(cls, label, v) { return '<div class="ht-row"><i class="' + cls + '"></i>' + label + '<b>' + v + '</b></div>'; };
+    tip.innerHTML = '<div class="ht-date">' + (g.unit === 'w' ? 'Εβδομάδα ' : '') + hcDate(p.t, g.unit) + '</div>'
+      + '<div class="ht-val">' + hcMoney(p.cum) + '</div>'
+      + row('in', 'Εισερχόμενα', '+' + hcMoney(p.in)) + row('rew', 'Rewards', '+' + hcMoney(p.rew)) + row('out', 'Εξερχόμενα', '−' + hcMoney(p.out));
+    var x = g.pts[i].x / g.W * box.width;
+    tip.style.display = 'block';
+    var half = tip.offsetWidth / 2;
+    var left = x + half + 14 < box.width - half ? x + half + 14 : x - half - 14;
+    tip.style.left = Math.max(half, Math.min(box.width - half, left)) + 'px';
+    tip.style.top = '8px';
+    var c = document.getElementById('hc-cursor');
+    c.setAttribute('x1', g.pts[i].x); c.setAttribute('x2', g.pts[i].x); c.style.display = '';
+    if (window._ggPrivSync) window._ggPrivSync();
+  };
+  wrap.addEventListener('mousemove', show);
+  wrap.addEventListener('mouseleave', hide);
+  wrap.addEventListener('click', function(e){
+    var i = indexAt(e); if (i < 0) return;
+    show(e);
+    var at = state._pins.indexOf(i);
+    if (at >= 0) state._pins.splice(at, 1);
+    else { state._pins.push(i); if (state._pins.length > 4) state._pins.shift(); }
     renderPins();
   });
 }
 
 function renderPins() {
-  var pinsG = document.getElementById('hero-pins');
-  if (!pinsG) return;
-  var pins = state._pins || [];
-  var coords = state._heroCoords || [];
-  var html = '';
-  pins.forEach(function(p){
-    var c = coords[p.idx];
-    if (!c) return;
-    var date = new Date(c.day);
-    var dateStr = date.getDate() + '/' + (date.getMonth()+1);
-    var valStr = (c.cum >= 0 ? '+' : '−') + '€' + Math.abs(Math.round(c.cum)).toLocaleString('el-GR');
-    var calloutY = c.y > 60 ? c.y - 40 : c.y + 12;
-    var calloutX = Math.max(CHART_PAD_L, Math.min(CHART_W - CHART_PAD_R - 100, c.x - 50));
-    html += '<line x1="' + c.x + '" y1="' + CHART_PAD_T + '" x2="' + c.x + '" y2="' + (CHART_H - CHART_PAD_B) + '" stroke="rgba(52,211,153,0.35)" stroke-width="1" stroke-dasharray="3 3"/>';
-    html += '<rect x="' + (c.x - 4) + '" y="' + (c.y - 4) + '" width="8" height="8" fill="#34d399" transform="rotate(45 ' + c.x + ' ' + c.y + ')"/>';
-    html += '<rect x="' + calloutX + '" y="' + calloutY + '" width="100" height="32" rx="6" fill="rgba(16,12,32,0.95)" stroke="rgba(52,211,153,0.4)" stroke-width="0.5"/>';
-    html += '<text x="' + (calloutX + 6) + '" y="' + (calloutY + 13) + '" fill="rgba(220,214,255,0.55)" font-family="\'JetBrains Mono\',monospace" font-size="9">' + dateStr + '</text>';
-    html += '<text x="' + (calloutX + 6) + '" y="' + (calloutY + 26) + '" fill="#f4f1ff" font-family="\'JetBrains Mono\',monospace" font-size="11" font-weight="500">' + valStr + '</text>';
-  });
-  pinsG.innerHTML = html;
-
-  // Update clear-pins button
-  var btn = document.getElementById('clear-pins-btn');
-  var cnt = document.getElementById('pin-count');
-  if (btn) {
-    if (pins.length > 0) {
-      btn.style.display = '';
-      if (cnt) cnt.textContent = pins.length;
-    } else {
-      btn.style.display = 'none';
-    }
+  var layer = document.getElementById('hero-pins'), g = state._hc, pins = state._pins || [];
+  if (layer && g) {
+    layer.innerHTML = pins.map(function(i){
+      var c = g.pts[i];
+      if (!c) return '';
+      var x = Math.max(g.L + 30, Math.min(g.W - g.R - 30, c.x));
+      var y = c.y > 40 ? c.y - 12 : c.y + 20;
+      return '<circle class="hc-pin" cx="' + c.x + '" cy="' + c.y + '" r="4"/><text class="hc-pinlbl" text-anchor="middle" x="' + x + '" y="' + y + '">' + hcMoney(g.list[i].cum) + '</text>';
+    }).join('');
   }
+  var btn = document.getElementById('clear-pins-btn'), cnt = document.getElementById('pin-count');
+  if (btn) btn.style.display = pins.length ? '' : 'none';
+  if (cnt) cnt.textContent = pins.length;
 }
 
 function clearAllPins() {
@@ -2368,6 +2160,23 @@ main>*{max-width:1280px;margin-left:auto;margin-right:auto;}
   .tx-r{flex-direction:row;align-items:center;gap:14px;}.tx-amt{font-size:13px;}.tx-val{font-size:12px;min-width:84px;text-align:right;}
 }
 @media(max-width:560px){.m-bar{display:none;}#tx-search{min-width:0;width:100%;}.filterbar{position:static;}.mo-grid{grid-template-columns:1fr 1fr;}}
+</style>
+<style id="h-chart">
+.hero-chart,.hero-chart svg{touch-action:pan-y;cursor:pointer;}
+.hero-chart{height:330px!important;}
+.hc-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--muted);padding:0 8px;margin:6px 0 2px;}
+.hc-key i,.ht-row i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;}
+i.net{background:#9d8cff;}i.in{background:#1baf7a;}i.rew{background:#f5c24a;}i.out{background:#e34948;}
+.hc-grid{stroke:currentColor;stroke-opacity:.09;}.hero-chart svg{color:var(--text);}
+.hc-lbl{fill:var(--muted);font:10px "JetBrains Mono",monospace;}
+.hc-line{fill:none;stroke:#9d8cff;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;}
+.hc-dot{fill:#9d8cff;stroke:var(--card);stroke-width:2;}
+.hc-in{fill:#1baf7a;}.hc-rew{fill:#f5c24a;}.hc-out{fill:#e34948;}
+.hc-cursor{stroke:currentColor;stroke-opacity:.35;stroke-dasharray:4 4;}
+.hc-pin{fill:var(--card);stroke:#9d8cff;stroke-width:2;}.hc-pinlbl{paint-order:stroke;stroke:var(--card);stroke-width:4px;fill:var(--text);font:700 11px "JetBrains Mono",monospace;}
+.hero-tooltip{transform:translateX(-50%);min-width:170px;}
+.ht-row{display:flex;align-items:center;font-size:10.5px;color:rgba(220,214,255,.65);margin-top:4px;}.ht-row b{margin-left:auto;padding-left:14px;color:#f4f1ff;}
+@media(max-width:560px){.hero-chart{height:270px!important;}}
 </style>
 <style id="gg-priv-css">html.gg-priv .gg-auto{filter:blur(7px);user-select:none;}</style>
 <script id="gg-priv-js">
