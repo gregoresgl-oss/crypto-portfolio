@@ -1521,7 +1521,13 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
             <select class="inp" id="pr-deco" onchange="_setDeco(this.value)" style="width:100%;padding:11px 13px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:9px;color:inherit;">
               <option value="auto">Αυτόματο (ανά εποχή)</option>
               <option value="normal">Κανονικό</option>
-              <option value="xmas">Χριστουγεννιάτικο</option>
+              <option value="winter">❄️ Χειμώνας</option>
+              <option value="spring">🌸 Άνοιξη</option>
+              <option value="summer">🌊 Καλοκαίρι</option>
+              <option value="autumn">🍂 Φθινόπωρο</option>
+              <option value="xmas">🎄 Χριστουγεννιάτικο</option>
+              <option value="easter">🥚 Πάσχα</option>
+              <option value="halloween">🎃 Halloween</option>
               <option value="off">Χωρίς γραφικό</option>
             </select>
           </div>
@@ -2633,7 +2639,9 @@ function _heroSeason(card,name){
 function _seasonName(){
   var test=(location.search.match(/[?&]deco=([a-z]+)/)||[])[1];
   if(test) return test;
-  if(_decoMode()!=='auto') return null;
+  var mode=_decoMode();
+  if(/^(winter|spring|summer|autumn|easter|halloween)$/.test(mode)) return mode;
+  if(mode!=='auto') return null;
   var n=new Date(), day=new Date(n.getFullYear(),n.getMonth(),n.getDate()), y=day.getFullYear();
   // Ορθόδοξο Πάσχα (Meeus), γρηγοριανή ημερομηνία
   var d=(19*(y%19)+15)%30, e=(2*(y%4)+4*(y%7)-d+34)%7, m=d+e+114;

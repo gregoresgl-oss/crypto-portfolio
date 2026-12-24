@@ -1514,7 +1514,13 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
             <select class="inp" id="pr-deco" onchange="_setDeco(this.value)" style="width:100%;padding:11px 13px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:9px;color:inherit;">
               <option value="auto">Automatic (by season)</option>
               <option value="normal">Normal</option>
-              <option value="xmas">Christmas</option>
+              <option value="winter">❄️ Winter</option>
+              <option value="spring">🌸 Spring</option>
+              <option value="summer">🌊 Summer</option>
+              <option value="autumn">🍂 Autumn</option>
+              <option value="xmas">🎄 Christmas</option>
+              <option value="easter">🥚 Easter</option>
+              <option value="halloween">🎃 Halloween</option>
               <option value="off">No artwork</option>
             </select>
           </div>
@@ -2522,7 +2528,9 @@ function _heroSeason(card,name){
 function _seasonName(){
   var test=(location.search.match(/[?&]deco=([a-z]+)/)||[])[1];
   if(test) return test;
-  if(_decoMode()!=='auto') return null;
+  var mode=_decoMode();
+  if(/^(winter|spring|summer|autumn|easter|halloween)$/.test(mode)) return mode;
+  if(mode!=='auto') return null;
   var n=new Date(), day=new Date(n.getFullYear(),n.getMonth(),n.getDate()), y=day.getFullYear();
   var d=(19*(y%19)+15)%30, e=(2*(y%4)+4*(y%7)-d+34)%7, m=d+e+114;
   var diff=Math.round((day-new Date(y,Math.floor(m/31)-1,(m%31)+14))/86400000);

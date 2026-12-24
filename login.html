@@ -3868,7 +3868,7 @@ async function _validateCachedUsersAgainstDB(){
       if(md<922) return 'summer';
       return 'autumn';
     }
-    var name=test||(mode==='auto'?seasonFor(new Date()):null);
+    var name=test||(mode==='auto'?seasonFor(new Date()):(/^(winter|spring|summer|autumn|easter|halloween)$/.test(mode)?mode:null));
     if(!name || name==='xmas') return;
 
     var S=document.createElement('div'); S.id='gg-season'; S.setAttribute('aria-hidden','true');
