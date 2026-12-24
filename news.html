@@ -349,90 +349,6 @@ body::before {
   color: var(--gold);
 }
 
-/* ─────────────────── GOVERNANCE CARD EXTRAS ─────────────────── */
-/* Reuses .card base; these add proposal-specific bits without 
-   touching the release card visuals. */
-.gov-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 3px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  border: 1px solid;
-}
-.gov-status.voting   { color: var(--gold);  background: var(--gold-soft);  border-color: var(--gold-line); }
-.gov-status.passed   { color: #7dd67d; background: rgba(125,214,125,.10); border-color: rgba(125,214,125,.30); }
-.gov-status.rejected { color: #ff5f6d; background: rgba(255,95,109,.10); border-color: rgba(255,95,109,.30); }
-.gov-status.failed   { color: var(--muted); background: var(--surface); border-color: var(--border); }
-[data-theme="light"] .gov-status.passed   { color: #2f7d3a; background: rgba(47,125,58,.12); border-color: rgba(47,125,58,.28); }
-[data-theme="light"] .gov-status.rejected { color: #c0344a; background: rgba(192,52,74,.12); border-color: rgba(192,52,74,.28); }
-
-.gov-rec {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 3px 8px;
-  border-radius: 4px;
-  border: 1px solid;
-}
-.gov-rec.YPER       { color: #7dd67d; background: rgba(125,214,125,.10); border-color: rgba(125,214,125,.30); }
-.gov-rec.KATA       { color: #ff5f6d; background: rgba(255,95,109,.10); border-color: rgba(255,95,109,.30); }
-.gov-rec.OYDETERO   { color: var(--muted); background: var(--surface); border-color: var(--border); }
-[data-theme="light"] .gov-rec.YPER { color: #2f7d3a; background: rgba(47,125,58,.12); border-color: rgba(47,125,58,.28); }
-[data-theme="light"] .gov-rec.KATA { color: #c0344a; background: rgba(192,52,74,.12); border-color: rgba(192,52,74,.28); }
-
-.gov-deadline {
-  font-size: 11px;
-  color: var(--muted);
-  font-feature-settings: 'tnum' 1;
-}
-.gov-deadline.urgent { color: #ff5f6d; font-weight: 600; }
-[data-theme="light"] .gov-deadline.urgent { color: #c0344a; }
-
-.gov-tally {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  color: var(--muted);
-  font-feature-settings: 'tnum' 1;
-}
-.gov-tally b { color: var(--text); font-weight: 600; }
-.gov-tally .dot {
-  width: 6px; height: 6px; border-radius: 50%; display: inline-block;
-}
-.gov-tally .dot-yes { background: #7dd67d; }
-.gov-tally .dot-no { background: #ff5f6d; }
-
-.gov-rec-reason {
-  font-size: 11px;
-  color: var(--muted);
-  font-style: italic;
-  margin-top: 6px;
-  padding: 6px 10px;
-  background: var(--surface);
-  border-radius: 6px;
-  border-left: 2px solid var(--gold-line);
-  line-height: 1.4;
-}
-
-.gov-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-soft);
-}
-
 /* ───────────────────────── FILTERS ───────────────────────── */
 .filters[hidden] { display: none !important; }
 .filters {
@@ -476,132 +392,71 @@ body::before {
   opacity: .7;
 }
 
+/* ───────────────────────── LAYOUT ───────────────────────── */
+.shell { max-width: 760px; }
+.cols { display: flex; flex-direction: column; gap: 14px; }
+.rail { order: -1; min-width: 0; }
+.main-col { min-width: 0; }
+.rail .box.extra { display: none; }
+@media (min-width: 1200px) {
+  .shell { max-width: 1180px; padding: 0 24px; }
+  .cols { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 20px; align-items: start; }
+  .rail { order: 0; padding-top: 30px; }
+  .rail .box.extra { display: block; }
+}
+
+.coins { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 0 8px; }
+.coin { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); font: 600 12px inherit; font-family: inherit; cursor: pointer; }
+.coin[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold-line); color: var(--gold); }
+.coin i { width: 8px; height: 8px; border-radius: 50%; }
+
 /* ───────────────────────── FEED ───────────────────────── */
-.feed { display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-  transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease, background .25s ease;
-  animation: cardIn .4s ease;
-}
-@keyframes cardIn { from { transform: translateY(10px); } to { transform: none; } }
-.card:hover {
-  border-color: var(--gold-line);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow);
-}
-
-.card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.cat {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-.cat.major_upgrade { background: var(--red-bg);     color: var(--red); }
-.cat.security      { background: var(--orange-bg);  color: var(--orange); }
-.cat.patch         { background: var(--neutral-bg); color: var(--muted); }
-.cat.feature       { background: var(--gold-soft);  color: var(--gold); }
-
-.stars {
-  display: inline-flex;
-  gap: 2px;
-  font-size: 13px;
-  line-height: 1;
-  cursor: default;
-}
-.stars .star { color: var(--faint); }
-.stars .star.on { color: var(--gold); }
-
-.chain-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-family: "JetBrains Mono", monospace;
-  margin-bottom: 12px;
-}
-.chain-row .chain { color: var(--gold); font-weight: 700; font-size: 17px; letter-spacing: 0.02em; }
-.chain-row .sep { color: var(--faint); }
-.chain-row .ver { color: var(--muted); font-size: 15px; }
-
-.divider { height: 1px; background: var(--border); margin: 0 0 14px; }
-
-.summary {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text);
-  letter-spacing: 0.005em;
-}
-.summary.clamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.more-btn {
-  margin-top: 8px;
-  background: none;
-  border: none;
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 0;
-  letter-spacing: 0.02em;
-}
-.more-btn:hover { text-decoration: underline; }
-.more-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
-
-.card-foot {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 16px;
-  flex-wrap: wrap;
-}
-.breaking {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--red);
-}
-.timestamp {
-  font-size: 12px;
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  letter-spacing: 0.02em;
-}
-.foot-spacer { margin-left: auto; }
-.gh-link {
-  width: 36px; height: 36px;
-  display: grid; place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  color: var(--muted);
-  transition: all .25s ease;
-}
+.feed { display: flex; flex-direction: column; gap: 10px; padding-bottom: 28px; }
+.group { font: 700 10px "JetBrains Mono", monospace; letter-spacing: .16em; color: var(--muted); margin: 8px 0 0; }
+.card { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--k); border-radius: 12px; padding: 14px 16px; transition: border-color .2s ease, box-shadow .2s ease; }
+.card:hover { box-shadow: var(--shadow); }
+.card.flash { box-shadow: 0 0 0 2px var(--gold); }
+.card.major_upgrade { --k: var(--red); } .card.security { --k: var(--orange); } .card.patch { --k: var(--muted); } .card.feature { --k: var(--gold); }
+.card.voting { --k: var(--gold); } .card.passed { --k: var(--green); } .card.rejected { --k: var(--red); } .card.failed, .card.ended, .card.unknown { --k: var(--muted); }
+.ava { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; }
+.body { flex: 1; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: "JetBrains Mono", monospace; }
+.head .chain { font-size: 15px; font-weight: 700; }
+.head .ver { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.cat { font: 700 9.5px -apple-system, "Segoe UI", sans-serif; letter-spacing: .09em; color: var(--k); border: 1px solid var(--k); border-radius: 5px; padding: 1px 7px; }
+.new { font: 800 9.5px -apple-system, "Segoe UI", sans-serif; background: var(--gold); color: #111; border-radius: 5px; padding: 2px 7px; }
+.stars { display: inline-flex; gap: 1px; margin-left: auto; font-size: 12px; line-height: 1; }
+.stars .star { color: var(--faint); } .stars .star.on { color: var(--gold); }
+.title { font-size: 14px; font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
+.summary { font-size: 13.5px; line-height: 1.55; margin: 6px 0 8px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card.open .summary { display: block; }
+.reason { display: none; font-size: 12px; color: var(--muted); font-style: italic; margin: 0 0 8px; padding: 6px 10px; border-left: 2px solid var(--gold-line); background: var(--surface-2); border-radius: 6px; }
+.card.open .reason { display: block; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 11.5px; color: var(--muted); }
+.breaking { color: var(--red); font-weight: 600; }
+.deadline.urgent { color: var(--red); font-weight: 600; }
+.more-btn { margin-left: auto; background: none; border: 0; color: var(--gold); font: inherit; font-weight: 600; cursor: pointer; }
+.gh-link { width: 28px; height: 24px; display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 7px; color: var(--muted); text-decoration: none; }
 .gh-link:hover { border-color: var(--gold-line); color: var(--gold); background: var(--gold-soft); }
 .gh-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.gh-link svg { width: 18px; height: 18px; }
+.foot .gh-link svg { width: 14px; height: 14px; }
+.foot .more-btn[hidden] + .gh-link { margin-left: auto; }
+.rec { font-size: 10px; font-weight: 700; border: 1px solid var(--border-strong); border-radius: 5px; padding: 2px 8px; }
+.rec.YPER { color: var(--green); border-color: var(--green); } .rec.KATA { color: var(--red); border-color: var(--red); }
+.tally { display: flex; height: 5px; border-radius: 5px; overflow: hidden; background: var(--neutral-bg); margin: 0 0 8px; }
+.tally u:nth-child(1) { background: var(--green); } .tally u:nth-child(2) { background: var(--red); }
+
+/* ───────────────────────── SIDE COLUMN ───────────────────────── */
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.box h3 { font: 700 10.5px "JetBrains Mono", monospace; letter-spacing: .13em; margin-bottom: 4px; }
+.row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 0; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); font: 12.5px inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.row:hover .what { color: var(--gold); }
+.row .ava { width: 24px; height: 24px; font-size: 10px; }
+.row .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .what .tally { margin: 5px 0 0; height: 4px; }
+.row .when { font: 600 11px "JetBrains Mono", monospace; color: var(--muted); white-space: nowrap; }
+.row .when.urgent { color: var(--red); }
 
 /* ───────────────────────── SKELETON ───────────────────────── */
 .skel {
@@ -903,6 +758,8 @@ body::before {
     </button>
   </nav>
 
+  <div class="coins" id="coins" aria-label="Φίλτρο ανά coin"></div>
+
   <!-- ══════════════ FILTERS (Releases) ══════════════ -->
   <nav class="filters" id="filters" data-for="releases" aria-label="Φίλτρα releases">
     <button class="pill" data-filter="all"       aria-pressed="true">Όλα <span class="count" data-count="all"></span></button>
@@ -920,9 +777,13 @@ body::before {
   </nav>
 
   <!-- ══════════════ FEED ══════════════ -->
-  <main class="feed" id="feed" aria-live="polite"></main>
-
-  <p class="ai-foot mono">Σύνοψη με AI · Gemini</p>
+  <div class="cols">
+    <div class="main-col">
+      <main class="feed" id="feed" aria-live="polite"></main>
+      <p class="ai-foot mono">Σύνοψη με AI · Gemini</p>
+    </div>
+    <aside class="rail" id="rail"></aside>
+  </div>
 
 </div>
 
@@ -1030,22 +891,22 @@ const filters    = document.getElementById('filters');
 const filtersGov = document.getElementById('filtersGov');
 const topTabs    = document.getElementById('topTabs');
 
-/* ── Theme (persists to localStorage 'gg-theme') ─────────────────── */
+/* ── Theme (same key as the dashboard: 'ggwall-theme') ───────────── */
+function applyTheme (t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#f5f1e8' : '#0a0a0d');
+}
 (function initTheme () {
-  const saved = localStorage.getItem('gg-theme');
-  if (saved === 'light' || saved === 'dark') {
-    document.documentElement.setAttribute('data-theme', saved);
-    document.querySelector('meta[name="theme-color"]')
-      .setAttribute('content', saved === 'light' ? '#f5f1e8' : '#0a0a0d');
-  }
+  let saved = null;
+  try { saved = localStorage.getItem('ggwall-theme') || localStorage.getItem('gg-theme'); } catch (e) {}
+  if (saved === 'light' || saved === 'dark') applyTheme(saved);
 })();
 document.getElementById('themeToggle').addEventListener('click', () => {
   const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('gg-theme', next);
-  document.querySelector('meta[name="theme-color"]')
-    .setAttribute('content', next === 'light' ? '#f5f1e8' : '#0a0a0d');
+  applyTheme(next);
+  try { localStorage.setItem('ggwall-theme', next); } catch (e) {}
 });
+window.addEventListener('storage', e => { if (e.key === 'ggwall-theme' && e.newValue) applyTheme(e.newValue); });
 
 /* ── Greek relative time ─────────────────────────────────────────── */
 function relTime (iso) {
@@ -1086,10 +947,32 @@ function esc (s) {
     ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
+/* ── Coins ───────────────────────────────────────────────────────── */
+const COIN_COLOR = { ATOM:'#818cf8', OSMO:'#e858c0', JUNO:'#ff414b', SAGA:'#14b8a6', DYM:'#b8895f', ADA:'#0d8fd4' };
+let COIN = 'all';
+/* "new" = arrived after the previous visit (read once, before load() overwrites it) */
+function readSeen (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+const SEEN_NEWS = readSeen('gg-news-last-seen');
+const SEEN_GOV  = readSeen('gg-gov-last-seen');
+const isNewer = (iso, seen) => !!(seen && iso && new Date(iso) > new Date(seen));
+
+const tickerOf = item => CHAIN_TICKER[item.chain_id] || String(item.chain_id || '').toUpperCase();
+const propTicker = p => PROPOSAL_CHAIN_TICKER[p.chain_id] || String(p.chain_id || '').toUpperCase();
+const ava = t => `<span class="ava" style="background:${COIN_COLOR[t] || '#6b7280'}">${esc(t.slice(0, 1))}</span>`;
+const ageDays = iso => (Date.now() - new Date(iso).getTime()) / 86400000;
+const shortDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('el-GR', { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
+
+/* a vote whose end time has passed is no longer "active", even before the database is updated */
+function statusOf (p) {
+  const s = String(p.status || 'unknown').toLowerCase();
+  return s === 'voting' && p.voting_end_time && new Date(p.voting_end_time) <= new Date() ? 'ended' : s;
+}
+const cleanProps = () => ALL_PROPOSALS.filter(p => p.is_spam !== true && p.is_spam_manual !== true);
+
 /* ── Filter predicate ────────────────────────────────────────────── */
 function matches (item, f) {
   if (f === 'all')       return true;
-  if (f === 'important') return (item.ai_importance || 0) >= 3;
+  if (f === 'important') return (item.ai_importance || 0) >= 4;
   if (f === 'updates')   return item.ai_category === 'major_upgrade' || item.ai_category === 'feature';
   if (f === 'patches')   return item.ai_category === 'patch' || item.ai_category === 'security';
   return true;
@@ -1104,77 +987,59 @@ function starsHtml (n) {
 }
 
 const GH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+const MORE_BTN = '<button class="more-btn" type="button" aria-expanded="false">Περισσότερα ▾</button>';
 
-/* ── Build one card ──────────────────────────────────────────────── */
-function cardHtml (item, idx) {
-  const ticker  = CHAIN_TICKER[item.chain_id] || (item.chain_id || '').toUpperCase();
-  const ver     = item.title || '';
-  const cat     = item.ai_category || 'patch';
-  const summary = item.ai_summary_el || '';
-  const isLong  = summary.length > 280;
-  const time    = relTime(item.published_at);
-
-  const breaking = item.ai_breaking_changes
-    ? `<span class="breaking">⚠ Σημαντικές αλλαγές</span>` : '';
-
-  const link = item.source_url
+/* ── Release card ────────────────────────────────────────────────── */
+function cardHtml (item) {
+  const ticker = tickerOf(item);
+  const cat = CAT_LABEL[item.ai_category] ? item.ai_category : 'patch';
+  const link = /^https:\/\//i.test(item.source_url || '')
     ? `<a class="gh-link" href="${esc(item.source_url)}" target="_blank" rel="noopener noreferrer" title="Δες στο GitHub" aria-label="Δες στο GitHub">${GH_ICON}</a>`
     : '';
-
-  const moreBtn = isLong
-    ? `<button class="more-btn" data-toggle="${idx}">Δες περισσότερα</button>` : '';
-
   return `
-  <article class="card" style="animation-delay:${Math.min(idx * 45, 300)}ms">
-    <div class="card-top">
-      <span class="cat ${esc(cat)}">${CAT_LABEL[cat] || 'ΕΝΗΜΕΡΩΣΗ'}</span>
-      ${starsHtml(item.ai_importance)}
-    </div>
-    <div class="chain-row">
-      <span class="chain">${esc(ticker)}</span>
-      <span class="sep">·</span>
-      <span class="ver">${esc(ver)}</span>
-    </div>
-    <div class="divider"></div>
-    <p class="summary ${isLong ? 'clamped' : ''}" data-summary="${idx}">${esc(summary)}</p>
-    ${moreBtn}
-    <div class="card-foot">
-      ${breaking}
-      <span class="timestamp mono">🕐 ${esc(time)}</span>
-      <span class="foot-spacer"></span>
-      ${link}
+  <article class="card ${cat}" data-key="r-${esc(item.chain_id)}-${esc(item.title)}">
+    ${ava(ticker)}
+    <div class="body">
+      <div class="head">
+        <span class="chain" style="color:${COIN_COLOR[ticker] || 'var(--gold)'}">${esc(ticker)}</span>
+        <span class="ver">${esc(item.title || '')}</span>
+        <span class="cat">${CAT_LABEL[cat]}</span>
+        ${isNewer(item.published_at, SEEN_NEWS) ? '<span class="new">ΝΕΟ</span>' : ''}
+        ${starsHtml(item.ai_importance)}
+      </div>
+      <p class="summary">${esc(item.ai_summary_el || '')}</p>
+      <div class="foot">
+        ${item.ai_breaking_changes ? '<span class="breaking">⚠ Σημαντικές αλλαγές</span>' : ''}
+        <span>${esc(relTime(item.published_at))} · ${esc(shortDate(item.published_at))}</span>
+        ${MORE_BTN}${link}
+      </div>
     </div>
   </article>`;
 }
 
 /* ── PROPOSAL helpers (governance tab) ────────────────────────────── */
-
-/* Filter predicate for proposals */
 function matchesProposal (p, f) {
   if (f === 'all')       return true;
-  if (f === 'active')    return p.status === 'voting';
+  if (f === 'active')    return statusOf(p) === 'voting';
   if (f === 'important') return (p.ai_importance || 0) >= 4;
-  if (f === 'passed')    return p.status === 'passed';
+  if (f === 'passed')    return statusOf(p) === 'passed';
   return true;
 }
 
-/* Format voting deadline for proposals */
+function timeLeft (p) {
+  const sec = Math.max(0, Math.floor((new Date(p.voting_end_time) - new Date()) / 1000));
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+  return d > 0 ? `${d}ημ ${h}ω` : h > 0 ? `${h}ω ${m}λ` : `${m}λ`;
+}
+const isUrgent = p => statusOf(p) === 'voting' && new Date(p.voting_end_time) - new Date() < 86400000;
 function propDeadline (p) {
   if (!p.voting_end_time) return '';
-  if (p.status !== 'voting') {
-    /* Closed proposal: relative time since end */
-    return relTime(p.voting_end_time);
-  }
-  /* Active: countdown */
-  const diffMs = new Date(p.voting_end_time) - new Date();
-  if (diffMs <= 0) return 'Έληξε';
-  const sec = Math.floor(diffMs / 1000);
-  const days = Math.floor(sec / 86400);
-  const hours = Math.floor((sec % 86400) / 3600);
-  if (days > 0) return `Λήγει σε ${days}ημ ${hours}ω`;
-  const mins = Math.floor((sec % 3600) / 60);
-  if (hours > 0) return `Λήγει σε ${hours}ω ${mins}λ`;
-  return `Λήγει σε ${mins}λ`;
+  if (statusOf(p) === 'voting') return `Λήγει σε ${timeLeft(p)}`;
+  return `Έληξε ${relTime(p.voting_end_time)}`;
+}
+function tallyHtml (p) {
+  const y = parseFloat(p.yes_pct) || 0, n = parseFloat(p.no_pct) || 0, v = parseFloat(p.veto_pct) || 0;
+  return y + n + v > 0 ? `<div class="tally"><u style="width:${Math.min(100, y)}%"></u><u style="width:${Math.min(100 - y, n + v)}%"></u></div>` : '';
 }
 
 /* Mintscan link path per chain (mirrors PROPOSAL_CHAIN_TICKER keys) */
@@ -1186,69 +1051,36 @@ const MINTSCAN_PATH = {
   'dymension':    'dymension'
 };
 
-const VOTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
-
-/* Build one proposal card */
-function propCardHtml (p, idx) {
-  const ticker  = PROPOSAL_CHAIN_TICKER[p.chain_id] || (p.chain_id || '').toUpperCase();
-  const title   = p.title || '(no title)';
-  const summary = p.ai_summary_el || '';
-  const isLong  = summary.length > 280;
-  const status  = (p.status || 'unknown').toLowerCase();
-  const deadline = propDeadline(p);
-  const isUrgent = p.status === 'voting' && p.voting_end_time
-    && (new Date(p.voting_end_time) - new Date()) < 24 * 3600 * 1000;
-  
-  /* Recommendation badge — normalize Greek labels to safe CSS class */
-  const recRaw = String(p.ai_recommendation || '').toUpperCase();
-  let recClass = 'OYDETERO';
-  let recLabel = '⚖ ΟΥΔΕΤΕΡΟ';
-  if (recRaw.includes('ΥΠΕΡ'))      { recClass = 'YPER'; recLabel = '⚖ ΥΠΕΡ'; }
-  else if (recRaw.includes('ΚΑΤΑ')) { recClass = 'KATA'; recLabel = '⚖ ΚΑΤΑ'; }
-  
-  /* Tally summary */
-  const y = parseFloat(p.yes_pct) || 0;
-  const n = parseFloat(p.no_pct) || 0;
-  const hasTally = y > 0 || n > 0;
-  
-  /* Mintscan link */
-  const mintscanPath = MINTSCAN_PATH[p.chain_id] || p.chain_id;
-  const mintscanUrl = `https://www.mintscan.io/${mintscanPath}/proposals/${encodeURIComponent(p.proposal_id)}`;
-  
-  const moreBtn = isLong
-    ? `<button class="more-btn" data-toggle="gov-${idx}">Δες περισσότερα</button>` : '';
-  
-  const reasonHtml = p.ai_recommendation_reason
-    ? `<div class="gov-rec-reason">${esc(p.ai_recommendation_reason)}</div>` : '';
-  
-  const statusLabel = {
-    voting:   'VOTING',
-    passed:   'PASSED',
-    rejected: 'REJECTED',
-    failed:   'FAILED'
-  }[status] || status.toUpperCase();
-  
+/* ── Proposal card ───────────────────────────────────────────────── */
+function propCardHtml (p) {
+  const ticker = propTicker(p);
+  const status = statusOf(p);
+  const label = { voting:'ΣΕ ΨΗΦΟΦΟΡΙΑ', passed:'ΕΓΚΡΙΘΗΚΕ', rejected:'ΑΠΟΡΡΙΦΘΗΚΕ', failed:'ΑΠΕΤΥΧΕ', ended:'ΑΝΑΜΕΝΕΙ ΑΠΟΤΕΛΕΣΜΑ' }[status] || status.toUpperCase();
+  const rec = String(p.ai_recommendation || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const [recClass, recLabel] = rec.includes('ΥΠΕΡ') ? ['YPER', '⚖ ΥΠΕΡ'] : rec.includes('ΚΑΤΑ') ? ['KATA', '⚖ ΚΑΤΑ'] : ['OYDETERO', '⚖ ΟΥΔΕΤΕΡΟ'];
+  const y = parseFloat(p.yes_pct) || 0, n = parseFloat(p.no_pct) || 0;
+  const url = `https://www.mintscan.io/${encodeURIComponent(MINTSCAN_PATH[p.chain_id] || p.chain_id)}/proposals/${encodeURIComponent(p.proposal_id)}`;
   return `
-  <article class="card" style="animation-delay:${Math.min(idx * 45, 300)}ms">
-    <div class="card-top">
-      <span class="gov-status ${esc(status)}">${esc(statusLabel)}</span>
-      ${starsHtml(p.ai_importance)}
-    </div>
-    <div class="chain-row">
-      <span class="chain">${esc(ticker)}</span>
-      <span class="sep">·</span>
-      <span class="ver">#${esc(p.proposal_id)} · ${esc(title)}</span>
-    </div>
-    <div class="divider"></div>
-    <p class="summary ${isLong ? 'clamped' : ''}" data-summary="gov-${idx}">${esc(summary)}</p>
-    ${moreBtn}
-    ${reasonHtml}
-    <div class="gov-foot">
-      <span class="gov-rec ${recClass}">${esc(recLabel)}</span>
-      ${hasTally ? `<span class="gov-tally"><span class="dot dot-yes"></span>Yes <b>${y.toFixed(0)}%</b> · <span class="dot dot-no"></span>No <b>${n.toFixed(0)}%</b></span>` : ''}
-      <span class="foot-spacer"></span>
-      <span class="gov-deadline ${isUrgent ? 'urgent' : ''}">${esc(deadline)}</span>
-      <a class="gh-link" href="${esc(mintscanUrl)}" target="_blank" rel="noopener noreferrer" title="Δες στο Mintscan" aria-label="Δες στο Mintscan">${VOTE_ICON}</a>
+  <article class="card ${/^[a-z_]+$/.test(status) ? status : 'unknown'}" data-key="g-${esc(p.chain_id)}-${esc(p.proposal_id)}">
+    ${ava(ticker)}
+    <div class="body">
+      <div class="head">
+        <span class="chain" style="color:${COIN_COLOR[ticker] || 'var(--gold)'}">${esc(ticker)}</span>
+        <span class="ver">#${esc(p.proposal_id)}</span>
+        <span class="cat">${esc(label)}</span>
+        ${isNewer(p.ai_processed_at, SEEN_GOV) ? '<span class="new">ΝΕΟ</span>' : ''}
+        ${starsHtml(p.ai_importance)}
+      </div>
+      <div class="title">${esc(p.title || '(χωρίς τίτλο)')}</div>
+      <p class="summary">${esc(p.ai_summary_el || '')}</p>
+      ${p.ai_recommendation_reason ? `<div class="reason">${esc(p.ai_recommendation_reason)}</div>` : ''}
+      ${tallyHtml(p)}
+      <div class="foot">
+        <span class="rec ${recClass}">${recLabel}</span>
+        ${y || n ? `<span>Ναι <b>${y.toFixed(0)}%</b> · Όχι <b>${n.toFixed(0)}%</b></span>` : ''}
+        <span class="deadline ${isUrgent(p) ? 'urgent' : ''}">${esc(propDeadline(p))}</span>
+        ${MORE_BTN}<a class="gh-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Δες στο Mintscan" aria-label="Δες στο Mintscan">${GH_ICON}</a>
+      </div>
     </div>
   </article>`;
 }
@@ -1292,60 +1124,122 @@ function renderEmpty () {
 }
 
 /* ── Render feed for current filter ──────────────────────────────── */
-function renderFeed () {
-  if (ACTIVE_TAB === 'governance') {
-    /* Spam filter applied client-side (Postgres-side chained ORs were brittle) */
-    const clean = ALL_PROPOSALS.filter(p => p.is_spam !== true && p.is_spam_manual !== true);
-    /* Sort: active (voting) first, then by voting_end_time desc */
-    const sorted = clean.slice().sort((a, b) => {
-      const aActive = a.status === 'voting' ? 0 : 1;
-      const bActive = b.status === 'voting' ? 0 : 1;
-      if (aActive !== bActive) return aActive - bActive;
-      return new Date(b.voting_end_time) - new Date(a.voting_end_time);
-    });
-    const list = sorted.filter(p => matchesProposal(p, CURRENT_FILTER_GOV));
-    if (!list.length) { renderEmpty(); return; }
-    feed.innerHTML = list.map((p, i) => propCardHtml(p, i)).join('');
-  } else {
-    const list = ALL.filter(it => matches(it, CURRENT_FILTER));
-    if (!list.length) { renderEmpty(); return; }
-    feed.innerHTML = list.map((it, i) => cardHtml(it, i)).join('');
-  }
+function grouped (list, dateOf, groupOf, html) {
+  let last = '';
+  return list.map(x => {
+    const g = groupOf ? groupOf(x) : (ageDays(dateOf(x)) <= 7 ? 'ΑΥΤΗ ΤΗΝ ΕΒΔΟΜΑΔΑ' : ageDays(dateOf(x)) <= 30 ? 'ΑΥΤΟΝ ΤΟΝ ΜΗΝΑ' : 'ΠΑΛΙΟΤΕΡΑ');
+    const head = g !== last ? `<h4 class="group">${g}</h4>` : '';
+    last = g;
+    return head + html(x);
+  }).join('');
+}
 
-  /* "Δες περισσότερα" toggles — works for both card types via data-toggle */
-  feed.querySelectorAll('.more-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const sum = feed.querySelector(`.summary[data-summary="${btn.dataset.toggle}"]`);
-      const open = sum.classList.toggle('clamped');
-      btn.textContent = open ? 'Δες περισσότερα' : 'Δες λιγότερα';
-    });
+function renderFeed () {
+  renderCoins();
+  renderRail();
+  if (ACTIVE_TAB === 'governance') {
+    const list = cleanProps()
+      .filter(p => (COIN === 'all' || propTicker(p) === COIN) && matchesProposal(p, CURRENT_FILTER_GOV))
+      .sort((a, b) => {
+        const av = statusOf(a) === 'voting', bv = statusOf(b) === 'voting';
+        if (av !== bv) return av ? -1 : 1;
+        return av ? new Date(a.voting_end_time) - new Date(b.voting_end_time) : new Date(b.voting_end_time) - new Date(a.voting_end_time);
+      });
+    if (!list.length) { renderEmpty(); return; }
+    feed.innerHTML = grouped(list, p => p.voting_end_time, p => statusOf(p) === 'voting' ? 'ΣΕ ΕΞΕΛΙΞΗ'
+      : ageDays(p.voting_end_time) <= 30 ? 'ΤΕΛΕΥΤΑΙΕΣ 30 ΗΜΕΡΕΣ' : 'ΠΑΛΙΟΤΕΡΕΣ', propCardHtml);
+  } else {
+    const list = ALL.filter(it => (COIN === 'all' || tickerOf(it) === COIN) && matches(it, CURRENT_FILTER));
+    if (!list.length) { renderEmpty(); return; }
+    feed.innerHTML = grouped(list, it => it.published_at, null, cardHtml);
+  }
+  trimButtons();
+}
+
+/* "Περισσότερα" only where there is something more to show */
+function trimButtons () {
+  feed.querySelectorAll('.card:not(.open)').forEach(c => {
+    const s = c.querySelector('.summary'), b = c.querySelector('.more-btn');
+    b.hidden = !(s.scrollHeight > s.clientHeight + 1 || c.querySelector('.reason'));
   });
 }
+let resizeTimer = null;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(trimButtons, 200); });
+
+function setOpen (card, open) {
+  card.classList.toggle('open', open);
+  const b = card.querySelector('.more-btn');
+  b.textContent = open ? 'Λιγότερα ▴' : 'Περισσότερα ▾';
+  b.setAttribute('aria-expanded', String(open));
+}
+feed.addEventListener('click', e => {
+  const b = e.target.closest('.more-btn');
+  if (b) { const c = b.closest('.card'); setOpen(c, !c.classList.contains('open')); }
+});
+
+/* ── Coin chips ──────────────────────────────────────────────────── */
+function renderCoins () {
+  const have = new Set(ACTIVE_TAB === 'governance' ? cleanProps().map(propTicker) : ALL.map(tickerOf));
+  const chip = (id, label) => `<button type="button" class="coin" data-coin="${id}" aria-pressed="${COIN === id}">${COIN_COLOR[id] ? `<i style="background:${COIN_COLOR[id]}"></i>` : ''}${label}</button>`;
+  document.getElementById('coins').innerHTML = chip('all', 'Όλα τα coins') + Object.keys(COIN_COLOR).filter(t => have.has(t)).map(t => chip(t, t)).join('');
+}
+document.getElementById('coins').addEventListener('click', e => {
+  const b = e.target.closest('.coin');
+  if (!b) return;
+  COIN = b.dataset.coin;
+  updateCounts();
+  renderFeed();
+});
+
+/* ── Side column ─────────────────────────────────────────────────── */
+function renderRail () {
+  const row = (key, ticker, what, when, urgent) =>
+    `<button type="button" class="row" data-go="${esc(key)}">${ava(ticker)}<span class="what">${what}</span><span class="when ${urgent ? 'urgent' : ''}">${esc(when)}</span></button>`;
+  const box = (title, rows, extra) => rows ? `<div class="box ${extra ? 'extra' : ''}"><h3>${title}</h3>${rows}</div>` : '';
+  const rel = r => row(`r-${r.chain_id}-${r.title}`, tickerOf(r), `<b>${esc(tickerOf(r))}</b> ${esc(r.title)}`, shortDate(r.published_at));
+
+  const votes = cleanProps().filter(p => statusOf(p) === 'voting')
+    .sort((a, b) => new Date(a.voting_end_time) - new Date(b.voting_end_time)).slice(0, 6)
+    .map(p => row(`g-${p.chain_id}-${p.proposal_id}`, propTicker(p), `<b>#${esc(p.proposal_id)}</b> ${esc(p.title || '')}${tallyHtml(p)}`, timeLeft(p), isUrgent(p))).join('');
+  const hot = ALL.filter(r => (r.ai_importance || 0) >= 4 && ageDays(r.published_at) <= 30).slice(0, 5).map(rel).join('');
+  const latest = {};
+  ALL.forEach(r => { if (!latest[r.chain_id]) latest[r.chain_id] = r; });
+
+  document.getElementById('rail').innerHTML =
+      box('🗳 ΨΗΦΟΦΟΡΙΕΣ ΠΟΥ ΤΡΕΧΟΥΝ', votes)
+    + box('⚠ ΘΕΛΟΥΝ ΠΡΟΣΟΧΗ · 30 ΗΜΕΡΕΣ', hot, true)
+    + box('ΠΙΟ ΠΡΟΣΦΑΤΗ ΕΚΔΟΣΗ ΑΝΑ ΔΙΚΤΥΟ', Object.values(latest).map(rel).join(''), true);
+}
+/* click in the side column: show that card */
+document.getElementById('rail').addEventListener('click', e => {
+  const b = e.target.closest('.row');
+  if (!b) return;
+  const key = b.dataset.go;
+  switchTopTab(key.startsWith('g-') ? 'governance' : 'releases');
+  setFilter('all');
+  const card = [...feed.querySelectorAll('.card')].find(c => c.dataset.key === key);
+  if (!card) return;
+  if (!card.querySelector('.more-btn').hidden) setOpen(card, true);
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.classList.add('flash');
+  setTimeout(() => card.classList.remove('flash'), 1800);
+});
 
 /* ── Update filter pill counts ───────────────────────────────────── */
 function updateCounts () {
-  /* Releases filter pills */
+  const rels = ALL.filter(it => COIN === 'all' || tickerOf(it) === COIN);
+  const props = cleanProps().filter(p => COIN === 'all' || propTicker(p) === COIN);
   ['all','important','updates','patches'].forEach(f => {
     const el = filters.querySelector(`[data-count="${f}"]`);
-    if (el) {
-      const n = ALL.filter(it => matches(it, f)).length;
-      el.textContent = `(${n})`;
-    }
+    if (el) el.textContent = `(${rels.filter(it => matches(it, f)).length})`;
   });
-  
-  /* Governance filter pills */
-  const cleanProps = ALL_PROPOSALS.filter(p => p.is_spam !== true && p.is_spam_manual !== true);
   ['all','active','important','passed'].forEach(f => {
     const el = filtersGov.querySelector(`[data-count="gov-${f}"]`);
-    if (el) {
-      const n = cleanProps.filter(p => matchesProposal(p, f)).length;
-      el.textContent = `(${n})`;
-    }
+    if (el) el.textContent = `(${props.filter(p => matchesProposal(p, f)).length})`;
   });
-  
   /* Top-tab counts (total, no filter) */
   document.getElementById('topTabCountReleases').textContent = ALL.length;
-  document.getElementById('topTabCountGovernance').textContent = cleanProps.length;
+  document.getElementById('topTabCountGovernance').textContent = cleanProps().length;
 }
 
 /* ── Set active filter ───────────────────────────────────────────── */
@@ -1379,6 +1273,9 @@ function switchTopTab (tab) {
   topTabs.querySelectorAll('.top-tab').forEach(t =>
     t.setAttribute('aria-pressed', String(t.dataset.toptab === tab)));
   
+  COIN = 'all';
+  updateCounts();
+
   /* Swap filter bar visibility */
   filters.hidden    = tab !== 'releases';
   filtersGov.hidden = tab !== 'governance';
