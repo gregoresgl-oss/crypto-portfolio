@@ -419,6 +419,16 @@ body::before{
   .tx-time{margin-left:0;width:100%;text-align:right;}
 }
 </style>
+<style id="gg-nav-css">
+.nav-item:not(.active),.nav-item:not(.active) svg,.bnav-item:not(.active),.bnav-item:not(.active) svg{color:rgba(255,128,136,.7)!important;opacity:1!important}
+.nav-item.active,.bnav-item.active{color:#fcd87a!important;font-weight:800!important;animation:ggnav 2.4s ease-in-out infinite}
+.nav-item.active svg,.bnav-item.active svg{color:#fcd87a!important;stroke-width:2.6}
+@keyframes ggnav{0%,100%{box-shadow:0 0 0 1px rgba(245,194,74,.35),0 0 4px rgba(245,194,74,.10)}50%{box-shadow:0 0 0 1px rgba(245,194,74,.85),0 0 16px rgba(245,194,74,.40)}}
+[data-theme="light"] .nav-item:not(.active),[data-theme="light"] .nav-item:not(.active) svg,[data-theme="light"] .bnav-item:not(.active),[data-theme="light"] .bnav-item:not(.active) svg{color:#a8545c!important}
+[data-theme="light"] .nav-item.active,[data-theme="light"] .nav-item.active svg,[data-theme="light"] .bnav-item.active,[data-theme="light"] .bnav-item.active svg{color:#7a591b!important}
+@media(prefers-reduced-motion:reduce){.nav-item.active,.bnav-item.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}
+</style>
+<style>.copy-btn.exp-btn{width:auto;height:auto;white-space:nowrap;line-height:1.4;gap:6px}</style>
 </head>
 <body>
 
@@ -1894,9 +1904,10 @@ function renderStream() {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
       var txt = btn.dataset.copy;
+      var label = btn.dataset.label || (btn.dataset.label = btn.textContent);
       navigator.clipboard.writeText(txt).then(function() {
         btn.textContent = '✓';
-        setTimeout(function(){btn.textContent = '⎘';}, 1200);
+        setTimeout(function(){btn.textContent = label;}, 1200);
       });
     });
   });
