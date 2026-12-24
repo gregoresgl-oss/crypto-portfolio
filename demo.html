@@ -1000,12 +1000,38 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .sum-label{font-size:11px;color:var(--muted);}
 .sum-val{font-size:12px;font-weight:600;font-family:"JetBrains Mono",monospace;}
 
-.stake-row{padding:9px 0;border-bottom:1px solid var(--border2);}
-.stake-row:last-child{border-bottom:none;}
-.stake-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
-.stake-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
-.stake-cell{font-size:10px;font-family:"JetBrains Mono",monospace;color:var(--text);}
-.stake-cell small{color:var(--muted);display:block;font-size:8px;text-transform:uppercase;letter-spacing:.05em;}
+.stk-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.2fr;gap:12px;align-items:center;}
+.stk-h{padding:0 14px 2px 17px;font-size:9px;letter-spacing:2px;color:var(--muted);text-align:right;}
+.stk-row{padding:10px 14px;margin-top:8px;border-radius:12px;border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 45%),var(--inline-tint-soft);}
+.stk-coin{display:flex;align-items:center;gap:10px;min-width:0;}
+.stk-logo{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);font-size:10px;font-weight:700;}
+.stk-apr{font-size:9px;color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent);border-radius:10px;padding:1px 7px;margin-left:6px;white-space:nowrap;}
+.stk-sub{font-size:9px;color:var(--muted);font-family:"JetBrains Mono",monospace;}
+.stk-cell{text-align:right;font-family:"JetBrains Mono",monospace;min-width:0;}
+.stk-cell small{display:none;font-size:8px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;}
+.stk-cell b{display:block;font-size:13px;color:var(--text);}
+.stk-cell.y b{font-size:16px;color:var(--green);}
+.stk-sum{border:1px solid var(--border2);border-radius:14px;padding:16px;background:var(--inline-tint-soft);}
+.stk-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.stk-big{font:700 36px/1.15 "JetBrains Mono",monospace;color:var(--green);}
+.stk-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.stk-pill{border:1px solid color-mix(in srgb,var(--green) 25%,transparent);background:color-mix(in srgb,var(--green) 7%,transparent);border-radius:12px;padding:8px 14px;text-align:right;}
+.stk-pill small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);}
+.stk-pill b{font:700 17px "JetBrains Mono",monospace;color:var(--green);}
+.stk-bar{display:flex;gap:3px;height:12px;border-radius:8px;overflow:hidden;margin:16px 0 10px;}
+.stk-bar i{display:block;min-width:2px;background:var(--c);}
+.stk-leg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;font-size:12px;}
+.stk-leg span{display:flex;align-items:center;gap:6px;}
+.stk-leg i{width:9px;height:9px;border-radius:3px;background:var(--c);}
+.stk-leg em{font-style:normal;font-size:10px;color:var(--muted);}
+@media (max-width:900px){
+.stk-grid{grid-template-columns:repeat(2,1fr);gap:8px;}
+.stk-h{display:none;}
+.stk-coin{grid-column:1/-1;}
+.stk-cell{text-align:left;}
+.stk-cell small{display:block;}
+.stk-big{font-size:30px;}
+}
 .stake-totals{margin-top:11px;padding:11px 12px;background:rgba(245,194,74,.05);border:1px solid rgba(245,194,74,.18);border-radius:8px;}
 .stake-totals-head{font-size:9px;font-weight:700;color:rgba(245,194,74,.85);letter-spacing:.08em;text-transform:uppercase;font-family:"JetBrains Mono",monospace;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
 .stake-totals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
@@ -2834,36 +2860,37 @@ function _wgtStaking(){
   return el;
 }
 
-function _buildStakingRows(){
-  var chains=activeCoinIds.filter(function(id){return CHAIN_APR[id]&&(userdata[id]&&userdata[id].staked||0)>0&&_shouldShow(id);});
-  if(!chains.length)return '<div style="color:var(--muted);font-size:11px;text-align:center;padding:14px 0;">No staked tokens found</div>';
-  var totalDailyEur=0;
-  var rowsHtml=chains.map(function(id){
-    var ud=userdata[id]||{},p=prices[id]||0,apr=CHAIN_APR[id]||0;
-    var sym=(coinReg[id]&&coinReg[id].sym)||id.toUpperCase();
-    var dy=ud.staked*apr/100/365,wk=dy*7,mo=dy*30;
-    totalDailyEur+=dy*p;
-    var logo=logoUrl(id);
-    var logHtml=logo?('<img src="'+logo+'" style="width:20px;height:20px;border-radius:50%;object-fit:cover;">'):('<span style="font-size:12px;">'+sym.slice(0,2)+'</span>');
-    return '<div class="stake-row">'
-      +'<div class="stake-head">'
-        +'<div style="display:flex;align-items:center;gap:6px;">'+logHtml
-          +'<span style="font-size:12px;font-weight:700;">'+sym+'</span>'
-          +'<span class="mono text-muted" style="font-size:9px;">'+_fmtC(ud.staked,sym)+' staked</span>'
-        +'</div>'
-        +'<span style="font-size:10px;color:var(--green);font-family:JetBrains Mono,monospace;">APR '+apr+'%</span>'
-      +'</div>'
-      +'<div class="stake-grid">'
-        +'<div class="stake-cell"><small>Day</small>+'+_fmtC(dy,sym)+'</div>'
-        +'<div class="stake-cell"><small>Week</small>+'+_fmtC(wk,sym)+'</div>'
-        +'<div class="stake-cell"><small>Month</small>+'+_fmtC(mo,sym)+' <span class="text-muted" style="font-size:9px;">('+_fmt(mo*p)+')</span></div>'
-        +'<div class="stake-cell"><small>Year</small>+'+_fmtC(dy*365,sym)+' <span class="text-muted" style="font-size:9px;">('+_fmt(dy*365*p)+')</span></div>'
-      +'</div>'
-      +'</div>';
-  }).join("");
-  return rowsHtml;
+var STK_COLORS={ATOM:'#8b8cf0',SAGA:'#8fa3b8',OSMO:'#c264e8',JUNO:'#f0816c',ADA:'#4f8ff7',DYM:'#c9a66b'};
+function _stkColor(sym){return STK_COLORS[sym]||'#3fb8a8';}
+function _stkEur(v){
+  if(!v||isNaN(v))return'—';
+  var d=Math.abs(v)<10?2:0;
+  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'€';
 }
-
+// per-coin daily rewards, biggest first
+function _stakingList(){
+  return activeCoinIds.filter(function(id){return CHAIN_APR[id]&&(userdata[id]&&userdata[id].staked||0)>0&&_shouldShow(id);}).map(function(id){
+    var staked=userdata[id].staked,apr=CHAIN_APR[id]||0,sym=(coinReg[id]&&coinReg[id].sym)||id.toUpperCase();
+    var day=staked*apr/100/365;
+    return {id:id,sym:sym,staked:staked,apr:apr,day:day,eurDay:day*(prices[id]||0)};
+  }).sort(function(a,b){return b.eurDay-a.eurDay;});
+}
+function _buildStakingRows(){
+  var list=_stakingList();
+  if(!list.length)return '<div style="color:var(--muted);font-size:11px;text-align:center;padding:14px 0;">No staked tokens found</div>';
+  var P=[['DAY',1],['WEEK',7],['MONTH',30],['YEAR',365]];
+  var head='<div class="stk-grid stk-h"><span></span>'+P.map(function(p){return '<span>'+p[0]+'</span>';}).join('')+'</div>';
+  return head+list.map(function(s){
+    var logo=logoUrl(s.id);
+    var img=logo?'<img class="stk-logo" src="'+logo+'" alt="">':'<span class="stk-logo">'+s.sym.slice(0,2)+'</span>';
+    return '<div class="stk-grid stk-row" style="--c:'+_stkColor(s.sym)+'">'
+      +'<div class="stk-coin">'+img+'<div><div><b style="font-size:13px;">'+s.sym+'</b><span class="stk-apr">APR '+s.apr+'%</span></div><div class="stk-sub">'+_fmtC(s.staked,s.sym)+' staked</div></div></div>'
+      +P.map(function(p){
+        return '<div class="stk-cell'+(p[1]===365?' y':'')+'"><small>'+p[0]+'</small><b>+'+_stkEur(s.eurDay*p[1])+'</b><span class="stk-sub">+'+_fmtC(s.day*p[1],s.sym)+'</span></div>';
+      }).join('')
+      +'</div>';
+  }).join('');
+}
 
 function _renderMarkets(main,right){
   if(!main)return;main.innerHTML="";
@@ -2937,25 +2964,10 @@ function _renderMarkets(main,right){
 }
 
 function _getLiveRewardsTotals(){
-  var chains=activeCoinIds.filter(function(id){return CHAIN_APR[id]&&(userdata[id]&&userdata[id].staked||0)>0&&_shouldShow(id);});
-  if(!chains.length)return null;
-  
-  var totalDailyEur=0;
-  chains.forEach(function(id){
-    var ud=userdata[id]||{},p=prices[id]||0,apr=CHAIN_APR[id]||0;
-    var dy=(ud.staked||0)*apr/100/365;
-    totalDailyEur+=dy*p;
-  });
-  
-  var week=totalDailyEur*7;
-  var month=totalDailyEur*30;
-  var year=totalDailyEur*365;
-  
-  return {
-    week:{eur:week,isPositive:week>=0},
-    month:{eur:month,isPositive:month>=0},
-    year:{eur:year,isPositive:year>=0}
-  };
+  var list=_stakingList();
+  if(!list.length)return null;
+  var day=list.reduce(function(t,s){return t+s.eurDay;},0);
+  return {day:day,week:day*7,month:day*30,year:day*365,coins:list.map(function(s){return {sym:s.sym,year:s.eurDay*365};}).filter(function(c){return c.year>0;})};
 }
 
 function _fmtExact(v){
@@ -2971,36 +2983,20 @@ function _fmtRound(v){
 }
 function _buildHeroCard(data){
   if(!data)return'';
-  var y=data.year;
-  
-  return '<div style="border-top:1px solid var(--border2);display:flex;align-items:stretch;">'
-    +'<div style="flex:1.35;padding:10px 14px 8px 0;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;">'
-      +'<svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" preserveAspectRatio="none">'
-        +'<defs><pattern id="heroDiag" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="16" stroke="var(--green)" stroke-opacity="0.14" stroke-width="1"/></pattern>'
-        +'<linearGradient id="heroDiagFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="white" stop-opacity="1"/><stop offset="0.6" stop-color="white" stop-opacity="0.3"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>'
-        +'<mask id="heroDiagMask"><rect width="100%" height="100%" fill="url(#heroDiagFade)"/></mask></defs>'
-        +'<rect width="100%" height="100%" fill="url(#heroDiag)" mask="url(#heroDiagMask)"/>'
-      +'</svg>'
-      +'<div style="display:flex;align-items:center;gap:8px;position:relative;">'
-        +'<span style="font-size:10px;letter-spacing:2px;color:var(--muted);">YEAR</span>'
-        +'<span style="font-size:9px;letter-spacing:1px;color:var(--muted);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;">12 MONTHS</span>'
-      +'</div>'
-      +'<div style="display:flex;align-items:baseline;gap:14px;margin-top:4px;position:relative;">'
-        +'<span style="font-size:26px;font-weight:600;color:var(--green);letter-spacing:0.5px;line-height:1;font-family:JetBrains Mono,monospace;white-space:nowrap;">+'+_fmtExact(y.eur)+'</span>'
-      +'</div>'
-      +'<div style="font-size:9px;color:var(--muted);margin-top:3px;position:relative;">based on current prices</div>'
+  var bar='',leg='';
+  data.coins.forEach(function(c){
+    var pct=c.year/data.year*100,col='style="--c:'+_stkColor(c.sym)+'"';
+    bar+='<i style="--c:'+_stkColor(c.sym)+';width:'+pct.toFixed(2)+'%" title="'+c.sym+'"></i>';
+    leg+='<span><i '+col+'></i><b>'+c.sym+'</b>'+_stkEur(c.year)+'<em>'+Math.round(pct)+'%</em></span>';
+  });
+  return '<div class="stk-sum"><div class="stk-top">'
+    +'<div><div style="font-size:10px;letter-spacing:2px;color:var(--muted);">YEARLY STAKING REWARDS</div>'
+    +'<div class="stk-big">+'+_stkEur(data.year)+'</div>'
+    +'<div style="font-size:10px;color:var(--muted);">based on current prices</div></div>'
+    +'<div class="stk-pills">'+[['DAY',data.day],['WEEK',data.week],['MONTH',data.month]].map(function(p){return '<div class="stk-pill"><small>'+p[0].toUpperCase()+'</small><b>+'+_stkEur(p[1])+'</b></div>';}).join('')+'</div>'
     +'</div>'
-    +'<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0 8px 20px;border-left:1px solid var(--border2);">'
-      +'<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2);">'
-        +'<span style="font-size:12px;letter-spacing:1.5px;color:var(--muted2);">WEEK</span>'
-        +'<span style="font-size:16px;font-weight:600;font-family:JetBrains Mono,monospace;color:var(--green);">+'+_fmtRound(data.week.eur)+'</span>'
-      +'</div>'
-      +'<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;">'
-        +'<span style="font-size:12px;letter-spacing:1.5px;color:var(--muted2);">MONTH</span>'
-        +'<span style="font-size:16px;font-weight:600;font-family:JetBrains Mono,monospace;color:var(--green);">+'+_fmtRound(data.month.eur)+'</span>'
-      +'</div>'
-    +'</div>'
-  +'</div>';
+    +(bar?'<div class="stk-bar">'+bar+'</div><div class="stk-leg">'+leg+'</div>':'')
+    +'</div>';
 }
 
 function _renderStaking(main,right){
