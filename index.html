@@ -1017,7 +1017,7 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .pf-duo>#alloc-card{display:flex;flex-direction:column;}
 .pf-duo>#alloc-card .as-row{flex:1;}
 }
-.ph-stats{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px 20px;margin-bottom:6px;min-height:36px;}
+.ph-stats{display:flex;justify-content:flex-end;align-items:flex-end;flex-wrap:wrap;gap:8px 20px;margin-bottom:6px;min-height:36px;}
 .ph-now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;}
 .ph-now b{font-size:24px;color:var(--text);}
 .ph-chip{font-size:12px;font-weight:700;border-radius:8px;padding:3px 9px;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);}
@@ -3041,7 +3041,7 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
 
 function _wgtChart(){
   var el=document.createElement("div");el.className="card";
-  el.innerHTML='<div class="card-head"><span class="card-title">P&amp;L ΙΣΤΟΡΙΚΟ</span>'
+  el.innerHTML='<div class="card-head" style="justify-content:flex-end;">'
     +'<div class="period-tabs" id="ph-tabs">'
     +[1,7,30,60,90,365].map(d=>'<button class="ptab'+(d===_phDays?" active":"")+'" onclick="_setPhDays('+(d)+')">'+(d===1?"1D":d===7?"7D":d===30?"30D":d===60?"2M":d===90?"3M":"1Y")+'</button>').join("")
     +'</div></div>'
@@ -3775,10 +3775,7 @@ function _phDraw(canv,labels,vals,days){
   var eur=function(v){return _num(Math.round(v),0)+'€';};
   var money=function(t){return '<span class="gg-money'+(_privacyMode?' is-blurred':'')+'">'+t+'</span>';};
   var box=document.getElementById('ph-stats');
-  if(box)box.innerHTML='<div class="ph-now"><b>'+money(eur(last))+'</b>'
-    +'<span class="ph-chip'+(up?'':' dn')+'">'+money((up?'+':'-')+eur(Math.abs(diff)))+'</span>'
-    +'<span class="ph-chip'+(up?'':' dn')+'">'+(up?'+':'-')+_num(Math.abs(pct),2)+'%</span></div>'
-    +'<div class="ph-mm">'+[['ΥΨΗΛΟ',hi],['ΧΑΜΗΛΟ',lo],['ΔΙΑΚΥΜΑΝΣΗ',hi-lo]].map(function(s){return '<div><small>'+s[0]+'</small><b>'+money(eur(s[1]))+'</b></div>';}).join('')+'</div>';
+  if(box)box.innerHTML='<div class="ph-mm">'+[['ΥΨΗΛΟ',hi],['ΧΑΜΗΛΟ',lo],['ΔΙΑΚΥΜΑΝΣΗ',hi-lo]].map(function(s){return '<div><small>'+s[0]+'</small><b>'+money(eur(s[1]))+'</b></div>';}).join('')+'</div>';
   var font='700 10px "JetBrains Mono",monospace';
   var marks={id:'phMarks',
     beforeDatasetsDraw:function(ch){
