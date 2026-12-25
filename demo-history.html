@@ -1645,6 +1645,8 @@ function renderStream() {
   var sumOf = function(list){ return list.reduce(function(a,t){ var nt = normalizeType(t); if(nt === 'redelegate' || nt === 'delegate' || nt === 'undelegate') return a; return a + parseFloat(t.value_eur||0); }, 0); };
   var maxAbs = Math.max.apply(null, monthOrder.map(function(k){ return Math.abs(sumOf(monthMap[k].txs)); }).concat(1));
   var lastYear = '';
+  var firstYear = monthOrder.length ? monthOrder[0].slice(0,4) : '';
+  var yearOpen = function(y){ if(!state.openYears) state.openYears = {}; return (y in state.openYears) ? state.openYears[y] : (y === firstYear || !!state.filters.q); };
   monthOrder.forEach(function(mk){
     var m = monthMap[mk];
     var year = mk.slice(0,4);
@@ -1653,8 +1655,9 @@ function renderStream() {
       var yt = [];
       monthOrder.forEach(function(k){ if (k.slice(0,4) === year) yt = yt.concat(monthMap[k].txs); });
       var ys = sumOf(yt);
-      html += '<div class="yr"><b>' + year + '</b><i></i><span>' + yt.length.toLocaleString('en-GB') + ' txs</span><strong class="yr-sum" style="color:' + (ys >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (ys >= 0 ? '+' : '−') + '€' + Math.round(Math.abs(ys)).toLocaleString('en-GB') + '</strong></div>';
+      html += '<div class="yr" role="button" tabindex="0" aria-expanded="' + yearOpen(year) + '" onclick="toggleYear(\'' + year + '\',' + !yearOpen(year) + ')" onkeydown="if(event.key===\'Enter\')this.click()" style="cursor:pointer;user-select:none;"><b>' + year + '</b><i></i><span>' + yt.length.toLocaleString('en-GB') + ' txs</span><strong class="yr-sum" style="color:' + (ys >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (ys >= 0 ? '+' : '−') + '€' + Math.round(Math.abs(ys)).toLocaleString('en-GB') + '</strong><span style="font-size:14px;">' + (yearOpen(year) ? '▴' : '▾') + '</span></div>';
     }
+    if (!yearOpen(year)) return;
     var isOpen = !!state.expandedMonths[mk];
     var totalEur = m.txs.reduce(function(s,t){ var nt = normalizeType(t); if(nt === 'redelegate' || nt === 'delegate' || nt === 'undelegate') return s; return s + parseFloat(t.value_eur||0); }, 0);
     var eurStr = (totalEur >= 0 ? '+' : '−') + '€' + Math.abs(totalEur).toFixed(2);
@@ -1714,6 +1717,12 @@ function renderStream() {
       });
     });
   });
+}
+
+function toggleYear(y, open){
+  if(!state.openYears) state.openYears = {};
+  state.openYears[y] = open;
+  renderStream();
 }
 
 function toggleMonth(mk){
@@ -2323,5 +2332,6 @@ html[data-theme="light"] .tx-type,html[data-theme="light"] .tx-icon,html[data-th
 html[data-theme="light"] .count .count-sub{color:var(--tone)}
 html[data-theme="light"] .count:has(.count-sub) .count-top b{color:rgba(40,34,24,.6)}
 </style>
+<script src="gg-foot.js?v=1" data-demo></script>
 </body>
 </html>
