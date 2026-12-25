@@ -1309,50 +1309,28 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 /* ════════════════════════════════════════════════════════════════
    GGWALL Loading — σκελετός σελίδας, χρυσή γραμμή και κάψουλα
    ════════════════════════════════════════════════════════════════ */
-.gg-modal-loader{
-  position:fixed;z-index:9999;right:0;bottom:0;left:var(--sidebar-w);
-  top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));
-  background:var(--bg);
-  transition:opacity .35s ease,visibility .35s ease;
-}
+.gg-modal-loader{position:fixed;inset:0;z-index:9999;display:flex;overflow:auto;padding:16px;background:rgba(7,8,12,.62);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);transition:opacity .45s ease,visibility .45s ease;}
+[data-theme="light"] .gg-modal-loader{background:rgba(244,241,234,.62);}
 .gg-modal-loader.done{opacity:0;visibility:hidden;pointer-events:none;}
-.ggl-line{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:gglLine 8s cubic-bezier(.1,.7,.2,1) forwards;}
-.done .ggl-line{width:100%!important;animation:none;transition:width .2s;}
-@keyframes gglLine{0%{width:0}15%{width:45%}40%{width:72%}100%{width:94%}}
-.ggl-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--right-w);height:100%;overflow:hidden;}
-.ggl-main,.ggl-side{display:flex;flex-direction:column;gap:10px;padding:14px 12px;min-height:0;overflow:hidden;}
-.ggl-side{border-left:1px solid var(--border);padding:14px 10px;}
-.ggl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:170px;}
-.ggl-box{flex-shrink:0;border-radius:var(--radius);border:1px solid var(--border2);background:linear-gradient(100deg,var(--surface) 35%,var(--surface2) 50%,var(--surface) 65%);background-size:300% 100%;animation:gglShine 1.4s linear infinite;}
-@keyframes gglShine{from{background-position:100% 0}to{background-position:0 0}}
-.ggl-pill{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 18px 9px 12px;border-radius:30px;background:var(--surface);border:1px solid rgba(245,194,74,.4);box-shadow:0 8px 24px rgba(0,0,0,.25);}
-.ggl-orbit{width:20px;height:20px;border-radius:50%;border:1px solid rgba(245,194,74,.35);position:relative;animation:ggSpinCW 1s linear infinite;flex-shrink:0;}
-.ggl-orbit:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--gold);}
-.ggl-orbit:after{content:"";position:absolute;top:-3px;left:6px;width:6px;height:6px;border-radius:50%;background:var(--gold);}
-@media(max-width:1023px){.gg-modal-loader{left:52px;}.ggl-grid{grid-template-columns:minmax(0,1fr);}.ggl-side{display:none;}}
-@media(max-width:767px){.gg-modal-loader{left:0;}.ggl-two{grid-template-columns:1fr;}.ggl-pill{bottom:calc(96px + env(safe-area-inset-bottom,0px));}}
-
-/* demo: πάνω από το «Exit demo» */
-.ggl-pill{bottom:80px;}
-@media(max-width:767px){.ggl-pill{bottom:calc(150px + env(safe-area-inset-bottom,0px));}}
-.gg-modal-status{text-align:center;}
-.gg-modal-steps{position:relative;height:14px;overflow:hidden;width:210px;}
-.gg-modal-steps span{
-  position:absolute;left:0;right:0;
-  font-family:"JetBrains Mono",monospace;
-  font-size:11px;letter-spacing:1.5px;
-  color:var(--text);opacity:0;
-  animation:ggStepFade 4.8s infinite;
-}
-.gg-modal-steps span:nth-child(1){animation-delay:0s}
-.gg-modal-steps span:nth-child(2){animation-delay:1.2s}
-.gg-modal-steps span:nth-child(3){animation-delay:2.4s}
-.gg-modal-steps span:nth-child(4){animation-delay:3.6s}
-@keyframes ggStepFade{
-  0%,2%{opacity:0;transform:translateY(6px)}
-  5%,22%{opacity:1;transform:translateY(0)}
-  25%,100%{opacity:0;transform:translateY(-6px)}
-}
+.ggs-line{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);box-shadow:0 0 14px var(--gold);}
+.ggs-card{margin:auto;width:min(880px,100%);border-radius:26px;overflow:hidden;text-align:center;background:var(--surface);border:1px solid rgba(245,194,74,.3);box-shadow:0 40px 120px rgba(0,0,0,.45);}
+.ggs-art{display:block;width:100%;height:auto;background:linear-gradient(135deg,#12132a,#241d45);}
+.ggs-flame{animation:ggsFlame .18s ease-in-out infinite alternate;transform-origin:0 22px;}
+@keyframes ggsFlame{from{transform:scaleY(.75)}to{transform:scaleY(1)}}
+.ggs-body{padding:24px 44px 26px;}
+.ggs-brand{color:var(--gold);letter-spacing:7px;font-weight:700;font-size:13px;margin-bottom:12px;}
+.ggs-title{font-size:30px;font-weight:700;color:var(--text);}
+.ggs-sub{color:var(--muted);font-size:15px;margin-top:6px;}.ggs-sub b{color:var(--gold);display:inline-block;min-width:44px;text-align:left;}
+.ggs-bar{height:8px;border-radius:8px;background:var(--surface2);overflow:hidden;margin:22px 0 20px;}
+.ggs-bar u{display:block;width:0;height:100%;background:linear-gradient(90deg,#c99522,#f5c24a);}
+.ggs-steps{display:flex;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:22px;}
+.ggs-step{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);}
+.ggs-step i{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;flex-shrink:0;}
+.ggs-step.now{color:var(--gold);}.ggs-step.now i{border-color:var(--gold);border-top-color:transparent;animation:ggSpinCW .8s linear infinite;}
+.ggs-step.ok{color:var(--text);}.ggs-step.ok i{background:var(--green);border-color:var(--green);color:#07080c;}.ggs-step.ok i:before{content:"\2713";}
+.ggs-tip{border-top:1px solid var(--border2);padding-top:18px;font-size:14px;line-height:1.6;color:var(--text);min-height:64px;}
+.ggs-tip b{color:var(--gold);font-size:11px;letter-spacing:2px;margin-right:10px;}
+@media(max-width:600px){.ggs-body{padding:18px 18px 20px;}.ggs-title{font-size:22px;}.ggs-steps{display:grid;grid-template-columns:1fr 1fr;text-align:left;}.ggs-step{font-size:12px;}.ggs-tip{font-size:13px;}}
 
 @keyframes ggSpinCW{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @keyframes ggSpinCCW{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
@@ -1393,34 +1371,82 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
 <body>
 
 <div class="gg-modal-loader" id="gg-loader" role="status" aria-label="Loading">
-  <div class="ggl-line"></div>
-  <div class="ggl-grid">
-    <div class="ggl-main">
-      <div class="ggl-box" style="height:136px"></div>
-      <div class="ggl-box" style="height:34vh;min-height:220px"></div>
-      <div class="ggl-two"><div class="ggl-box"></div><div class="ggl-box"></div></div>
-    </div>
-    <div class="ggl-side">
-      <div class="ggl-box" style="height:150px"></div>
-      <div class="ggl-box" style="height:220px"></div>
-      <div class="ggl-box" style="height:300px"></div>
-    </div>
-  </div>
-  <div class="ggl-pill">
-    <div class="ggl-orbit"></div>
-    <div class="gg-modal-status">
-      <div class="gg-modal-steps">
-        <span>Connecting to RPC</span>
-        <span>Fetching wallets</span>
-        <span>Loading staking</span>
-        <span>Syncing prices</span>
-      </div>
+  <div class="ggs-line"></div>
+  <div class="ggs-card">
+    <svg class="ggs-art" viewBox="0 0 960 240" aria-hidden="true"><circle cx="331" cy="38" r="1.4" fill="#fff" opacity="0.51"/><circle cx="74" cy="210" r="0.6" fill="#fff" opacity="0.35"/><circle cx="59" cy="232" r="0.8" fill="#fff" opacity="0.17"/><circle cx="444" cy="107" r="0.6" fill="#fff" opacity="0.28"/><circle cx="564" cy="108" r="0.6" fill="#fff" opacity="0.60"/><circle cx="126" cy="57" r="0.6" fill="#fff" opacity="0.47"/><circle cx="406" cy="12" r="0.8" fill="#fff" opacity="0.18"/><circle cx="879" cy="34" r="1" fill="#fff" opacity="0.38"/><circle cx="553" cy="30" r="1" fill="#fff" opacity="0.46"/><circle cx="698" cy="46" r="0.6" fill="#fff" opacity="0.47"/><circle cx="654" cy="48" r="1" fill="#fff" opacity="0.20"/><circle cx="729" cy="16" r="0.6" fill="#fff" opacity="0.49"/><circle cx="508" cy="174" r="1.4" fill="#fff" opacity="0.58"/><circle cx="476" cy="149" r="1.4" fill="#fff" opacity="0.35"/><circle cx="254" cy="203" r="0.8" fill="#fff" opacity="0.53"/><circle cx="249" cy="20" r="1" fill="#fff" opacity="0.44"/><circle cx="896" cy="87" r="1.4" fill="#fff" opacity="0.31"/><circle cx="74" cy="30" r="1.4" fill="#fff" opacity="0.24"/><circle cx="350" cy="38" r="1.4" fill="#fff" opacity="0.38"/><circle cx="684" cy="19" r="1" fill="#fff" opacity="0.34"/><circle cx="358" cy="152" r="1.4" fill="#fff" opacity="0.47"/><circle cx="467" cy="17" r="0.6" fill="#fff" opacity="0.67"/><circle cx="485" cy="178" r="0.6" fill="#fff" opacity="0.18"/><circle cx="718" cy="79" r="1.4" fill="#fff" opacity="0.31"/><circle cx="395" cy="227" r="1" fill="#fff" opacity="0.16"/><circle cx="472" cy="90" r="0.8" fill="#fff" opacity="0.49"/><circle cx="505" cy="15" r="0.8" fill="#fff" opacity="0.57"/><circle cx="132" cy="189" r="0.8" fill="#fff" opacity="0.37"/><circle cx="938" cy="223" r="1.4" fill="#fff" opacity="0.19"/><circle cx="459" cy="102" r="1" fill="#fff" opacity="0.64"/><circle cx="838" cy="110" r="1" fill="#fff" opacity="0.54"/><circle cx="367" cy="174" r="1.4" fill="#fff" opacity="0.68"/><circle cx="154" cy="21" r="0.8" fill="#fff" opacity="0.23"/><circle cx="674" cy="59" r="0.6" fill="#fff" opacity="0.42"/><circle cx="603" cy="46" r="1" fill="#fff" opacity="0.31"/><circle cx="149" cy="107" r="1" fill="#fff" opacity="0.49"/><circle cx="326" cy="32" r="0.6" fill="#fff" opacity="0.40"/><circle cx="891" cy="199" r="1.4" fill="#fff" opacity="0.37"/><circle cx="403" cy="26" r="1.4" fill="#fff" opacity="0.50"/><circle cx="63" cy="48" r="0.6" fill="#fff" opacity="0.69"/><circle cx="451" cy="41" r="0.6" fill="#fff" opacity="0.34"/><circle cx="53" cy="26" r="0.6" fill="#fff" opacity="0.46"/><circle cx="549" cy="25" r="1" fill="#fff" opacity="0.49"/><circle cx="72" cy="223" r="0.8" fill="#fff" opacity="0.49"/><circle cx="152" cy="162" r="1" fill="#fff" opacity="0.68"/><circle cx="616" cy="93" r="1.4" fill="#fff" opacity="0.22"/><circle cx="869" cy="124" r="1.4" fill="#fff" opacity="0.41"/><circle cx="319" cy="21" r="0.8" fill="#fff" opacity="0.21"/><circle cx="350" cy="189" r="1" fill="#fff" opacity="0.41"/><circle cx="708" cy="41" r="0.6" fill="#fff" opacity="0.26"/><circle cx="540" cy="92" r="0.8" fill="#fff" opacity="0.53"/><circle cx="936" cy="6" r="1" fill="#fff" opacity="0.69"/><circle cx="884" cy="23" r="1" fill="#fff" opacity="0.44"/><circle cx="930" cy="42" r="1" fill="#fff" opacity="0.57"/><circle cx="545" cy="138" r="1" fill="#fff" opacity="0.50"/><circle cx="627" cy="207" r="0.8" fill="#fff" opacity="0.59"/><circle cx="837" cy="102" r="0.8" fill="#fff" opacity="0.26"/><circle cx="504" cy="91" r="0.6" fill="#fff" opacity="0.69"/><circle cx="809" cy="71" r="1.4" fill="#fff" opacity="0.29"/><circle cx="709" cy="154" r="1" fill="#fff" opacity="0.40"/><circle cx="959" cy="185" r="1" fill="#fff" opacity="0.68"/><circle cx="373" cy="20" r="0.8" fill="#fff" opacity="0.21"/><circle cx="481" cy="50" r="1" fill="#fff" opacity="0.26"/><circle cx="639" cy="230" r="0.6" fill="#fff" opacity="0.41"/><circle cx="668" cy="88" r="0.6" fill="#fff" opacity="0.61"/><circle cx="122" cy="232" r="1.4" fill="#fff" opacity="0.58"/><circle cx="768" cy="51" r="1.4" fill="#fff" opacity="0.64"/><circle cx="444" cy="202" r="1" fill="#fff" opacity="0.20"/><circle cx="739" cy="101" r="1.4" fill="#fff" opacity="0.37"/><circle cx="86" cy="185" r="0.8" fill="#fff" opacity="0.24"/><circle cx="130" cy="7" r="0.8" fill="#fff" opacity="0.47"/><circle cx="476" cy="206" r="0.8" fill="#fff" opacity="0.49"/><circle cx="610" cy="121" r="1" fill="#fff" opacity="0.24"/><circle cx="561" cy="33" r="0.6" fill="#fff" opacity="0.16"/><circle cx="743" cy="166" r="0.6" fill="#fff" opacity="0.44"/><circle cx="956" cy="35" r="1.4" fill="#fff" opacity="0.69"/><circle cx="199" cy="211" r="0.8" fill="#fff" opacity="0.17"/><circle cx="217" cy="74" r="0.8" fill="#fff" opacity="0.57"/><circle cx="333" cy="66" r="1.4" fill="#fff" opacity="0.61"/><circle cx="62" cy="232" r="1" fill="#fff" opacity="0.64"/><circle cx="678" cy="149" r="1.4" fill="#fff" opacity="0.60"/><circle cx="899" cy="128" r="0.8" fill="#fff" opacity="0.44"/><circle cx="536" cy="130" r="0.6" fill="#fff" opacity="0.63"/><circle cx="795" cy="46" r="0.6" fill="#fff" opacity="0.58"/><circle cx="153" cy="44" r="0.8" fill="#fff" opacity="0.41"/><circle cx="742" cy="30" r="0.6" fill="#fff" opacity="0.33"/><circle cx="530" cy="135" r="1.4" fill="#fff" opacity="0.58"/><circle cx="108" cy="226" r="0.6" fill="#fff" opacity="0.29"/><circle cx="283" cy="10" r="0.6" fill="#fff" opacity="0.43"/><circle cx="575" cy="7" r="0.6" fill="#fff" opacity="0.39"/><g opacity=".85"><circle cx="840" cy="78" r="38" fill="#5b3a86"/><ellipse cx="840" cy="80" rx="66" ry="15" fill="none" stroke="#9d86c9" stroke-width="5" transform="rotate(-14 840 80)"/></g><circle cx="120" cy="70" r="22" fill="#2f6fd0"/><circle cx="220" cy="140" r="12" fill="#c25a35"/><path id="ggs-path" d="M60 215Q430 235 900 120" fill="none" stroke="#f5c24a" stroke-opacity=".18" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/><clipPath id="ggs-clip"><rect id="ggs-cr" x="0" y="0" width="60" height="240"/></clipPath><path d="M60 215Q430 235 900 120" fill="none" stroke="#f5c24a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" clip-path="url(#ggs-clip)"/><g id="ggs-rocket" transform="translate(60,215) rotate(90)"><g transform="scale(1.1)"><path d="M0-38C13-24 15-6 13 20H-13C-15-6-13-24 0-38Z" fill="#e6e8ef"/><circle cy="-10" r="7" fill="#1d2a55" stroke="#9aa3b8" stroke-width="2"/><path d="M-13 4L-27 26L-13 20ZM13 4L27 26L13 20Z" fill="#f5c24a"/><path class="ggs-flame" d="M-8 22Q0 66 8 22Z" fill="#4f8ff7"/><path class="ggs-flame" d="M-4 22Q0 46 4 22Z" fill="#bfe0ff"/></g></g></svg>
+    <div class="ggs-body">
+      <div class="ggs-brand">GGWALL</div>
+      <div class="ggs-title" id="ggs-hello">Welcome 🚀</div>
+      <div class="ggs-sub">Loading your portfolio… <b id="ggs-pct">0%</b></div>
+      <div class="ggs-bar"><u></u></div>
+      <div class="ggs-steps"><div class="ggs-step"><i></i>Connecting to RPC</div><div class="ggs-step"><i></i>Fetching wallets</div><div class="ggs-step"><i></i>Loading staking</div><div class="ggs-step"><i></i>Syncing prices</div></div>
+      <div class="ggs-tip"><b>DID YOU KNOW?</b><span id="ggs-tip"></span></div>
     </div>
   </div>
 </div>
-
-
-
+<script>
+(function(){
+  var EXTRA_MS=3000; // πόσο μένει ακόμα η οθόνη αφού φορτώσουν τα δεδομένα (ms)
+  var TIPS=[
+    "Click any coin to open its chart, with green dots on your purchases.",
+    "Every coin chart also shows your average buy price.",
+    "The eye on the portfolio card blurs all amounts, on every page.",
+    "The button at the top right switches between dark and light theme.",
+    "History lists all your transactions, with filters and time ranges.",
+    "Watchtower shows which validators gain or lose stake, with an AI explanation.",
+    "The Altseason Score (0–100) combines four 90-day indicators. It is on Telegram too.",
+    "The Cardano page shows your stake pool, DRep and rewards per epoch.",
+    "The Telegram bot brings prices, portfolio, staking and charts to your phone.",
+    "Click the version next to the logo to see what is new.",
+    "The site and the login change with the seasons and holidays."
+  ];
+  var root=document.getElementById("gg-loader"),line=root.querySelector(".ggs-line"),bar=root.querySelector(".ggs-bar u"),
+      pct=document.getElementById("ggs-pct"),steps=root.querySelectorAll(".ggs-step"),path=document.getElementById("ggs-path"),
+      rocket=document.getElementById("ggs-rocket"),clip=document.getElementById("ggs-cr"),len=path.getTotalLength();
+  var raf=0,t0=0,readyAt=0,fromP=0,p=0,extra=EXTRA_MS,first=true,timer=0;
+  function draw(v){
+    var n=Math.round(v*100)+"%";pct.textContent=n;line.style.width=n;bar.style.width=n;
+    for(var i=0;i<steps.length;i++){steps[i].className="ggs-step"+(v>=(i+1)/steps.length-.001?" ok":v>=i/steps.length?" now":"");}
+    var at=len*v,a=path.getPointAtLength(at),b=path.getPointAtLength(Math.min(len,at+2)),c=path.getPointAtLength(Math.max(0,at-2));
+    rocket.setAttribute("transform","translate("+a.x+","+a.y+") rotate("+(Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90)+")");
+    clip.setAttribute("width",Math.max(0,a.x-22));
+  }
+  function frame(){
+    var now=Date.now();
+    if(readyAt){p=fromP+(1-fromP)*Math.min(1,(now-readyAt)/Math.max(1,extra));}
+    else{p=.85*(1-Math.exp(-(now-t0)/2500));}
+    draw(p);
+    if(!root.classList.contains("done"))raf=requestAnimationFrame(frame);
+  }
+  function hello(){
+    var n="";try{n=(JSON.parse(sessionStorage.getItem("active_user")||"null")||{}).name||"";}catch(e){}
+    document.getElementById("ggs-hello").textContent="Welcome"+(n?", "+n:"")+" 🚀";
+  }
+  function tip(){
+    var i=0;try{i=parseInt(localStorage.getItem("gg_tip")||"",10);if(isNaN(i))i=Math.floor(Math.random()*TIPS.length);localStorage.setItem("gg_tip",(i+1)%TIPS.length);}catch(e){}
+    document.getElementById("ggs-tip").textContent=TIPS[i%TIPS.length];
+  }
+  function close(){
+    cancelAnimationFrame(raf);clearTimeout(timer);draw(1);root.classList.add("done");
+    timer=setTimeout(function(){root.style.display="none";},500);
+  }
+  window._ggSplash={
+    start:function(){
+      cancelAnimationFrame(raf);clearTimeout(timer);
+      t0=Date.now();readyAt=0;p=0;
+      root.classList.remove("done");root.style.display="flex";
+      hello();tip();frame();
+      timer=setTimeout(window._ggSplash.ready,12000); // ασφάλεια: ποτέ δεν μένει κολλημένη
+    },
+    ready:function(){
+      if(readyAt||root.classList.contains("done"))return;
+      extra=first?EXTRA_MS:0;first=false;readyAt=Date.now();fromP=p;
+      clearTimeout(timer);timer=setTimeout(close,extra+250);
+    }
+  };
+  window._ggSplash.start();
+})();
+</script>
 
 <script>(function(){if(sessionStorage.getItem("pin_ok")!=="1"){window.location.replace("login.html");}})();</script>
 
@@ -1791,18 +1817,12 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
 const _VER     = "V1.0";
 
 function _showLoader(){
-  var l=document.getElementById("gg-loader");
-  if(!l)return;
-  l.classList.remove("done");
-  l.style.display="block";
   var v=document.getElementById("gg-loader-ver");
   if(v)v.textContent=_VER;
+  if(window._ggSplash)window._ggSplash.start();
 }
 function _hideLoader(){
-  var l=document.getElementById("gg-loader");
-  if(!l)return;
-  l.classList.add("done");
-  setTimeout(function(){if(l)l.style.display="none";},500);
+  if(window._ggSplash)window._ggSplash.ready();
 }
 
 function _openVersionModal(){
