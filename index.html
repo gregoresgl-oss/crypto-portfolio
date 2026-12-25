@@ -2623,7 +2623,7 @@ function _buildWidget(id,ctx){
     var slot=_customSlots.find(function(s){return s.slot_index===slotIdx&&s.enabled&&s.content;});
     if(!slot)return null;
     var wrap=document.createElement('div');wrap.className='card';wrap.setAttribute('data-noi18n','');
-    var title='<div class="card-head"><span class="card-title">'+(slot.name||'Custom')+'</span></div>';
+    var title=/unclaimed/i.test(slot.name||'')?'':'<div class="card-head"><span class="card-title">'+(slot.name||'Custom')+'</span></div>';
     if(slot.mode==='iframe'){
       var ifr=document.createElement('iframe');
       ifr.sandbox='allow-scripts allow-same-origin';
@@ -2637,7 +2637,7 @@ function _buildWidget(id,ctx){
         .replace('__USER_ID__',(_user&&_user.id)||'')
         .replace(/__JWT_TOKEN__/g,_jwt)
         +'<scr'+'ipt>(function(){var lastH=0;function _rsz(){var h=document.body.scrollHeight;if(h===lastH)return;lastH=h;window.parent.postMessage({type:"iframeResize",h:h},"*");}window.addEventListener("load",function(){_rsz();setTimeout(_rsz,1200);});})();<'+'/scr'+'ipt>';
-      ifr.srcdoc='<scr'+'ipt src="gg-lang.js?v=3"></scr'+'ipt>'+sc;
+      ifr.srcdoc='<scr'+'ipt src="gg-lang.js?v=3"></scr'+'ipt>'+sc+'<style>.empty{padding:8px!important}.empty .empty-icon,.empty .empty-sub{display:none!important}</style>';
       // Cache-based initial height για instant correct sizing
       var cachedHeight=0;
       try{
@@ -3274,7 +3274,7 @@ function _wgtSummary(total,liquid,staked,delta24h){
   var base=(total||0)-(delta24h||0), pct=base>0?delta24h/base*100:0;
   var mc=' gg-money'+(_privacyMode?' is-blurred':'');
   var side=function(dot,l,v,pc){return '<div><div class="sm-lbl"><i style="background:'+dot+'"></i>'+l+' · '+pc+'%</div><div class="sm-val'+mc+'">'+_fmt(v)+'</div></div>';};
-  el.innerHTML='<div class="card-head"><span class="card-title">ΣΥΝΟΨΗ</span></div>'
+  el.innerHTML=''
     // Unbonding row (hidden by default — toggled by checkUnbonding())
     +'<div id="sum-unbond-row" onclick="_showUnbondDetail()" style="display:none;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 9px;margin:-2px -3px 6px;border-radius:6px;background:rgba(245,194,74,.05);border:1px solid rgba(245,194,74,.18);transition:background .2s;" onmouseenter="this.style.background=\'rgba(245,194,74,.1)\'" onmouseleave="this.style.background=\'rgba(245,194,74,.05)\'">'
     +'<span style="display:flex;align-items:center;gap:6px;">'
@@ -3286,7 +3286,7 @@ function _wgtSummary(total,liquid,staked,delta24h){
     +'</div>'
     +'<div class="sm-split">'+side('#8b8cf0','Staked',staked,ps)+side('#f5c24a','Liquid',liquid,100-ps)+'</div>'
     +'<div class="sm-bar"><i style="width:'+ps+'%;background:#8b8cf0"></i><i style="width:'+(100-ps)+'%;background:#f5c24a"></i></div>'
-    +'<div class="sm-day '+(up?'up':'dn')+'"><span>Τελευταίες 24h</span><b><em class="'+mc+'">'+(up?'+':'')+_fmt(delta24h)+'</em> · '+(up?'+':'')+_num(pct,2)+'%</b></div>';
+    ;
   return el;
 }
 
@@ -5415,5 +5415,31 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
 })();
 </script>
 <script src="gg-sub.js?v=2"></script>
+<script id="gg-onescreen">
+/* Portfolio σε μία οθόνη: το γράφημα χαμηλώνει όσο χρειάζεται (170–250px) ώστε να φαίνεται και το footer */
+(function(){
+  var t=null;
+  function fit(){
+    var main=document.getElementById('main-col'), cv=document.getElementById('ph-chart'), f=document.getElementById('gg-foot');
+    if(!main||!cv||!f) return;
+    var box=cv.parentElement;
+    if(window.innerWidth<1200){ if(box.style.height!=='250px') box.style.height='250px'; return; }
+    var cur=box.offsetHeight, over=main.scrollHeight-main.clientHeight, slack=0, p=f.previousElementSibling;
+    while(p&&!p.offsetHeight) p=p.previousElementSibling;
+    if(over<=0&&p) slack=Math.max(0,f.offsetTop-p.offsetTop-p.offsetHeight-(parseFloat(getComputedStyle(main).rowGap)||0));
+    var want=cur-over+slack, h=want<170?250:Math.round(Math.min(250,want)); /* αν δεν χωράει έτσι κι αλλιώς, μένει κανονικό */
+    if(Math.abs(h-cur)>1) box.style.height=h+'px';
+  }
+  function later(){ clearTimeout(t); t=setTimeout(fit,150); }
+  function start(){
+    var main=document.getElementById('main-col'); if(!main) return;
+    new MutationObserver(later).observe(main,{childList:true,subtree:true});
+    if(window.ResizeObserver) new ResizeObserver(later).observe(main);
+    window.addEventListener('resize',later);
+    setInterval(fit,2000);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
 </body>
 </html>
