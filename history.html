@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="el">
 <head>
+<script src="gg-lang.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>GGWALL · History</title>
@@ -1742,7 +1743,7 @@ function renderTxCard(tx, isLive) {
   card += '<div>';
   card += '<div class="tx-row1">';
   card += '<span class="tx-type">' + t.label + '</span>' + spamPill;
-  if (w) card += '<span class="tx-wallet" style="color:' + w.color + ';">● ' + w.name + '</span>';
+  if (w) card += '<span class="tx-wallet" data-noi18n style="color:' + w.color + ';">● ' + w.name + '</span>';
   card += '<span class="tx-chain"><span class="chain-dot" style="background:' + chain.color + ';width:14px;height:14px;font-size:7px;">' + chain.symbol.slice(0,1) + '</span> ' + chain.name + '</span>';
   card += '<span class="tx-time">' + time + '</span>';
   card += '</div>';

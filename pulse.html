@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="gg-lang.js?v=2"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>GGWALL · Watchtower</title>
@@ -1697,7 +1698,7 @@ renderSignals();
   if ((NETWORK_STATS || []).length) {
     $("#chainsCount").textContent = NETWORK_STATS.length;
     const mins = Math.max(0, Math.round((Date.now() - new Date(NETWORK_STATS[0].snapshot_at).getTime()) / 60000));
-    $(".updated .mono").textContent = mins < 60 ? `${mins}m` : `${Math.floor(mins/60)}h ${mins%60}m`;
+    $(".updated .mono").textContent = (mins < 60 ? `${mins}m` : `${Math.floor(mins/60)}h ${mins%60}m`) + (window.ggLang==='en' ? ' ago' : '');
   }
   renderAll();
 })();
