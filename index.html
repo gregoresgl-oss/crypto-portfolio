@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
+<script src="gg-lang.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -2606,7 +2607,7 @@ function _buildWidget(id,ctx){
     var slotIdx=parseInt(id.replace('custom',''));
     var slot=_customSlots.find(function(s){return s.slot_index===slotIdx&&s.enabled&&s.content;});
     if(!slot)return null;
-    var wrap=document.createElement('div');wrap.className='card';
+    var wrap=document.createElement('div');wrap.className='card';wrap.setAttribute('data-noi18n','');
     var title='<div class="card-head"><span class="card-title">'+(slot.name||'Custom')+'</span></div>';
     if(slot.mode==='iframe'){
       var ifr=document.createElement('iframe');
