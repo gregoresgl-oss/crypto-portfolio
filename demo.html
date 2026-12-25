@@ -1378,6 +1378,7 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
 }
 </style>
 <style id="gg-dot-fix">.bnav-item{position:relative}.bnav-item .bnav-dot{position:absolute;top:4px;right:2px;margin:0}</style>
+<style id="gg-hero-clean">#hero-card .hero-content{justify-content:center;gap:10px}</style>
 </head>
 <body>
 
@@ -3014,9 +3015,6 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
   var blurCls = _privacyMode ? ' is-blurred' : '';
   el.innerHTML =
       '<div class="hero-content">'
-    +   '<div class="hero-label">'
-    +     '<span>TOTAL VALUE</span><span class="sep">·</span><span>EUR</span>'
-    +   '</div>'
     +   '<div>'
     +     '<div class="hero-top">'
     +     '<div class="hero-value gg-money'+blurCls+'" id="hero-total">'+_fmtExact(total)+'</div>'
@@ -3118,7 +3116,7 @@ function _wgtAssets(){
   var list=all.slice(0,8);
   var chips=[BTC_ID,ETH_ID].filter(function(id){return prices[id]>0;}).map(function(id){
     return '<div class="as-chip" style="--c:var(--border2)" onclick="_showCoinChart(\''+id+'\')">'+_asLogo(id,sym(id))
-      +'<div><b>'+_esc(sym(id))+'</b> <small>market</small><div class="as-price">'+_fmtP(prices[id])+'</div></div>'
+      +'<div><b>'+_esc(sym(id))+'</b><div class="as-price">'+_fmtP(prices[id])+'</div></div>'
       +'<div style="margin-left:auto">'+chg(changes[id]||0)+'</div></div>';
   }).join('');
   var max=list.length?list[0].val:1;
