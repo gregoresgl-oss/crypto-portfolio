@@ -30,7 +30,8 @@
   function history(coin){
     if(cache[coin])return cache[coin];
     var p=(PRICE[coin]||[1,0])[0],r=rnd(seedOf(coin)),out=[],v=p;
-    for(var i=0;i<24*120;i++){out.push({coin_id:coin,created_at:new Date(NOW-i*3600000).toISOString(),price_eur:+v.toPrecision(6)});v=v*(1+(r()-.5005)*.012);v+=(p*(1+.14*Math.sin(i/260))-v)*.004;}
+    // hourly for the last 120 days, then every 12 hours back to 620 days (covers all sample transactions)
+    for(var i=0,h=0;h<24*620;i++,h+=h<24*120?1:12){out.push({coin_id:coin,created_at:new Date(NOW-h*3600000).toISOString(),price_eur:+v.toPrecision(6)});v=v*(1+(r()-.5005)*.012);v+=(p*(1+.14*Math.sin(i/260))-v)*.004;}
     return cache[coin]=out.reverse();
   }
 
@@ -45,8 +46,11 @@
     var amt=t==='rewards'?st*(.001+.005*r()):t==='receive'?st*(.02+.05*r())*(.6+1.6*i/N):t==='send'?st*(.01+.04*r()):st*(.03+.1*r());
     var when=new Date(NOW-(.3+i*2.55+r()*2)*DAY).toISOString();
     var kind=(t==='delegate'||t==='undelegate'||t==='redelegate'||t==='rewards')?'val':t==='swap'?'protocol':t==='receive'?'from':'to';
+    // price of that day, taken from the same series the coin chart draws
+    var hs=history(c),at=Date.parse(when),px=hs[0].price_eur;
+    for(var k=hs.length-1;k>=0;k--){if(Date.parse(hs[k].created_at)<=at){px=hs[k].price_eur;break;}}
     tx.push({id:'demo'+i,user_id:UID,chain_id:c,type:t,timestamp:when,created_at:when,wallet_addr:c==='cardano'?ADA:ad(c,(c==='cosmos'&&i%3===0)?W2:W1),
-      _a:amt,_p:PRICE[c][0]*hp,counterparty_kind:kind,counterparty_val:kind==='val'?'demovaloper'+(1+i%3):kind==='protocol'?'Osmosis DEX':'demo1sample000000000000000000000000000'+(i%9),
+      _a:amt,_p:px,counterparty_kind:kind,counterparty_val:kind==='val'?'demovaloper'+(1+i%3):kind==='protocol'?'Osmosis DEX':'demo1sample000000000000000000000000000'+(i%9),
       hash:HASH('tx'+i),status:'success',spam_score:0,spam_reasons:null});
   }
   // scale incoming transfers so the net flow matches a 100k+ portfolio

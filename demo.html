@@ -30,7 +30,8 @@
   function history(coin){
     if(cache[coin])return cache[coin];
     var p=(PRICE[coin]||[1,0])[0],r=rnd(seedOf(coin)),out=[],v=p;
-    for(var i=0;i<24*120;i++){out.push({coin_id:coin,created_at:new Date(NOW-i*3600000).toISOString(),price_eur:+v.toPrecision(6)});v=v*(1+(r()-.5005)*.012);v+=(p*(1+.14*Math.sin(i/260))-v)*.004;}
+    // hourly for the last 120 days, then every 12 hours back to 620 days (covers all sample transactions)
+    for(var i=0,h=0;h<24*620;i++,h+=h<24*120?1:12){out.push({coin_id:coin,created_at:new Date(NOW-h*3600000).toISOString(),price_eur:+v.toPrecision(6)});v=v*(1+(r()-.5005)*.012);v+=(p*(1+.14*Math.sin(i/260))-v)*.004;}
     return cache[coin]=out.reverse();
   }
 
@@ -45,8 +46,11 @@
     var amt=t==='rewards'?st*(.001+.005*r()):t==='receive'?st*(.02+.05*r())*(.6+1.6*i/N):t==='send'?st*(.01+.04*r()):st*(.03+.1*r());
     var when=new Date(NOW-(.3+i*2.55+r()*2)*DAY).toISOString();
     var kind=(t==='delegate'||t==='undelegate'||t==='redelegate'||t==='rewards')?'val':t==='swap'?'protocol':t==='receive'?'from':'to';
+    // price of that day, taken from the same series the coin chart draws
+    var hs=history(c),at=Date.parse(when),px=hs[0].price_eur;
+    for(var k=hs.length-1;k>=0;k--){if(Date.parse(hs[k].created_at)<=at){px=hs[k].price_eur;break;}}
     tx.push({id:'demo'+i,user_id:UID,chain_id:c,type:t,timestamp:when,created_at:when,wallet_addr:c==='cardano'?ADA:ad(c,(c==='cosmos'&&i%3===0)?W2:W1),
-      _a:amt,_p:PRICE[c][0]*hp,counterparty_kind:kind,counterparty_val:kind==='val'?'demovaloper'+(1+i%3):kind==='protocol'?'Osmosis DEX':'demo1sample000000000000000000000000000'+(i%9),
+      _a:amt,_p:px,counterparty_kind:kind,counterparty_val:kind==='val'?'demovaloper'+(1+i%3):kind==='protocol'?'Osmosis DEX':'demo1sample000000000000000000000000000'+(i%9),
       hash:HASH('tx'+i),status:'success',spam_score:0,spam_reasons:null});
   }
   // scale incoming transfers so the net flow matches a 100k+ portfolio
@@ -4585,7 +4589,7 @@ var CC_T={locale:'en-GB',yourValue:'Your value',avgShort:'Avg',avgLine:'Your avg
   vsAvg:'Now vs. your receive price',needs:function(p){return 'needs +'+p+'% to get back there';},above:'you are above your average',
   perDay:'/ day',unclaimed:'Unclaimed',vsBtc:'Against BTC · 90 days',better:'Doing better than Bitcoin',worse:'Doing worse than Bitcoin',
   low:'Low',high:'High',pos:function(p){return 'Now: +'+p+'% above the period low';},noData:'No data for this period',
-  price:'Price',all:'ALL',since:'Whole period, since ',thenWorth:'Your current holdings would be',youGot:'Received',period:{1:'24 hours',7:'7 days',30:'30 days',90:'3 months',365:'1 year',730:'2 years'}};
+  price:'Price',click:'click a dot to see the transaction',rcv:'Received',all_tx:'All in History →',all:'ALL',since:'Whole period, since ',thenWorth:'Your current holdings would be',youGot:'Received',period:{1:'24 hours',7:'7 days',30:'30 days',90:'3 months',365:'1 year',730:'2 years'}};
 
 // ─── Coin Chart Modal ─────────────────────────────────────────────
 // Click σε coin → γράφημα τιμής + μέση τιμή λήψης + η θέση του χρήστη
@@ -4616,7 +4620,7 @@ async function _ccReceipts(coinId){
       var amt=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''));
       if(!(amt>0))return;
       amtSum+=amt;eurSum+=parseFloat(tx.value_eur);
-      list.push({t:new Date(tx.timestamp).getTime(),amt:amt});
+      list.push({t:new Date(tx.timestamp).getTime(),amt:amt,eur:parseFloat(tx.value_eur)});
     });
     if(rows.length<1000)break;
   }
@@ -4694,6 +4698,7 @@ function _showCoinChart(coinId){
     +'</div>'
     +'<div style="height:min(420px,48vh);position:relative;"><canvas id="coin-chart-canvas" style="width:100%;height:100%;"></canvas></div>'
     +'<div id="cc-legend" style="display:flex;gap:16px;flex-wrap:wrap;font-size:11px;margin-top:6px;min-height:16px;"></div>'
+    +'<div id="cc-txs" style="display:none;margin-top:10px;background:var(--inline-tint);border-radius:8px;padding:10px 13px;max-height:180px;overflow-y:auto;"></div>'
     +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:14px 0 6px;'+mono+'"><span id="cc-low"></span><span id="cc-high"></span></div>'
     +'<div style="height:6px;border-radius:4px;background:var(--inline-tint);position:relative;"><div id="cc-pos" style="display:none;position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--gold);transform:translateX(-50%);"></div></div>'
     +'<div id="cc-postext" style="font-size:11px;color:var(--muted);margin-top:7px;"></div>'
@@ -4786,18 +4791,19 @@ async function _loadCoinChartData(){
 
     // Λήψεις μέσα στο διάστημα → σημείο στην κοντινότερη τιμή
     var info=_coinRecv[(_user&&_user.id)+':'+coinId]||{avg:0,list:[]};
-    var avg=info.avg,dots=vals.map(function(){return null;}),got={};
+    var avg=info.avg,dots=vals.map(function(){return null;}),got={},at={};
+    $('cc-txs').style.display='none';
     info.list.forEach(function(x){
       if(x.t<times[0]||x.t>times[times.length-1]+3600000)return;
       var a=0,b=times.length-1;
       while(a<b){var m=(a+b)>>1;if(times[m]<x.t)a=m+1;else b=m;}
       while(a<vals.length-1&&vals[a]===null)a++;
-      dots[a]=vals[a];got[a]=(got[a]||0)+x.amt;
+      dots[a]=vals[a];got[a]=(got[a]||0)+x.amt;(at[a]=at[a]||[]).push(x);
     });
     var reg=coinReg[coinId]||{},sym=reg.sym||coinId.toUpperCase();
     var ud=userdata[coinId]||{},held=(ud.staked||0)+(ud.liquid||0);
     $('cc-legend').innerHTML=(avg>0?'<span style="color:#a99cff;">- - '+CC_T.avgLine+' '+_fmtP(avg)+'</span>':'')
-      +(Object.keys(got).length?'<span style="color:#2fd39a;">● '+CC_T.received+'</span>':'');
+      +(Object.keys(got).length?'<span style="color:#2fd39a;">● '+CC_T.received+' <span style="color:var(--muted);">('+CC_T.click+')</span></span>':'');
     // Η γραμμή του μέσου όρου: μπαίνει στην κλίμακα μόνο στο 1Y και αν δεν απέχει υπερβολικά
     var fit=avg>0&&(range===0||range>=365)&&avg<=hi*2&&avg>=lo/2;
     var cc=_chartColors();
@@ -4832,6 +4838,28 @@ async function _loadCoinChartData(){
       options:{
         responsive:true,maintainAspectRatio:false,animation:{duration:400},
         interaction:{mode:'index',intersect:false},
+        onClick:function(ev){
+          // η κοντινότερη κουκίδα σε απόσταση έως 14px
+          var meta=this.getDatasetMeta(0),best=null,dist=14;
+          Object.keys(at).forEach(function(i){
+            var p=meta.data[i];if(!p)return;
+            var d=Math.hypot(p.x-ev.x,p.y-ev.y);if(d<=dist){dist=d;best=+i;}
+          });
+          var box=$('cc-txs');
+          if(best===null){box.style.display='none';return;}
+          // όσες κουκίδες πέφτουν σχεδόν στο ίδιο σημείο δείχνονται μαζί
+          var list=[],bx=meta.data[best].x;
+          Object.keys(at).forEach(function(i){if(meta.data[i]&&Math.abs(meta.data[i].x-bx)<=5)list=list.concat(at[i]);});
+          list.sort(function(a,b){return b.t-a.t;});
+          box.innerHTML='<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;"><span>'+CC_T.rcv+' ('+list.length+')</span><a href="demo-history.html" style="color:var(--gold);text-decoration:none;">'+CC_T.all_tx+'</a></div>'
+            +list.map(function(x){
+              return '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;padding:4px 0;font-family:\'JetBrains Mono\',monospace;color:var(--text);">'
+                +'<span style="color:var(--muted);">'+new Date(x.t).toLocaleDateString(CC_T.locale,{day:'numeric',month:'short',year:'numeric'})+'</span>'
+                +'<span style="color:#2fd39a;">+'+_num(x.amt,2)+' '+_esc(sym)+'</span>'
+                +'<span>'+_num(x.eur,2)+'€ <span style="color:var(--muted);">@ '+_fmtP(x.eur/x.amt)+'</span></span></div>';
+            }).join('');
+          box.style.display='block';
+        },
         plugins:{legend:{display:false},tooltip:{
           filter:function(i){return i.datasetIndex===1;},displayColors:false,
           backgroundColor:cc.tooltipBg,titleColor:cc.gold,bodyColor:cc.text,borderColor:cc.goldBorder,borderWidth:1,padding:10,
