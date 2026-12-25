@@ -2876,6 +2876,7 @@ function _setDeco(v){
 
 function _altMine(r){
   var mine = r.details && r.details.mine;
+  window._altMineData = mine || null;
   if(!mine) return '';
   var names = {cosmos:'ATOM',cardano:'ADA',osmosis:'OSMO','saga-2':'SAGA','juno-network':'JUNO',dymension:'DYM',celestia:'TIA'};
   var worth = function(id){
@@ -4580,137 +4581,82 @@ function _showUnbondDetail(){
       document.body.appendChild(ov);
     }).catch(function(){showToast(T.error,"red");});
 }
+var CC_T={locale:'en-GB',yourValue:'Your value',avgShort:'Avg',avgLine:'Your avg. receive price',received:'When you received',
+  vsAvg:'Now vs. your receive price',needs:function(p){return 'needs +'+p+'% to get back there';},above:'you are above your average',
+  perDay:'/ day',unclaimed:'Unclaimed',vsBtc:'Against BTC · 90 days',better:'Doing better than Bitcoin',worse:'Doing worse than Bitcoin',
+  low:'Low',high:'High',pos:function(p){return 'Now: +'+p+'% above the period low';},noData:'No data for this period',
+  price:'Price',thenWorth:'Your current holdings would be',youGot:'Received',period:{1:'24 hours',7:'7 days',30:'30 days',90:'3 months',365:'1 year'}};
 
-function _computeSR(prices,currentPrice){
-  if(!prices||prices.length<30||!currentPrice)return{resistance:[],support:[]};
-  var W=7; // wider swing window για ποιο "πραγματικά" swings
-  var swings=[];
-  for(var i=W;i<prices.length-W;i++){
-    var p=prices[i];
-    if(p==null)continue;
-    var isHigh=true,isLow=true;
-    for(var k=1;k<=W;k++){
-      var l=prices[i-k],r=prices[i+k];
-      if(l==null||r==null){isHigh=false;isLow=false;break;}
-      if(p<=l||p<=r)isHigh=false;
-      if(p>=l||p>=r)isLow=false;
-      if(!isHigh&&!isLow)break;
-    }
-    if(isHigh)swings.push({price:p,type:'H'});
-    else if(isLow)swings.push({price:p,type:'L'});
-  }
-  function cluster(arr){
-    if(!arr.length)return[];
-    var sorted=arr.slice().sort(function(a,b){return a-b;});
-    var clusters=[];
-    sorted.forEach(function(v){
-      var found=clusters.find(function(c){return Math.abs(v-c.avg)/c.avg<=0.05;});
-      if(found){found.values.push(v);found.avg=found.values.reduce(function(a,b){return a+b;},0)/found.values.length;}
-      else clusters.push({avg:v,values:[v]});
-    });
-    return clusters.map(function(c){return{avg:c.avg,touches:c.values.length};});
-  }
-  var validVals=prices.filter(function(v){return v!=null&&!isNaN(v);});
-  var ath=Math.max.apply(null,validVals);
-  var atl=Math.min.apply(null,validVals);
-  var highClusters=cluster(swings.filter(function(s){return s.type==='H';}).map(function(s){return s.price;}));
-  var lowClusters=cluster(swings.filter(function(s){return s.type==='L';}).map(function(s){return s.price;}));
-  var resistance=[];
-  if(ath>currentPrice*1.05){
-    resistance.push(ath);
-  }
-  var resSwings=highClusters
-    .filter(function(c){
-      return c.touches>=2 
-          && c.avg>currentPrice*1.05 
-          && Math.abs(c.avg-ath)/ath>=0.08;
-    })
-    .sort(function(a,b){
-      return (a.avg-currentPrice)-(b.avg-currentPrice);
-    });
-  if(resSwings.length){
-    resistance.push(resSwings[0].avg);
-  }
-  if(resistance.length<2){
-    var fallback=highClusters
-      .filter(function(c){
-        return c.avg>currentPrice*1.05 
-            && resistance.every(function(r){return Math.abs(c.avg-r)/r>=0.08;});
-      })
-      .sort(function(a,b){return (a.avg-currentPrice)-(b.avg-currentPrice);});
-    if(fallback.length)resistance.push(fallback[0].avg);
-  }
-  
-  var support=[];
-  if(atl<currentPrice*0.95){
-    support.push(atl);
-  }
-  var supSwings=lowClusters
-    .filter(function(c){
-      return c.touches>=2 
-          && c.avg<currentPrice*0.95 
-          && Math.abs(c.avg-atl)/atl>=0.08;
-    })
-    .sort(function(a,b){
-      return (currentPrice-a.avg)-(currentPrice-b.avg);
-    });
-  if(supSwings.length){
-    support.push(supSwings[0].avg);
-  }
-  if(support.length<2){
-    var fallbackS=lowClusters
-      .filter(function(c){
-        return c.avg<currentPrice*0.95 
-            && support.every(function(s){return Math.abs(c.avg-s)/s>=0.08;});
-      })
-      .sort(function(a,b){return (currentPrice-a.avg)-(currentPrice-b.avg);});
-    if(fallbackS.length)support.push(fallbackS[0].avg);
-  }
-  
-  return{
-    resistance:resistance,
-    support:support
-  };
+// ─── Coin Chart Modal ─────────────────────────────────────────────
+// Click σε coin → γράφημα τιμής + μέση τιμή λήψης + η θέση του χρήστη
+var _coinChart=null,_coinChartCoinId=null,_coinChartRange=365,_coinChartSeq=0;
+var _coinRecv={}; // coinId → {avg, list:[{t,amt}]} από τα transactions
+
+function _ccClose(){
+  document.querySelectorAll('.coin-chart-overlay').forEach(function(el){el.remove();});
+  if(_coinChart){_coinChart.destroy();_coinChart=null;}
 }
 
-var _coinChart=null,_coinChartCoinId=null,_coinChartRange=365;
-
-var _coinSRCache={};
-
-async function _fetch1YSRForCoin(coinId){
-  if(_coinSRCache[coinId])return;
-  try{
-    var cutoff=new Date(Date.now()-365*86400000);
-    var r=await fetch(_SB_URL+'/rest/v1/price_history_hourly?select=price_eur&coin_id=eq.'+coinId+'&created_at=gte.'+cutoff.toISOString()+'&order=created_at.asc&limit=10000',{headers:_SB_H,signal:AbortSignal.timeout(15000)});
-    if(!r.ok)return;
+// Ίδιος υπολογισμός με το «Τα coins σου» στο History: μόνο λήψεις με τιμή, χωρίς rewards/spam
+async function _ccReceipts(coinId){
+  var uid=_user&&_user.id;
+  if(!uid)return null;
+  var key=uid+':'+coinId;
+  if(_coinRecv[key])return _coinRecv[key];
+  var list=[],amtSum=0,eurSum=0;
+  for(var off=0;off<20000;off+=1000){
+    var r=await fetch(_SB_URL+'/rest/v1/transactions?select=*&user_id=eq.'+encodeURIComponent(uid)+'&chain_id=eq.'+encodeURIComponent(coinId)+'&order=timestamp.desc,id.desc&limit=1000&offset='+off,{headers:_SB_H});
+    if(!r.ok)return null;
     var rows=await r.json();
-    var validVals=rows.map(function(r){return parseFloat(r.price_eur);}).filter(function(v){return v!=null&&!isNaN(v);});
-    if(validVals.length<30)return;
-    var currentP=prices[coinId]||validVals[validVals.length-1];
-    var sr=_computeSR(validVals,currentP);
-    _coinSRCache[coinId]=sr;
-    if(_coinChartCoinId===coinId&&_coinChartRange!==365&&_coinChart){
-      var refP=currentP;
-      function _closest(arr){
-        if(!arr||!arr.length)return null;
-        var best=arr[0],bestD=Math.abs(arr[0]-refP);
-        for(var i=1;i<arr.length;i++){var d=Math.abs(arr[i]-refP);if(d<bestD){best=arr[i];bestD=d;}}
-        return best;
-      }
-      var rC=_closest(sr.resistance),sC=_closest(sr.support);
-      _coinChart.options.plugins.srLines={
-        resistance:rC!=null?[rC]:[],
-        support:sC!=null?[sC]:[]
-      };
-      _coinChart.update('none');
-    }
-  }catch(e){}
+    rows.forEach(function(tx){
+      var t=String(tx.type||'').toLowerCase();
+      var recv=t==='receive'||((t.indexOf('msgsend')>=0||t.indexOf('msgmultisend')>=0||t.indexOf('msgtransfer')>=0)&&tx.counterparty_kind==='from');
+      if(!recv||tx.spam_score>0||!(parseFloat(tx.value_eur)>0))return;
+      var amt=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''));
+      if(!(amt>0))return;
+      amtSum+=amt;eurSum+=parseFloat(tx.value_eur);
+      list.push({t:new Date(tx.timestamp).getTime(),amt:amt});
+    });
+    if(rows.length<1000)break;
+  }
+  return _coinRecv[key]={avg:amtSum>0?eurSum/amtSum:0,list:list};
+}
+
+function _ccSigned(v,d){return (v>0?'+':(v<0?'−':''))+_num(Math.abs(v),d)+'%';}
+
+function _ccCard(title,value,color,sub){
+  return '<div style="background:var(--inline-tint);border-radius:8px;padding:11px 13px;">'
+    +'<div style="font-size:10px;color:var(--muted);margin-bottom:4px;">'+title+'</div>'
+    +'<div style="font-size:18px;font-weight:600;font-family:\'JetBrains Mono\',monospace;color:'+color+';">'+value+'</div>'
+    +'<div style="font-size:11px;color:var(--muted);margin-top:3px;">'+sub+'</div></div>';
+}
+
+function _ccCards(coinId,sym,avg){
+  var box=document.getElementById('cc-cards');if(!box)return;
+  var price=prices[coinId]||0,ud=userdata[coinId]||{},html='';
+  if(avg>0&&price>0){
+    var diff=(price/avg-1)*100;
+    html+=_ccCard(CC_T.vsAvg,_ccSigned(diff,1),diff>=0?'#7dd67d':'#ff5f6d',
+      CC_T.avgShort+' '+_fmtP(avg)+' · '+(diff<0?CC_T.needs(_num((avg/price-1)*100,0)):CC_T.above));
+  }
+  var apr=CHAIN_APR[coinId]||0,staked=ud.staked||0,rew=ud.rewards||0;
+  if(apr>0&&staked>0&&price>0){
+    html+=_ccCard('Staking · APR '+_num(apr,2)+'%','+'+_num(staked*apr/100/365*price,2)+'€ '+CC_T.perDay,'#7dd67d',
+      CC_T.unclaimed+': '+_num(rew,2)+' '+_esc(sym)+' (~'+_fmtExact(rew*price)+')');
+  }
+  var mine=window._altMineData;
+  if(mine&&mine[coinId]!==undefined&&mine[coinId]!==null){
+    var v=Math.round(Number(mine[coinId]));
+    html+=_ccCard(CC_T.vsBtc,_ccSigned(v,0),v>=0?'#7dd67d':'#ff5f6d',v>=0?CC_T.better:CC_T.worse);
+  }
+  box.innerHTML=html;
 }
 
 function _showCoinChart(coinId){
   if(!coinId)return;
+  _ccClose();
   _coinChartCoinId=coinId;
-  _coinChartRange=365;
+  _coinChartRange=365; // default 1Y
   var reg=coinReg[coinId]||{};
   var sym=reg.sym||coinId.toUpperCase();
   var name=reg.name||coinId;
@@ -4721,55 +4667,48 @@ function _showCoinChart(coinId){
   var ud=userdata[coinId]||{};
   var amt=(ud.staked||0)+(ud.liquid||0);
   var val=amt*price;
-  var hasHoldings=val>0.01;
+  var mono="font-family:'JetBrains Mono',monospace;";
   var overlay=document.createElement('div');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
   overlay.className='coin-chart-overlay';
-  overlay.innerHTML='<div style="background:var(--surface);border:1px solid rgba(245,194,74,.2);border-radius:12px;padding:22px;width:min(1200px,90vw);max-height:92vh;overflow-y:auto;">'
-    +'<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:14px;">'
-      +'<div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">'
-        +'<div style="width:46px;height:46px;border-radius:50%;flex-shrink:0;">'+avHtml+'</div>'
-        +'<div style="min-width:0;">'
-          +'<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">'
-            +'<span style="font-size:18px;font-weight:700;color:#f7e7b8;">'+_esc(sym)+'</span>'
-            +'<span style="font-size:12px;color:var(--muted);">'+_esc(name)+'</span>'
-          +'</div>'
-          +'<div style="display:flex;align-items:baseline;gap:7px;margin-top:4px;flex-wrap:wrap;">'
-            +'<span style="font-size:24px;font-weight:700;color:var(--text);font-family:\'JetBrains Mono\',monospace;letter-spacing:-.5px;">'+_fmtP(price)+'</span>'
-            +'<span style="font-size:12px;font-weight:600;color:'+(ch>=0?'#7dd67d':'#ff5f6d')+';font-family:\'JetBrains Mono\',monospace;">'+(ch>=0?'+':'')+_num(ch,2)+'%</span>'
-            +'<span style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">24h</span>'
-          +'</div>'
-        +'</div>'
+  overlay.innerHTML='<div style="background:var(--surface);border:1px solid rgba(245,194,74,.2);border-radius:12px;padding:22px;width:min(1200px,92vw);max-height:92vh;overflow-y:auto;">'
+    +'<div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;">'
+      +'<div style="width:46px;height:46px;border-radius:50%;flex-shrink:0;">'+avHtml+'</div>'
+      +'<div style="flex:1;min-width:0;">'
+        +'<div><span style="font-size:18px;font-weight:700;color:var(--gold);">'+_esc(sym)+'</span> <span style="font-size:12px;color:var(--muted);">'+_esc(name)+'</span></div>'
+        +'<div style="margin-top:3px;'+mono+'"><span style="font-size:24px;font-weight:700;color:var(--text);">'+_fmtP(price)+'</span> <span style="font-size:12px;font-weight:600;color:'+(ch>=0?'#7dd67d':'#ff5f6d')+';">'+_ccSigned(ch,2)+' 24h</span></div>'
       +'</div>'
-      +(hasHoldings?'<div style="text-align:right;flex-shrink:0;">'
-        +'<div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Holdings</div>'
-        +'<div style="font-size:16px;font-weight:700;color:#7dd67d;font-family:\'JetBrains Mono\',monospace;">'+_fmtExact(val)+'</div>'
-        +'<div style="font-size:11px;color:var(--muted);font-family:\'JetBrains Mono\',monospace;">'+_num(amt,2)+' '+sym+'</div>'
-      +'</div>':'')
-      +'<button onclick="document.querySelectorAll(\'.coin-chart-overlay\').forEach(function(el){el.remove();});if(_coinChart){_coinChart.destroy();_coinChart=null;}" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:0;line-height:1;align-self:flex-start;flex-shrink:0;">✕</button>'
+      +(val>0.01?'<div style="text-align:right;'+mono+'">'
+        +'<div style="font-size:10px;color:var(--muted);">'+CC_T.yourValue+'</div>'
+        +'<div style="font-size:20px;font-weight:700;color:var(--text);">'+_fmtExact(val)+'</div>'
+        +'<div style="font-size:11px;color:var(--muted);">'+_num(amt,2)+' '+_esc(sym)+'</div></div>':'')
+      +'<button onclick="_ccClose()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">✕</button>'
     +'</div>'
-    +'<div id="coin-chart-tabs" style="display:flex;gap:4px;margin-bottom:14px;padding:3px;background:var(--inline-tint);border-radius:6px;width:fit-content;">'
-      +[1,7,30,90,365].map(function(d){return '<button class="ccrange'+(d===365?' active':'')+'" data-d="'+d+'" onclick="_setCoinChartRange('+d+')" style="background:'+(d===365?'var(--gold-soft)':'none')+';border:'+(d===365?'1px solid rgba(245,194,74,.3)':'none')+';color:'+(d===365?'var(--gold)':'var(--muted)')+';font-size:10px;padding:5px 10px;border-radius:4px;cursor:pointer;font-family:\'JetBrains Mono\',monospace;'+(d===365?'font-weight:700;':'')+'">'+(d===1?'1D':d===7?'7D':d===30?'30D':d===90?'3M':'1Y')+'</button>';}).join('')
+    +'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">'
+      +'<div id="coin-chart-tabs" style="display:flex;gap:4px;padding:3px;background:var(--inline-tint);border-radius:6px;">'
+        +[1,7,30,90,365].map(function(d){return '<button class="ccrange" data-d="'+d+'" onclick="_setCoinChartRange('+d+')" style="border:1px solid transparent;border-radius:4px;padding:5px 12px;cursor:pointer;font-size:11px;'+mono+'">'+({1:'1D',7:'7D',30:'30D',90:'3M',365:'1Y'})[d]+'</button>';}).join('')
+      +'</div>'
+      +'<div id="cc-change" style="margin-left:auto;font-size:12px;font-weight:600;'+mono+'"></div>'
     +'</div>'
-    +'<div style="height:min(440px,55vh);position:relative;margin-bottom:14px;"><canvas id="coin-chart-canvas" style="width:100%;height:100%;"></canvas></div>'
-    +'<div id="coin-chart-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);margin-bottom:14px;">'
-      +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Low</div><div style="font-size:13px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-low">—</div></div>'
-      +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">High</div><div style="font-size:13px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-high">—</div></div>'
-      +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Change</div><div style="font-size:13px;font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-change">—</div></div>'
-      +'<div><div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Avg</div><div style="font-size:13px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;" id="cc-avg">—</div></div>'
-    +'</div>'
-    +'<div id="coin-chart-sr" style="display:none;background:var(--inline-tint-soft);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;margin-bottom:14px;">'
-      +'<div style="font-size:9px;color:var(--muted-soft);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;">📊 Levels (1Y)</div>'
-      +'<div id="coin-chart-sr-content" style="display:flex;gap:24px;flex-wrap:wrap;"></div>'
-    +'</div>'
-    +'<div style="display:flex;justify-content:flex-end;">'
-      +'<a href="https://www.coingecko.com/en/coins/'+_esc(coinId)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--gold);opacity:.9;text-decoration:none;padding:5px 9px;border:1px solid rgba(245,194,74,.2);border-radius:4px;font-family:\'JetBrains Mono\',monospace;font-weight:600;">CoinGecko <span style="font-size:9px;">↗</span></a>'
+    +'<div style="height:min(420px,48vh);position:relative;"><canvas id="coin-chart-canvas" style="width:100%;height:100%;"></canvas></div>'
+    +'<div id="cc-legend" style="display:flex;gap:16px;flex-wrap:wrap;font-size:11px;margin-top:6px;min-height:16px;"></div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:14px 0 6px;'+mono+'"><span id="cc-low"></span><span id="cc-high"></span></div>'
+    +'<div style="height:6px;border-radius:4px;background:var(--inline-tint);position:relative;"><div id="cc-pos" style="display:none;position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--gold);transform:translateX(-50%);"></div></div>'
+    +'<div id="cc-postext" style="font-size:11px;color:var(--muted);margin-top:7px;"></div>'
+    +'<div id="cc-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:14px;"></div>'
+    +'<div style="display:flex;justify-content:flex-end;margin-top:12px;">'
+      +'<a href="https://www.coingecko.com/en/coins/'+_esc(coinId)+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--gold);text-decoration:none;border:1px solid rgba(245,194,74,.25);border-radius:6px;padding:5px 10px;">CoinGecko ↗</a>'
     +'</div>'
   +'</div>';
-  overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();if(_coinChart){_coinChart.destroy();_coinChart=null;}}});
+  overlay.addEventListener('click',function(e){if(e.target===overlay)_ccClose();});
   document.body.appendChild(overlay);
-  _loadCoinChartData();
-  _fetch1YSRForCoin(coinId);
+  _ccCards(coinId,sym,0);
+  _setCoinChartRange(365);
+  _ccReceipts(coinId).then(function(info){
+    if(!info||_coinChartCoinId!==coinId||!document.getElementById('cc-cards'))return;
+    _ccCards(coinId,sym,info.avg);
+    _loadCoinChartData(); // ξανασχεδίαση με τη γραμμή και τα σημεία
+  }).catch(function(e){console.warn('[coin-chart] transactions',e);});
 }
 
 function _setCoinChartRange(days){
@@ -4777,209 +4716,123 @@ function _setCoinChartRange(days){
   document.querySelectorAll('#coin-chart-tabs .ccrange').forEach(function(b){
     var active=parseInt(b.dataset.d)===days;
     b.style.background=active?'rgba(245,194,74,.15)':'none';
-    b.style.border=active?'1px solid rgba(245,194,74,.3)':'none';
-    b.style.color=active?'#f5c24a':'rgba(231,228,216,.5)';
-    b.style.fontWeight=active?'700':'';
+    b.style.borderColor=active?'rgba(245,194,74,.3)':'transparent';
+    b.style.color=active?'var(--gold)':'var(--muted)';
   });
   _loadCoinChartData();
 }
 
 async function _loadCoinChartData(){
   var canv=document.getElementById('coin-chart-canvas');
-  if(!canv||!_coinChartCoinId)return;
+  var coinId=_coinChartCoinId;
+  if(!canv||!coinId)return;
+  var seq=++_coinChartSeq,range=_coinChartRange;
   try{
-    var cutoff=new Date();cutoff.setDate(cutoff.getDate()-_coinChartRange);
-    var r=await fetch(_SB_URL+'/rest/v1/price_history_hourly?select=created_at,price_eur&coin_id=eq.'+_coinChartCoinId+'&created_at=gte.'+cutoff.toISOString()+'&order=created_at.asc&limit=10000',{headers:_SB_H,signal:AbortSignal.timeout(10000)});
+    var cutoff=new Date();cutoff.setDate(cutoff.getDate()-range);
+    var r=await fetch(_SB_URL+'/rest/v1/price_history_hourly?select=created_at,price_eur&coin_id=eq.'+coinId+'&created_at=gte.'+cutoff.toISOString()+'&order=created_at.asc&limit=10000',{headers:_SB_H,signal:AbortSignal.timeout(15000)});
     if(!r.ok){console.warn('[coin-chart] fetch failed',r.status);return;}
-    var rows=await r.json();
-    if(!rows||!rows.length){
-      var ctx=canv.getContext('2d');ctx.clearRect(0,0,canv.width,canv.height);
-      ctx.fillStyle='rgba(231,228,216,.4)';ctx.font='11px JetBrains Mono';ctx.textAlign='center';
-      ctx.fillText('No data for this range',canv.width/2,canv.height/2);
-      ['cc-low','cc-high','cc-change','cc-avg'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent='—';});
+    var rows=(await r.json()).filter(function(x){return parseFloat(x.price_eur)>0;});
+    if(seq!==_coinChartSeq||!document.body.contains(canv))return; // άλλαξε range ή έκλεισε
+    if(_coinChart){_coinChart.destroy();_coinChart=null;}
+    var $=function(id){return document.getElementById(id);};
+    if(!rows.length){
+      ['cc-change','cc-legend','cc-low','cc-high'].forEach(function(id){$(id).textContent='';});
+      $('cc-pos').style.display='none';
+      $('cc-postext').textContent=CC_T.noData;
       return;
     }
-    var labels=rows.map(function(row){
-      var dt=new Date(row.created_at);
-      if(_coinChartRange===1)return dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
-      if(_coinChartRange<=90)return dt.getDate()+'/'+(dt.getMonth()+1);
-      return (dt.getFullYear()%100)+'/'+(dt.getMonth()+1);
+    var times=rows.map(function(x){return new Date(x.created_at).getTime();});
+    var vals=rows.map(function(x){return parseFloat(x.price_eur);});
+    var labels=times.map(function(t){
+      var d=new Date(t);
+      if(range===1)return d.toLocaleTimeString(CC_T.locale,{hour:'2-digit',minute:'2-digit',hour12:false});
+      if(range<=90)return d.toLocaleDateString(CC_T.locale,{day:'numeric',month:'short'});
+      return d.toLocaleDateString(CC_T.locale,{month:'short'})+" ’"+(d.getFullYear()%100);
     });
-    var vals=rows.map(function(row){return parseFloat(row.price_eur)||null;});
-    var validVals=vals.filter(function(v){return v!=null&&!isNaN(v);});
-    var currentP=prices[_coinChartCoinId]||0;
-    var srLevels={resistance:[],support:[]};
-    if(validVals.length){
-      var lo=Math.min.apply(null,validVals),hi=Math.max.apply(null,validVals);
-      var sum=validVals.reduce(function(a,b){return a+b;},0);
-      var avg=sum/validVals.length;
-      var first=validVals[0],last=validVals[validVals.length-1];
-      var changePct=first>0?((last-first)/first*100):0;
-      document.getElementById('cc-low').textContent=_fmtP(lo);
-      document.getElementById('cc-high').textContent=_fmtP(hi);
-      var ccCh=document.getElementById('cc-change');
-      ccCh.textContent=(changePct>=0?'+':'')+_num(changePct,2)+'%';
-      ccCh.style.color=changePct>=0?'#7dd67d':'#ff5f6d';
-      document.getElementById('cc-avg').textContent=_fmtP(avg);
-      if(_coinChartRange===365){
-        srLevels=_computeSR(validVals,currentP||last);
-        _coinSRCache[_coinChartCoinId]=srLevels;
-      } else {
-        var cached=_coinSRCache[_coinChartCoinId];
-        if(cached){
-          var refP=currentP||last;
-          function _closestLevel(arr){
-            if(!arr||!arr.length)return null;
-            var best=arr[0],bestD=Math.abs(arr[0]-refP);
-            for(var i=1;i<arr.length;i++){
-              var d=Math.abs(arr[i]-refP);
-              if(d<bestD){best=arr[i];bestD=d;}
-            }
-            return best;
-          }
-          var rClose=_closestLevel(cached.resistance);
-          var sClose=_closestLevel(cached.support);
-          srLevels={
-            resistance:rClose!=null?[rClose]:[],
-            support:sClose!=null?[sClose]:[]
-          };
-        }
+    var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),first=vals[0];
+    var chg=(vals[vals.length-1]/first-1)*100;
+    $('cc-change').textContent=CC_T.period[range]+': '+_ccSigned(chg,2);
+    $('cc-change').style.color=chg>=0?'#7dd67d':'#ff5f6d';
+    var now=prices[coinId]||vals[vals.length-1];
+    var pos=hi>lo?Math.min(100,Math.max(0,(now-lo)/(hi-lo)*100)):50;
+    $('cc-low').textContent=CC_T.low+' '+_fmtP(lo);
+    $('cc-high').textContent=CC_T.high+' '+_fmtP(hi);
+    $('cc-pos').style.display='block';$('cc-pos').style.left=pos+'%';
+    $('cc-postext').textContent=CC_T.pos(_num(Math.max(0,(now/lo-1)*100),0));
+
+    // Λήψεις μέσα στο διάστημα → σημείο στην κοντινότερη τιμή
+    var info=_coinRecv[(_user&&_user.id)+':'+coinId]||{avg:0,list:[]};
+    var avg=info.avg,dots=vals.map(function(){return null;}),got={};
+    info.list.forEach(function(x){
+      if(x.t<times[0]||x.t>times[times.length-1]+3600000)return;
+      var a=0,b=times.length-1;
+      while(a<b){var m=(a+b)>>1;if(times[m]<x.t)a=m+1;else b=m;}
+      dots[a]=vals[a];got[a]=(got[a]||0)+x.amt;
+    });
+    var reg=coinReg[coinId]||{},sym=reg.sym||coinId.toUpperCase();
+    var ud=userdata[coinId]||{},held=(ud.staked||0)+(ud.liquid||0);
+    $('cc-legend').innerHTML=(avg>0?'<span style="color:#a99cff;">- - '+CC_T.avgLine+' '+_fmtP(avg)+'</span>':'')
+      +(Object.keys(got).length?'<span style="color:#2fd39a;">● '+CC_T.received+'</span>':'');
+    // Η γραμμή του μέσου όρου: μπαίνει στην κλίμακα μόνο στο 1Y και αν δεν απέχει υπερβολικά
+    var fit=avg>0&&range===365&&avg<=hi*2&&avg>=lo/2;
+    var cc=_chartColors();
+    var avgPlugin={id:'ccAvg',afterDatasetsDraw:function(chart){
+      if(!(avg>0))return;
+      var ctx=chart.ctx,area=chart.chartArea,y=chart.scales.y.getPixelForValue(avg);
+      var above=y<area.top,below=y>area.bottom;
+      ctx.save();
+      ctx.font="600 10px 'JetBrains Mono',monospace";ctx.fillStyle='#a99cff';ctx.textAlign='left';
+      if(!above&&!below){
+        ctx.strokeStyle='#a99cff';ctx.lineWidth=1.3;ctx.setLineDash([6,4]);
+        ctx.beginPath();ctx.moveTo(area.left,y);ctx.lineTo(area.right,y);ctx.stroke();
       }
-    }
-    var srBox=document.getElementById('coin-chart-sr');
-    var srContent=document.getElementById('coin-chart-sr-content');
-    if(_coinChartRange===365&&(srLevels.resistance.length||srLevels.support.length)){
-      srBox.style.display='block';
-      var refP=currentP||(validVals.length?validVals[validVals.length-1]:0);
-      var resHtml='<div><div style="font-size:9px;color:#ff5f6d;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Resistance</div><div style="display:flex;flex-direction:column;gap:3px;">';
-      srLevels.resistance.forEach(function(lv){
-        var pct=refP>0?((lv-refP)/refP*100):0;
-        resHtml+='<div style="font-size:11px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;">'+_fmtP(lv)+' <span style="color:var(--muted);font-size:9px;">'+(pct>=0?'+':'')+_num(pct,0)+'%</span></div>';
-      });
-      if(!srLevels.resistance.length)resHtml+='<div style="font-size:11px;color:var(--muted);">—</div>';
-      resHtml+='</div></div>';
-      var supHtml='<div><div style="font-size:9px;color:#7dd67d;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Support</div><div style="display:flex;flex-direction:column;gap:3px;">';
-      srLevels.support.forEach(function(lv){
-        var pct=refP>0?((lv-refP)/refP*100):0;
-        supHtml+='<div style="font-size:11px;color:var(--text);font-family:\'JetBrains Mono\',monospace;font-weight:600;">'+_fmtP(lv)+' <span style="color:var(--muted);font-size:9px;">'+_num(pct,0)+'%</span></div>';
-      });
-      if(!srLevels.support.length)supHtml+='<div style="font-size:11px;color:var(--muted);">—</div>';
-      supHtml+='</div></div>';
-      srContent.innerHTML=resHtml+supHtml;
-    }else{
-      srBox.style.display='none';
-    }
-    if(_coinChart&&typeof _coinChart.destroy==='function'){_coinChart.destroy();_coinChart=null;}
-    var srPlugin={
-      id:'srLines',
-      afterDatasetsDraw:function(chart){
-        var levels=chart.options.plugins.srLines||{resistance:[],support:[]};
-        if(!levels.resistance.length&&!levels.support.length)return;
-        var ctx=chart.ctx,ya=chart.scales.y,xa=chart.scales.x;
-        if(!ya||!xa)return;
-        var isYearly=_coinChartRange===365;
-        var lineOp=isYearly?.45:.30;
-        var textOpR=isYearly?.7:.50;
-        var textOpS=isYearly?.7:.50;
-        ctx.save();
-        function drawTag(text,y,color){
-          ctx.font="500 8px 'JetBrains Mono',monospace";
-          ctx.fillStyle=color;
-          ctx.textAlign='left';
-          ctx.textBaseline='middle';
-          ctx.fillText(text,xa.right+4,y);
-        }
-        ctx.setLineDash([6,4]);ctx.lineWidth=1.2;
-        levels.resistance.forEach(function(lv){
-          var y=ya.getPixelForValue(lv);
-          if(y<ya.top||y>ya.bottom)return;
-          ctx.setLineDash([6,4]);
-          ctx.strokeStyle='rgba(255,95,109,'+lineOp+')';
-          ctx.beginPath();ctx.moveTo(xa.left,y);ctx.lineTo(xa.right,y);ctx.stroke();
-          ctx.setLineDash([]);
-          drawTag(_fmtP(lv),y,'rgba(255,95,109,'+textOpR+')');
-        });
-        levels.support.forEach(function(lv){
-          var y=ya.getPixelForValue(lv);
-          if(y<ya.top||y>ya.bottom)return;
-          ctx.setLineDash([6,4]);
-          ctx.strokeStyle='rgba(125,214,125,'+lineOp+')';
-          ctx.beginPath();ctx.moveTo(xa.left,y);ctx.lineTo(xa.right,y);ctx.stroke();
-          ctx.setLineDash([]);
-          drawTag(_fmtP(lv),y,'rgba(125,214,125,'+textOpS+')');
-        });
-        ctx.restore();
-      }
-    };
+      var ty=above?area.top+11:(below?area.bottom-6:(y-5<area.top+10?y+13:y-5));
+      ctx.fillText(CC_T.avgShort+' '+_fmtP(avg)+(above?' ↑':(below?' ↓':'')),area.left+6,ty);
+      ctx.restore();
+    }};
+    var near=Math.ceil(vals.length/150);
     _coinChart=new Chart(canv,{
       type:'line',
-      plugins:[srPlugin],
-      data:{labels:labels,datasets:[{
-        data:vals,
-        borderColor:_chartColors().gold,
-        borderWidth:2.5,
-        tension:.4,
-        fill:'origin',
-        spanGaps:true,
-        backgroundColor:function(ctx){
-          var chart=ctx.chart;var{ctx:cx,chartArea}=chart;
-          if(!chartArea)return null;
-          var cc=_chartColors();
-          var g=cx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
-          g.addColorStop(0,cc.gradTop);
-          g.addColorStop(0.5,cc.gradMid);
-          g.addColorStop(1,cc.gradBot);
-          return g;
-        },
-        pointRadius:0,
-        pointHoverRadius:5,
-        pointHoverBackgroundColor:_chartColors().gold
-      }]},
+      plugins:[avgPlugin],
+      data:{labels:labels,datasets:[
+        {data:dots,showLine:false,pointRadius:5,pointHoverRadius:6,pointBackgroundColor:'#2fd39a',pointBorderColor:'rgba(0,0,0,.5)',pointBorderWidth:2,order:0},
+        {data:vals,borderColor:cc.gold,borderWidth:2,tension:.3,fill:'origin',pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:cc.gold,order:1,
+          backgroundColor:function(c){
+            var a=c.chart.chartArea;if(!a)return null;
+            var g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);
+            g.addColorStop(0,cc.gradTop);g.addColorStop(0.5,cc.gradMid);g.addColorStop(1,cc.gradBot);
+            return g;
+          }}
+      ]},
       options:{
-        responsive:true,maintainAspectRatio:false,
-        animation:{duration:600,easing:'easeOutQuart'},
+        responsive:true,maintainAspectRatio:false,animation:{duration:400},
         interaction:{mode:'index',intersect:false},
-        plugins:{
-          srLines:srLevels,
-          legend:{display:false},
-          tooltip:{
-            backgroundColor:_chartColors().tooltipBg,
-            titleColor:_chartColors().gold,
-            bodyColor:_chartColors().text,
-            borderColor:_chartColors().goldBorder,
-            borderWidth:1,padding:10,
-            titleFont:{family:'JetBrains Mono',size:10,weight:'600'},
-            bodyFont:{family:'JetBrains Mono',size:11},
-            callbacks:{label:function(ctx){var v=ctx.parsed.y;if(v==null)return null;return _fmtP(v);}}
-          }
-        },
-        layout:{padding:{left:0,right:2,top:5,bottom:0}},
-        scales:{
-          x:{
-            grid:{color:_chartColors().grid},
-            ticks:{
-              color:_chartColors().muted,
-              font:{size:9,family:'JetBrains Mono'},
-              maxTicksLimit:(function(){var isMobile=window.innerWidth<=860;if(_coinChartRange===1)return isMobile?4:6;if(_coinChartRange<=7)return isMobile?5:7;if(_coinChartRange<=30)return isMobile?5:8;if(_coinChartRange<=90)return isMobile?4:6;return isMobile?5:8;})(),
-              autoSkip:true,maxRotation:0,align:'inner'
+        plugins:{legend:{display:false},tooltip:{
+          filter:function(i){return i.datasetIndex===1;},displayColors:false,
+          backgroundColor:cc.tooltipBg,titleColor:cc.gold,bodyColor:cc.text,borderColor:cc.goldBorder,borderWidth:1,padding:10,
+          titleFont:{family:'JetBrains Mono',size:10,weight:'600'},bodyFont:{family:'JetBrains Mono',size:11},
+          callbacks:{
+            title:function(it){return it.length?new Date(times[it[0].dataIndex]).toLocaleString(CC_T.locale,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'';},
+            label:function(c){
+              var i=c.dataIndex,v=c.parsed.y,out=[CC_T.price+' '+_fmtP(v)];
+              if(held>0&&v*held>0.01)out.push(CC_T.thenWorth+' '+_fmtExact(v*held));
+              var sum=0;for(var k=i-near;k<=i+near;k++)sum+=got[k]||0;
+              if(sum>0)out.push('● '+CC_T.youGot+' '+_num(sum,2)+' '+sym);
+              return out;
             }
-          },
-          y:{
-            grid:{color:_chartColors().grid},
-            ticks:{
-              color:_chartColors().muted,
-              font:{size:9,family:'JetBrains Mono'},
-              callback:function(v){var isMobile=window.innerWidth<=860;if(isMobile&&v>=1000)return (v%1000===0)?(v/1000)+'k':_num((v/1000),1)+'k';return _fmtP(v);},
-              maxTicksLimit:5,
-              padding:2
-            },
-            position:'right'
           }
+        }},
+        layout:{padding:{top:6,right:2}},
+        scales:{
+          x:{grid:{color:cc.grid},ticks:{color:cc.muted,font:{size:9,family:'JetBrains Mono'},maxTicksLimit:window.innerWidth<=860?5:9,autoSkip:true,maxRotation:0,align:'inner'}},
+          y:{position:'right',suggestedMin:fit?avg*0.95:undefined,suggestedMax:fit?avg*1.05:undefined,
+            grid:{color:cc.grid},ticks:{color:cc.muted,font:{size:9,family:'JetBrains Mono'},maxTicksLimit:5,padding:2,callback:function(v){return _fmtP(v);}}}
         }
       }
     });
   }catch(e){console.warn('[coin-chart] error',e);}
 }
+
 
 async function _doLogout(){
   try{await _sb.auth.signOut();}catch(e){}
