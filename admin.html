@@ -89,23 +89,65 @@ function run(btn,promise,okText){btn.disabled=true;promise.then(function(){toast
 function label(t){var d=document.createElement('div');d.className='label';d.textContent=t;return d;}
 function copy(t){navigator.clipboard.writeText(t).then(function(){toast('Αντιγράφηκε');},function(){prompt('Αντέγραψε:',t);});}
 
+// ── κάρτα χρήστη ──
+function userCard(u){
+  var me=u.uid===ADMIN||u.id===ADMIN, left=u._on?Math.ceil((new Date(u.expires_at)-Date.now())/86400000):0;
+  var st=u._on?(left<7?badge('ΛΗΓΕΙ ΣΕ '+left+' ΗΜ.','y'):badge('ΕΝΕΡΓΗ','g')):(u.expires_at?badge('ΕΛΗΞΕ','r'):badge('ΧΩΡΙΣ','m'));
+  var info=u._on?'Λήγει '+date(u.expires_at)+' · '+left+' μέρες':(u.expires_at?'Έληξε '+date(u.expires_at):'Δεν είχε ποτέ συνδρομή');
+  var c=card('<div class="row"><b>'+esc(u.name)+(me?' (εσύ)':'')+'</b>'+st+'</div>'
+    +'<div class="sub">'+esc(u.email||'χωρίς email')+(u.last_sign_in?' · σύνδεση '+ago(u.last_sign_in):'')+(u.pin_locked?' · <span class="r">PIN κλειδωμένο</span>':'')+'</div>'
+    +'<div class="sub">'+info+'</div>'
+    +'<div class="btns"><button data-m="1">+1 μήνας</button><button data-m="3">+3 μήνες</button><button data-m="12">+1 έτος</button>'
+    +(u._on?'<button data-stop class="red">Διακοπή</button>':'')+'<button data-more class="last">Περισσότερα ▾</button></div>'
+    +'<div data-box hidden><div class="btns">'
+    +(u.has_login?'<button data-email>Αλλαγή email</button><button data-pass>Email για νέο κωδικό</button>':'')
+    +(u.pin_set?'<button data-pin>Reset PIN</button>':'')+(u.pin_locked?'<button data-unlock>Ξεκλείδωμα PIN</button>':'')
+    +(me?'':'<button data-del class="red last">Διαγραφή χρήστη</button>')+'</div><div data-extra></div></div>');
+  var extra=c.querySelector('[data-extra]');
+  on(c,'[data-more]',function(){var x=c.querySelector('[data-box]');x.hidden=!x.hidden;});
+  on(c,'[data-m]',function(b){if(confirm(b.textContent+' στον '+u.name+';'))run(b,rpc('admin_grant_sub',{p_user:u.uid,p_months:+b.dataset.m}),'Η συνδρομή ανανεώθηκε');});
+  on(c,'[data-stop]',function(b){if(confirm('Διακοπή συνδρομής για '+u.name+';'+(me?'\nΕίναι ο ΔΙΚΟΣ σου λογαριασμός!':'')))run(b,rpc('admin_stop_sub',{p_user:u.uid}),'Η συνδρομή διακόπηκε');});
+  on(c,'[data-email]',function(b){
+    var v=(prompt('Νέο email για τον '+u.name+':',u.email||'')||'').trim();
+    if(v&&v!==u.email&&confirm('Αλλαγή email σε '+v+';\nΘα συνδέεται πλέον με αυτό.'))run(b,rpc('gg_admin_set_email',{p_id:u.id,p_email:v}),'Το email άλλαξε');
+  });
+  on(c,'[data-pass]',function(b){
+    if(!confirm('Να σταλεί στο '+u.email+' email για νέο κωδικό;'))return;
+    run(b,sb.auth.resetPasswordForEmail(u.email,{redirectTo:SITE+'login.html'}).then(function(r){if(r.error)throw new Error(r.error.message);}),'Στάλθηκε το email');
+  });
+  on(c,'[data-pin]',function(b){if(confirm('Reset PIN για '+u.name+';\nΘα ορίσει νέο στην επόμενη σύνδεση.'))run(b,rpc('gg_admin_pin',{p_id:u.id,p_reset:true}),'Το PIN μηδενίστηκε');});
+  on(c,'[data-unlock]',function(b){run(b,rpc('gg_admin_pin',{p_id:u.id,p_reset:false}),'Ξεκλειδώθηκε');});
+  on(c,'[data-del]',function(b){
+    b.disabled=true; extra.innerHTML='<div class="sub">Μετράω τι θα σβηστεί…</div>';
+    rpc('gg_admin_user_data',{p_id:u.id}).then(function(d){
+      var list=Object.keys(d||{}).map(function(k){return esc(k)+': '+d[k];}).join(' · ')||'κανένα δεδομένο, μόνο ο λογαριασμός';
+      extra.innerHTML='<div style="border:1px solid rgba(255,95,109,.4);border-radius:10px;padding:11px;margin-top:10px">'
+        +'<b class="r">Οριστική διαγραφή. Δεν αναιρείται.</b><div class="sub">Θα σβηστούν: '+list+'</div>'
+        +'<label>Για επιβεβαίωση γράψε: <b style="color:var(--text)">'+esc(u.name)+'</b><input data-conf autocomplete="off" autocapitalize="off"></label>'
+        +'<div class="btns"><button data-go class="red" disabled>Διαγραφή για πάντα</button><button data-no class="last">Άκυρο</button></div></div>';
+      var inp=extra.querySelector('[data-conf]'), go=extra.querySelector('[data-go]');
+      inp.oninput=function(){go.disabled=inp.value!==u.name;};
+      extra.querySelector('[data-no]').onclick=function(){extra.innerHTML='';b.disabled=false;};
+      go.onclick=function(){
+        go.disabled=true;
+        rpc('gg_admin_delete_user',{p_id:u.id,p_confirm:inp.value}).then(function(){
+          // η φωτογραφία προφίλ είναι στο Storage: προσπάθεια να σβηστεί κι αυτή
+          return sb.storage.from('avatars').remove([u.id+'.jpg',u.uid+'.jpg']).catch(function(){});
+        }).then(function(){toast('Ο χρήστης διαγράφηκε');show(tab);})
+          .catch(function(e){go.disabled=false;toast('Δεν έγινε: '+e.message);});
+      };
+    }).catch(function(e){extra.innerHTML='';b.disabled=false;toast('Δεν έγινε: '+e.message);});
+  });
+  return c;
+}
+
 var VIEWS={
   users:function(){
-    return rpc('admin_list_subs').then(function(rows){
+    return rpc('gg_admin_users').then(function(rows){
       var f=document.createDocumentFragment(), act=0;
       rows.forEach(function(u){u._on=!!(u.expires_at&&new Date(u.expires_at)>new Date());if(u._on)act++;});
       f.appendChild(label(act+' ενεργοί από '+rows.length+' χρήστες'));
-      rows.forEach(function(u){
-        var left=u._on?Math.ceil((new Date(u.expires_at)-Date.now())/86400000):0, name=u.name||String(u.user_id).slice(0,8);
-        var st=u._on?(left<7?badge('ΛΗΓΕΙ ΣΕ '+left+' ΗΜ.','y'):badge('ΕΝΕΡΓΗ','g')):(u.expires_at?badge('ΕΛΗΞΕ','r'):badge('ΧΩΡΙΣ','m'));
-        var info=u._on?'Λήγει '+date(u.expires_at)+' · '+left+' μέρες':(u.expires_at?'Έληξε '+date(u.expires_at):'Δεν είχε ποτέ συνδρομή');
-        var c=card('<div class="row"><b>'+esc(name)+(u.user_id===ADMIN?' (εσύ)':'')+'</b>'+st+'</div><div class="sub">'+info+'</div>'
-          +'<div class="btns"><button data-m="1">+1 μήνας</button><button data-m="3">+3 μήνες</button><button data-m="12">+1 έτος</button>'
-          +(u._on?'<button data-stop class="red last">Διακοπή</button>':'')+'</div>');
-        on(c,'[data-m]',function(b){if(confirm(b.textContent+' στον '+name+';'))run(b,rpc('admin_grant_sub',{p_user:u.user_id,p_months:+b.dataset.m}),'Η συνδρομή ανανεώθηκε');});
-        on(c,'[data-stop]',function(b){if(confirm('Διακοπή συνδρομής για '+name+';'+(u.user_id===ADMIN?'\nΕίναι ο ΔΙΚΟΣ σου λογαριασμός!':'')))run(b,rpc('admin_stop_sub',{p_user:u.user_id}),'Η συνδρομή διακόπηκε');});
-        f.appendChild(c);
-      });
+      rows.forEach(function(u){f.appendChild(userCard(u));});
       return f;
     });
   },
