@@ -1431,6 +1431,11 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 #gg-foot.plain .ft-txt{height:58px;}
 @media (max-width:767px){#gg-foot .ft-l{left:4px;opacity:.6;}#gg-foot .ft-r{right:4px;opacity:.6;}#gg-foot{font-size:10px;}}
 </style>
+<style id="gg-side-css">
+#gg-side{flex:1 0 0;min-height:0;margin:0 8px;border-radius:14px;overflow:hidden;border:1px solid var(--border);position:relative;pointer-events:none;}
+#gg-side svg{display:block;position:absolute;left:0;top:0;}
+@media (max-width:1023px){#gg-side{display:none;}}
+</style>
 </head>
 <body>
 <!-- ═══ GGWALL LOADING SCREEN ═══ -->
@@ -2784,8 +2789,53 @@ function _footerApply(){
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
+// ── Διαστημικό banner στην αριστερή στήλη (αλλάζει με την εποχή) ──
+function _sideSvg(H,season){
+  var seed=7, rnd=function(a,b){seed=(seed*16807)%2147483647;return a+(seed-1)/2147483646*(b-a);};
+  var o='';
+  for(var i=0;i<Math.round(H/5);i++) o+='<circle cx="'+rnd(4,196).toFixed(1)+'" cy="'+rnd(4,H-4).toFixed(1)+'" r="'+[.6,.8,1,1.4][i%4]+'" fill="#dfe6f7" opacity="'+rnd(.25,.85).toFixed(2)+'"/>';
+  var sky=H-240;                       // ελεύθερος ουρανός πάνω από τον αστροναύτη
+  o+='<ellipse cx="48" cy="'+sky*.28+'" rx="90" ry="60" fill="#6d4bd1" opacity=".10"/><ellipse cx="160" cy="'+sky*.75+'" rx="80" ry="90" fill="#2f7fd0" opacity=".08"/>';
+  var py=Math.max(46,sky*.17);
+  o+='<g transform="translate(62 '+py+')"><circle r="27" fill="#c25fe8"/><path d="M-22-12q22 10 46 2" stroke="#e3a4f5" stroke-width="4" fill="none" opacity=".6"/><ellipse rx="46" ry="10" fill="none" stroke="#e8c4f7" stroke-width="2.5" transform="rotate(-18)" opacity=".8"/></g>';
+  if(sky>170) o+='<g transform="translate(158 '+sky*.42+')"><circle r="15" fill="#4f8ef7"/><circle cx="-6" cy="-5" r="4" fill="#9cc0ff"/></g><circle cx="30" cy="'+sky*.55+'" r="9" fill="#f0826a"/>';
+  o+='<circle cx="172" cy="'+sky*.1+'" r="6" fill="#c9a96a"/>';
+  if(sky>210) o+='<g transform="translate(116 '+sky*.7+') rotate(32)"><path d="M0-42C16-24 16 8 11 24H-11C-16 8-16-24 0-42Z" fill="#e9eef8"/><path d="M0-42C8-34 11-28 12-22H-12C-11-28-8-34 0-42Z" fill="#d9454e"/><circle cy="-6" r="7" fill="#6fd3ff" stroke="#3a4560" stroke-width="2.5"/><path d="M-11 8L-23 30L-11 24ZM11 8L23 30L11 24Z" fill="#d9454e"/><path d="M-8 24Q0 66 8 24Z" fill="#ffae2b"/><path d="M-4 24Q0 46 4 24Z" fill="#fff1b8"/></g>';
+  // Φεγγάρι, αστροναύτης και σημαία — πάντα στο κάτω μέρος
+  o+='<g transform="translate(0 '+(H-640)+')">';
+  o+='<circle cx="100" cy="650" r="136" fill="#8b93b0"/><g fill="#737b99"><circle cx="50" cy="566" r="12"/><circle cx="146" cy="580" r="17"/><circle cx="96" cy="610" r="9"/><circle cx="178" cy="622" r="8"/></g>';
+  o+='<g transform="translate(86 474)"><rect x="-22" y="-2" width="10" height="30" rx="5" fill="#aab4cc"/><rect x="-16" y="-4" width="32" height="40" rx="13" fill="#eef2fb"/><rect x="-13" y="30" width="11" height="18" rx="5" fill="#dfe5f2"/><rect x="2" y="30" width="11" height="18" rx="5" fill="#dfe5f2"/><path d="M14 6q16-2 18-20" stroke="#eef2fb" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M-14 8q-12 8-10 18" stroke="#eef2fb" stroke-width="9" stroke-linecap="round" fill="none"/><circle cy="-22" r="21" fill="#eef2fb"/><ellipse cy="-21" rx="15" ry="13" fill="#1d2744"/><path d="M-9-27q6-6 14-3" stroke="#8fd0ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="-7" y="6" width="14" height="10" rx="2" fill="#f5c24a"/>';
+  var scarf=function(c){return '<path d="M-15-4q15 9 30 0" stroke="'+c+'" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 0l7 18" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';};
+  if(season==='xmas') o+='<path d="M-18-36Q-2-62 22-48Q14-46 16-36Z" fill="#d9353d"/><path d="M-19-35q18-9 36 0" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="24" cy="-47" r="5" fill="#fff"/>';
+  if(season==='winter') o+='<path d="M-18-35Q-16-58 0-58T18-35Z" fill="#3f6fc7"/><path d="M-19-35q19-8 38 0" stroke="#8fb4f0" stroke-width="6" stroke-linecap="round" fill="none"/><circle cy="-60" r="6" fill="#eef2fb"/>'+scarf('#d9454e');
+  if(season==='spring') [[-17,-34,'#e98ab0'],[-9,-41,'#f5d04a'],[1,-44,'#d9454e'],[11,-41,'#c9b8f0'],[18,-34,'#e98ab0']].forEach(function(f){o+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="5.5" fill="'+f[2]+'"/><circle cx="'+f[0]+'" cy="'+f[1]+'" r="1.8" fill="#fff6c8"/>';});
+  if(season==='summer') o+='<ellipse cy="-39" rx="29" ry="6" fill="#e0b25a"/><path d="M-15-40Q-13-58 0-58T15-40Z" fill="#edc56e"/><path d="M-14-44h28" stroke="#d9454e" stroke-width="4"/><g fill="#0b0d14" stroke="#f5c24a" stroke-width="1.5"><rect x="-13" y="-26" width="11" height="8" rx="3"/><rect x="2" y="-26" width="11" height="8" rx="3"/><path d="M-2-23h4"/></g>';
+  if(season==='autumn') o+=scarf('#d9822b')+'<path d="M32-52l5 9 9-2-5 8 5 5-9 1-2 9-4-8-9 1 5-7-4-7 8 2z" fill="#d9822b"/><path d="M-44-20l4 6 7-1-4 6 3 4-6 1-2 6-3-6-6 0 3-5-3-5 6 1z" fill="#b5482f"/>';
+  if(season==='easter') o+='<ellipse cx="33" cy="-20" rx="8" ry="10" fill="#b81f28"/><ellipse cx="30" cy="-24" rx="2" ry="3.5" fill="#ff9a8a"/>';
+  if(season==='halloween') o+='<path d="M-14-40L2-72Q6-62 16-62L12-40Z" fill="#4b2d63"/><ellipse cy="-39" rx="26" ry="6" fill="#4b2d63"/><path d="M-13-44h26" stroke="#ee8a2c" stroke-width="4"/>';
+  o+='</g>';
+  if(season==='halloween') o+='<ellipse cx="42" cy="522" rx="17" ry="14" fill="#d4701f"/><ellipse cx="42" cy="522" rx="8" ry="14" fill="#ee8a2c"/><path d="M42 508v-6" stroke="#4f7a35" stroke-width="3"/><path d="M33 519l4-5 4 5zM44 519l4-5 4 5zM33 526q9 8 18 0z" fill="#ffd45a"/>';
+  o+='<path d="M140 540v-62" stroke="#dfe5f2" stroke-width="3"/><path d="M141 478h40l-8 13 8 13h-40z" fill="#f5c24a"/><text x="157" y="495" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#14161f">GG</text></g>';
+  return o;
+}
+function _sideApply(){
+  var sb=document.getElementById('sidebar'); if(!sb) return;
+  var box=document.getElementById('gg-side');
+  if(!box){
+    box=document.createElement('div');box.id='gg-side';box.setAttribute('aria-hidden','true');sb.appendChild(box);
+    if(window.ResizeObserver) new ResizeObserver(function(){ _sideApply(); }).observe(box);
+  }
+  var w=box.clientWidth, h=box.clientHeight;
+  var H=w?Math.round(200*h/w):0;
+  // Σε χαμηλή οθόνη δεν χωράει: κρύβεται το σχέδιο
+  if(H<290){box.innerHTML='';box.style.borderColor='transparent';box.style.background='none';return;}
+  box.style.borderColor='';box.style.background='linear-gradient(#090a14,#171a33)';
+  var season=_isXmas()?'xmas':_seasonName();
+  box.innerHTML='<svg viewBox="0 0 200 '+H+'" width="'+w+'" height="'+h+'">'+_sideSvg(H,season)+'</svg>';
+}
 function _applyDeco(card){
   _footerApply();
+  _sideApply();
   card = card || document.getElementById('hero-card');
   if(!card) return;
   var old = card.querySelector('#hero-xmas');
