@@ -1943,7 +1943,7 @@ function _openVersionModal(){
      tagline:"Από BTC/ETH σε 10 chains. Stack overflow incoming.",
      entries:[
        {icon:"🌌", title:"Cosmos Hub, Osmosis, Juno",   body:"Validators, rewards, unbondings, proposals. Το πλήρες πακέτο."},
-       {icon:"☁",  title:"Akash, Celestia, Stargaze",   body:"Επιπλέον chains για ολόκληρο το ecosystem."},
+       {icon:"☁",  title:"Celestia",   body:"Επιπλέον chains για ολόκληρο το ecosystem."},
        {icon:"🗳", title:"Governance unified",          body:"Όλες οι προτάσεις από όλα τα chains σε μία view."},
        {icon:"⚙",  title:"Supabase backend",            body:"Edge functions, postgres, RLS. Επιτέλους σοβαρή υποδομή."}
      ]},
@@ -2219,12 +2219,6 @@ const COSMOS_CHAINS=[
   {id:"dymension",name:"Dymension",sym:"DYM",prefix:"dym",denom:"adym",dec:18,ep:["https://rest.cosmos.directory/dymension","https://dymension-rest.publicnode.com","https://rest.dymension.xyz"],evm_chain:true},
   {id:"saga-2",name:"Saga",sym:"SAGA",prefix:"saga",denom:"uusaga",dec:6,ep:["https://rest.cosmos.directory/saga"]},
   {id:"celestia",name:"Celestia",sym:"TIA",prefix:"celestia",denom:"utia",dec:6,ep:["https://rest.cosmos.directory/celestia"]},
-  {id:"stargaze",name:"Stargaze",sym:"STARS",prefix:"stars",denom:"ustars",dec:6,ep:["https://rest.cosmos.directory/stargaze"]},
-  {id:"akash-network",name:"Akash",sym:"AKT",prefix:"akash",denom:"uakt",dec:6,ep:["https://rest.cosmos.directory/akash"]},
-  {id:"secret",name:"Secret",sym:"SCRT",prefix:"secret",denom:"uscrt",dec:6,ep:["https://secretnetwork-api.lavenderfive.com"],cors_risk:true},
-  {id:"injective-protocol",name:"Injective",sym:"INJ",prefix:"inj",denom:"inj",dec:18,ep:["https://injective-api.polkachu.com"],evm_chain:true},
-  {id:"kava",name:"Kava",sym:"KAVA",prefix:"kava",denom:"ukava",dec:6,ep:["https://rest.cosmos.directory/kava"]},
-  {id:"evmos",name:"Evmos",sym:"EVMOS",prefix:"evmos",denom:"aevmos",dec:18,ep:["https://rest.cosmos.directory/evmos"]},
 ];
 const coinReg={};
 COSMOS_CHAINS.forEach(c=>{coinReg[c.id]=Object.assign({},c,{chain:"cosmos"});});
@@ -4305,13 +4299,9 @@ var _IBC_DERIVE_CHAINS=[
   {id:"juno-network",    prefix:"juno",     sym:"JUNO"},
   {id:"saga-2",          prefix:"saga",     sym:"SAGA"},
   {id:"celestia",        prefix:"celestia", sym:"TIA"},
-  {id:"stargaze",        prefix:"stars",    sym:"STARS"},
-  {id:"akash-network",   prefix:"akash",    sym:"AKT"},
-  {id:"secret",          prefix:"secret",   sym:"SCRT"},
-  {id:"kava",            prefix:"kava",     sym:"KAVA"},
 ];
 // EVM chains need manual entry (different key derivation)
-var _EVM_CHAINS_NOTE=["dymension (dym1...)","injective-protocol (inj1...)","evmos (evmos1...)"];
+var _EVM_CHAINS_NOTE=["dymension (dym1...)"];
 
 var _derivedAddrs=null; // preview buffer
 var _derivedSelections={}; // {chainPrefix: bool} — true if selected
@@ -4323,7 +4313,7 @@ function _shortAddrIdx(a){
 }
 
 function _chainIconChar(prefix){
-  return ({osmo:'O',juno:'J',saga:'S',celestia:'T',stars:'★',akash:'A',secret:'⊗',kava:'K'})[prefix] || '?';
+  return ({osmo:'O',juno:'J',saga:'S',celestia:'T'})[prefix] || '?';
 }
 
 async function _autoDeriveChains(){
