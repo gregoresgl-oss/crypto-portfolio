@@ -2163,6 +2163,8 @@ const KNOWN_LOGOS={"bitcoin":"https://assets.coingecko.com/coins/images/1/small/
 Object.assign(LOGO_CACHE,KNOWN_LOGOS);
 // only plain https links: token logos come from outside and go into the page
 function _safeUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'()<>\\`]+$/.test(u)?u:null;}
+// χρωματιστός κύκλος πίσω από τα λογότυπα με διαφανές φόντο (όπως στο Markets)
+function _coinBg(id){var C={BTC:"#f7931a",ATOM:"#818cf8",OSMO:"#ff6fd8",JUNO:"#ff414b",ADA:"#0d9de8",SAGA:"#2dd4bf",DYM:"#c9a27e",TIA:"#a855f7"};var sym=(coinReg[id]&&coinReg[id].sym)||String(id).toUpperCase();return C[sym]||"transparent";}
 function logoUrl(id){
   // Check discovered tokens first
   var disc=_discoveredTokens.find(function(t){return t.cg_id===id;});
@@ -3277,7 +3279,7 @@ function _wgtSummary(total,liquid,staked,delta24h){
 // Allocation + top assets in one card
 function _asLogo(id,sym){
   var logo=logoUrl(id);
-  return logo?'<img class="as-logo" src="'+logo+'" alt="">':'<span class="as-logo">'+_esc(sym.slice(0,2))+'</span>';
+  return logo?'<img class="as-logo" style="background:'+_coinBg(id)+'" src="'+logo+'" alt="">':'<span class="as-logo">'+_esc(sym.slice(0,2))+'</span>';
 }
 function _wgtAssets(){
   var el=document.createElement("div");el.className="card as-card";el.id="alloc-card";
@@ -3357,7 +3359,7 @@ function _buildStakingRows(){
   var head='<div class="stk-grid stk-h"><span></span>'+P.map(function(p){return '<span>'+p[0]+'</span>';}).join('')+'</div>';
   return head+list.map(function(s){
     var logo=logoUrl(s.id);
-    var img=logo?'<img class="stk-logo" src="'+logo+'" alt="">':'<span class="stk-logo">'+s.sym.slice(0,2)+'</span>';
+    var img=logo?'<img class="stk-logo" style="background:'+_coinBg(s.id)+'" src="'+logo+'" alt="">':'<span class="stk-logo">'+s.sym.slice(0,2)+'</span>';
     return '<div class="stk-grid stk-row" style="--c:'+_stkColor(s.sym)+'">'
       +'<div class="stk-coin">'+img+'<div><div><b style="font-size:13px;">'+s.sym+'</b><span class="stk-apr">APR '+Number(s.apr).toLocaleString('el-GR')+'%</span></div><div class="stk-sub">'+_fmtC(s.staked,s.sym)+' staked</div></div></div>'
       +P.map(function(p){
@@ -4942,7 +4944,7 @@ function _showUnbondDetail(){
         return '<div class="ubt-item"><div class="ubt-dot"></div>'
           +'<div class="ubt-when"><b>'+date+'</b><span>'+T.inDays(days)+'</span></div>'
           +'<div class="ubt-card">'
-            +'<div class="ubt-logo">'+(logo?'<img src="'+logo+'" alt="">':sym.slice(0,2))+'</div>'
+            +'<div class="ubt-logo">'+(logo?'<img style="background:'+_coinBg(u.chain_id)+'" src="'+logo+'" alt="">':sym.slice(0,2))+'</div>'
             +'<div class="ubt-mid"><div class="ubt-amt">'+parseFloat(u.amount||0).toLocaleString(T.locale,{maximumFractionDigits:2})+' '+sym+'</div>'
             +'<div class="ubt-sub" title="'+_esc(u.validator||"")+'">'+_esc(moniker)+(addr?' · '+_esc(addr):'')+'</div></div>'
             +(eur>0?'<div class="ubt-eur">'+_fmt(eur)+'</div>':'')
@@ -5054,7 +5056,7 @@ function _showCoinChart(coinId){
   var sym=reg.sym||coinId.toUpperCase();
   var name=reg.name||coinId;
   var logo=logoUrl(coinId);
-  var avHtml=logo?('<img src="'+logo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">'):('<span class="coin-avatar-fb" style="font-size:14px;">'+sym.slice(0,2)+'</span>');
+  var avHtml=logo?('<img src="'+logo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:'+_coinBg(coinId)+';">'):('<span class="coin-avatar-fb" style="font-size:14px;">'+sym.slice(0,2)+'</span>');
   var price=prices[coinId]||0;
   var ch=changes[coinId]||0;
   var ud=userdata[coinId]||{};
