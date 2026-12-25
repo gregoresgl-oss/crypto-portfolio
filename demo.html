@@ -3070,8 +3070,7 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
 
 function _wgtChart(){
   var el=document.createElement("div");el.className="card";
-  el.innerHTML='<div class="card-head" style="justify-content:space-between;">'
-    +'<div class="ph-stats" id="ph-stats"></div>'
+  el.innerHTML='<div class="card-head" style="justify-content:flex-end;">'
     +'<div class="period-tabs" id="ph-tabs">'
     +[1,7,30,60,90,365].map(d=>'<button class="ptab'+(d===_phDays?" active":"")+'" onclick="_setPhDays('+(d)+')">'+(d===1?"1D":d===7?"7D":d===30?"30D":d===60?"2M":d===90?"3M":"1Y")+'</button>').join("")
     +'</div></div>'
@@ -3686,12 +3685,48 @@ function _phDraw(canv,labels,vals,days){
   var good=(css.getPropertyValue('--green')||'#7dd67d').trim(),bad=(css.getPropertyValue('--red')||'#ff5f6d').trim();
   var hi=Math.max.apply(null,vals),lo=Math.min.apply(null,vals);
   var eur=function(v){return _num(Math.round(v),0)+'€';};
-  var money=function(t){return '<span class="gg-money'+(_privacyMode?' is-blurred':'')+'">'+t+'</span>';};
-  var box=document.getElementById('ph-stats');
-  var chg=(diff>=0?'+':'-')+eur(Math.abs(diff))+'<i><s> · </s>'+(diff>=0?'+':'-')+_num(Math.abs(pct),1)+'%</i>';
-  if(box)box.innerHTML='<div class="ph-mm"><div><small>CHANGE</small><b style="color:'+(up?good:bad)+'">'+money(chg)+'</b></div>'+'</div>';
   var font='700 10px "JetBrains Mono",monospace';
   var marks={id:'phMarks',
+    beforeDatasetsDraw:function(ch){
+      var c=ch.ctx,a=ch.chartArea,X=ch.scales.x,Y=ch.scales.y,el=false;
+      try{el=localStorage.getItem('gg-lang')==='el';}catch(e){}
+      var n=vals.length,P=vals.map(function(v,i){return {x:X.getPixelForValue(i),y:Y.getPixelForValue(v)};});
+      var big=(diff>=0?'+':'-')+_num(Math.abs(pct),1)+'%';
+      var per=days===1?'24h':days===365?(el?'1 χρόνος':'1 year'):days===60?(el?'2 μήνες':'2 months'):days===90?(el?'3 μήνες':'3 months'):days+(el?' ημέρες':' days');
+      var sub=(_privacyMode?'••••':(diff>=0?'+':'-')+eur(Math.abs(diff)))+' · '+per;
+      var F='"JetBrains Mono",monospace';
+      // πλαίσια των ετικετών high / low, για να μη πέσουμε πάνω τους
+      var tags=[];
+      if(hi>lo){[[hi,-13],[lo,15]].forEach(function(m){var p=P[vals.indexOf(m[0])];var x=Math.min(a.right-60,Math.max(a.left+60,p.x));tags.push([x-62,p.y+m[1]-8,x+62,p.y+m[1]+8]);});}
+      var top=Math.max(44,Math.min(64,(a.right-a.left)/9)),best=null;
+      c.save();
+      for(var size=top;size>=22&&!best;size-=6){
+        var sm=Math.max(10,Math.round(size*.23));
+        c.font='800 '+size+'px '+F;var w=c.measureText(big).width;
+        c.font='700 '+sm+'px '+F;w=Math.max(w,c.measureText(sub).width);
+        var h=size*.8+sm+10;
+        for(var cx=a.left+w/2+6;cx<=a.right-w/2-6;cx+=12){
+          var l=cx-w/2-10,r=cx+w/2+10,mn=1e9,mx=-1e9;
+          for(var i=0;i<n-1;i++){
+            var p=P[i],q=P[i+1];if(q.x<l||p.x>r)continue;
+            [Math.max(l,p.x),Math.min(r,q.x)].forEach(function(x){var y=p.y+(q.y-p.y)*((x-p.x)/((q.x-p.x)||1));mn=Math.min(mn,y);mx=Math.max(mx,y);});
+          }
+          [[a.top,mn],[mx,a.bottom]].forEach(function(g){
+            if(g[1]-g[0]<h+14)return;
+            var cy=(g[0]+g[1])/2;
+            if(tags.some(function(t){return cx-w/2<t[2]&&cx+w/2>t[0]&&cy-h/2<t[3]&&cy+h/2>t[1];}))return;
+            var score=Math.min(g[1]-g[0]-h,70)-Math.abs(cx-(a.left+a.right)/2)*.12;
+            if(!best||score>best.score)best={score:score,x:cx,y:cy,h:h,size:size,sm:sm};
+          });
+        }
+      }
+      if(best){
+        c.textAlign='center';c.textBaseline='top';c.fillStyle=col;
+        c.globalAlpha=.3;c.font='800 '+best.size+'px '+F;c.fillText(big,best.x,best.y-best.h/2);
+        c.globalAlpha=.65;c.font='700 '+best.sm+'px '+F;c.fillText(sub,best.x,best.y-best.h/2+best.size*.8+10);
+      }
+      c.restore();
+    },
     afterDatasetsDraw:function(ch){
       var c=ch.ctx,a=ch.chartArea,pts=ch.getDatasetMeta(0).data;if(!pts.length)return;
       c.save();c.font=font;c.textBaseline='middle';
