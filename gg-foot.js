@@ -81,19 +81,44 @@ function _seasonName(){
 }
 if(DEMO) _FOOT_MSG={xmas:'Happy holidays 🎄',winter:'Enjoy the winter ⛄',spring:'Happy spring 🌸',summer:'Enjoy the summer ⛵',autumn:'Happy autumn 🍂',easter:'Happy Easter 🥚',halloween:'Happy Halloween 🎃'};
 var st=document.createElement('style'); st.textContent="\n#gg-foot{margin:24px 0 0;flex-shrink:0;position:relative;height:84px;border:1px solid var(--border,var(--hair));border-radius:14px;overflow:hidden;font:500 11px \"JetBrains Mono\",monospace;color:var(--muted);}\n#gg-foot svg{position:absolute;pointer-events:none;}\n#gg-foot .ft-bg{left:0;bottom:0;width:100%;height:100%;}\n#gg-foot .ft-l{left:22px;bottom:4px;}\n#gg-foot .ft-r{right:22px;bottom:4px;}\n#gg-foot i{position:absolute;border-radius:50%;pointer-events:none;}\n#gg-foot .ft-txt{position:relative;height:66px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;text-align:center;padding:0 8px;}\n#gg-foot .ft-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}\n#gg-foot .ft-logo{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;}\n#gg-foot .ft-logo b{width:6px;height:6px;border-radius:50%;background:var(--gold);}\n#gg-foot .ft-name{font-weight:700;letter-spacing:3px;font-size:12px;color:var(--gold);}\n#gg-foot .ft-msg{color:var(--text);opacity:.85;}\n#gg-foot.plain{height:auto;}\n#gg-foot.plain .ft-txt{height:58px;}\n@media (max-width:767px){#gg-foot .ft-l{left:4px;opacity:.6;}#gg-foot .ft-r{right:4px;opacity:.6;}#gg-foot{font-size:10px;}}\n";
+/* το footer κλείνει τη σελίδα: μπαίνει στο τέλος του body, από άκρη σε άκρη, και πάντα στο κάτω μέρος */
+var LAYOUT='#gg-foot{border:0!important;border-radius:0!important;height:120px;background:linear-gradient(180deg,transparent,rgba(140,150,175,.10));} #gg-foot .ft-txt{height:80px;} #gg-foot .ft-l,#gg-foot .ft-r{bottom:9px;} #gg-foot.plain{height:auto;} #gg-foot.plain .ft-txt{height:64px;} #gg-foot{width:auto;flex-shrink:0;} html body #app,html body .app,html body .shell{min-height:0!important;} html body .app{padding-bottom:16px!important;} @media (min-width:1500px){html body main>*{max-width:1900px!important;}html body .shell{max-width:1700px!important;}html body .app{max-width:1800px!important;}}';
+var lastMt=24;
+function fit(){
+  var f=document.getElementById('gg-foot'); if(!f) return;
+  var side=document.querySelector('#sidebar'), left=0;
+  if(side){var r=side.getBoundingClientRect(); if(r.width&&r.left<=0&&r.right<innerWidth/2) left=r.right;}
+  /* κενό κάτω από το footer μόνο όσο χρειάζεται για το κάτω μενού του κινητού */
+  var embedded=document.documentElement.classList.contains('gg-embed');
+  if(embedded&&innerWidth<768) document.body.style.removeProperty('padding-bottom');
+  else{
+    var nav=document.querySelector('#bottom-nav, .bottom-nav');
+    var h=(nav&&!embedded&&getComputedStyle(nav).display!=='none')?nav.offsetHeight:0;
+    document.body.style.setProperty('padding-bottom',h+'px','important');
+  }
+  var top=f.getBoundingClientRect().top+window.scrollY-lastMt;
+  var pad=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
+  lastMt=Math.max(24,Math.floor(window.innerHeight-top-f.offsetHeight-pad));
+  f.style.margin=lastMt+'px 0 0 '+left+'px';
+}
 function apply(){
-  var host=document.getElementById('main');
-  if(!host){var a=document.querySelector('.ai-foot')||document.querySelector('.pagehead'); host=a&&a.parentElement;}
-  if(!host) return;
-  if(!st.parentNode) document.head.appendChild(st);
+  if(!st.parentNode){st.textContent+=LAYOUT;document.head.appendChild(st);}
   var f=document.getElementById('gg-foot');
-  if(!f){f=document.createElement('footer');f.id='gg-foot';host.appendChild(f);}
+  if(!f){
+    f=document.createElement('footer');f.id='gg-foot';document.body.appendChild(f);
+    window.addEventListener('resize',fit);
+    if(window.ResizeObserver){
+      var ro=new ResizeObserver(function(){requestAnimationFrame(fit);}); ro.observe(document.body);
+      [].forEach.call(document.body.children,function(el){ if(el!==f&&!/^(SCRIPT|STYLE)$/.test(el.tagName)) ro.observe(el); });
+    }
+  }
   var name=_isXmas()?'xmas':_seasonName();
   var msg=name&&_FOOT_MSG[name];
   f.className=msg?'ft-'+name:'plain';
   f.innerHTML=(msg?'<div aria-hidden="true">'+_footArt(name)+'</div>':'')
     +'<div class="ft-txt"><div class="ft-row"><span class="ft-logo"><b></b></span><span class="ft-name">GGWALL</span><span>v3.0</span>'+(msg?'<span>·</span><span class="ft-msg">'+msg+'</span>':'')+'</div>'
     +'<div class="ft-row"><span>'+(DEMO?'Demo data':'Τιμές: CoinGecko')+'</span><span>·</span><span>© '+new Date().getFullYear()+'</span></div></div>';
+  fit();
 }
 window.addEventListener('storage',function(e){if(e.key==='ggwall_deco_v2')apply();});
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply); else apply();

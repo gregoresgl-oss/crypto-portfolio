@@ -1354,6 +1354,15 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 #gg-foot.plain .ft-txt{height:58px;}
 @media (max-width:767px){#gg-foot{margin-bottom:56px;}}
 @media (max-width:767px){#gg-foot .ft-l{left:4px;opacity:.6;}#gg-foot .ft-r{right:4px;opacity:.6;}#gg-foot{font-size:10px;}}
+/* το footer κλείνει τη σελίδα */
+#gg-foot{border:0!important;border-radius:0!important;height:120px;background:linear-gradient(180deg,transparent,rgba(140,150,175,.10));}
+#gg-foot .ft-txt{height:80px;}
+#gg-foot .ft-l,#gg-foot .ft-r{bottom:9px;}
+#gg-foot.plain{height:auto;}
+#gg-foot.plain .ft-txt{height:64px;}
+#gg-foot{margin:auto -12px 0;}
+@media (min-width:768px){#main-col{padding-bottom:0!important;}}
+@media (max-width:767px){#gg-foot{margin:auto -10px 0;}}
 </style>
 <style id="gg-side-css">
 #gg-side{flex:1 0 0;min-height:0;margin:0 8px;border-radius:14px;overflow:hidden;border:1px solid var(--border);position:relative;pointer-events:none;}
