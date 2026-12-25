@@ -119,6 +119,12 @@
   function adminTab(){
     var s=session(), tabs=document.querySelector('.up-tabs'), body=document.querySelector('.up-body');
     if(!s||s.uid!==ADMIN||!tabs||!body||document.getElementById('ut-subs')) return;
+    var prof=document.getElementById('ut-profile');
+    if(prof&&!document.getElementById('gg-adm-link')){
+      var link=document.createElement('a'); link.id='gg-adm-link'; link.href='admin.html'; link.textContent='🛠 Admin panel';
+      link.style.cssText='display:block;text-align:center;text-decoration:none;margin-bottom:12px;padding:12px;border-radius:11px;font-size:13px;font-weight:700;background:rgba(245,194,74,.12);border:1px solid rgba(245,194,74,.45);color:#c9932a';
+      prof.insertBefore(link,prof.firstChild);
+    }
     var btn=document.createElement('button'); btn.type='button'; btn.className='up-tab'; btn.innerHTML='&#11088; Συνδρομές';
     var pane=document.createElement('div'); pane.className='up-content'; pane.id='ut-subs';
     btn.onclick=function(){ window.switchUpTab('subs'); btn.classList.add('active'); list(pane); };

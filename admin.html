@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>GGWALL Admin</title>
+<link rel="icon" href="icon192.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#07080c;--card:#0d0f16;--line:rgba(255,255,255,.09);--text:#e9e7de;--muted:#8b8f9e;--gold:#f5c24a;--green:#3ecf6b;--red:#ff5f6d;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:14px}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+h1{font:700 15px var(--mono);letter-spacing:3px;color:var(--gold)}
+a{color:var(--muted);text-decoration:none;font-size:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.tabs button{font-size:12px;padding:10px 4px;color:var(--muted)}
+.tabs button.on{border-color:rgba(245,194,74,.5);background:rgba(245,194,74,.1);color:var(--gold)}
+.gold{background:var(--gold);border-color:var(--gold);color:#1b1406;font-weight:700}
+.red{color:var(--red);border-color:rgba(255,95,109,.4)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:9px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btns button{font:600 11px var(--mono);padding:7px 10px}
+.btns .last{margin-left:auto}
+.sub{font:400 11px var(--mono);color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.badge{font:700 10px var(--mono);border:1px solid;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.g{color:var(--green)}.y{color:var(--gold)}.r{color:var(--red)}.m{color:var(--muted)}
+.label{font:600 10px var(--mono);letter-spacing:2px;color:var(--muted);margin:16px 2px 8px;text-transform:uppercase}
+input,textarea,select{width:100%;background:#07080c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:5px}
+label{display:block;font-size:12px;color:var(--muted);margin-top:10px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.big{font:700 22px var(--mono);margin-top:6px}
+.bar{height:6px;background:#1b1e28;border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#161926;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13px;display:none;max-width:92vw;z-index:5}
+#login{max-width:340px;margin:12vh auto 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>GGWALL · ADMIN</h1><div><a href="index.html">← Site</a> &nbsp; <a href="#" id="out" hidden>Αποσύνδεση</a></div></header>
+
+  <form id="login" class="card" hidden>
+    <b>Σύνδεση διαχειριστή</b>
+    <label>Email<input type="email" id="email" autocomplete="username" required></label>
+    <label>Κωδικός<input type="password" id="pass" autocomplete="current-password" required></label>
+    <div class="sub r" id="lerr"></div>
+    <button class="gold" style="width:100%;margin-top:14px">Είσοδος</button>
+  </form>
+
+  <main id="app" hidden>
+    <nav class="tabs">
+      <button type="button" data-t="users">👥 Χρήστες</button>
+      <button type="button" data-t="inv">✉️ Προσκλήσεις</button>
+      <button type="button" data-t="health">❤️ Υγεία</button>
+      <button type="button" data-t="maint">🔧 Συντήρηση</button>
+    </nav>
+    <section id="view"></section>
+  </main>
+</div>
+<div id="msg"></div>
+
+<script>
+var SB_URL='https://rzrxulubttnjtxziodib.supabase.co';
+var SB_KEY='sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';   // δημόσιο κλειδί, το ίδιο με το site
+var ADMIN='9474f255-3aeb-43e1-a90d-9e62fc39010b';
+var SITE='https://gregoresgl-oss.github.io/crypto-portfolio/';
+var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+var tab='users', seq=0;
+
+function $(id){return document.getElementById(id);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function date(v){return new Date(v).toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function time(v){return new Date(v).toLocaleString('el-GR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function ago(v){var m=Math.round((Date.now()-new Date(v))/60000);if(m<1)return 'μόλις τώρα';if(m<60)return 'πριν '+m+' λεπτά';if(m<1440)return 'πριν '+Math.round(m/60)+' ώρες';return 'πριν '+Math.round(m/1440)+' μέρες';}
+function toast(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(function(){m.style.display='none';},3500);}
+function rpc(name,args){return sb.rpc(name,args||{}).then(function(r){if(r.error)throw new Error(r.error.message);return r.data;});}
+function badge(t,c){return '<span class="badge '+c+'">'+t+'</span>';}
+function card(html){var d=document.createElement('div');d.className='card';d.innerHTML=html;return d;}
+function on(el,sel,fn){el.querySelectorAll(sel).forEach(function(b){b.onclick=function(){fn(b);};});}
+function run(btn,promise,okText){btn.disabled=true;promise.then(function(){toast(okText);show(tab);}).catch(function(e){btn.disabled=false;toast('Δεν έγινε: '+e.message);});}
+function label(t){var d=document.createElement('div');d.className='label';d.textContent=t;return d;}
+function copy(t){navigator.clipboard.writeText(t).then(function(){toast('Αντιγράφηκε');},function(){prompt('Αντέγραψε:',t);});}
+
+var VIEWS={
+  users:function(){
+    return rpc('admin_list_subs').then(function(rows){
+      var f=document.createDocumentFragment(), act=0;
+      rows.forEach(function(u){u._on=!!(u.expires_at&&new Date(u.expires_at)>new Date());if(u._on)act++;});
+      f.appendChild(label(act+' ενεργοί από '+rows.length+' χρήστες'));
+      rows.forEach(function(u){
+        var left=u._on?Math.ceil((new Date(u.expires_at)-Date.now())/86400000):0, name=u.name||String(u.user_id).slice(0,8);
+        var st=u._on?(left<7?badge('ΛΗΓΕΙ ΣΕ '+left+' ΗΜ.','y'):badge('ΕΝΕΡΓΗ','g')):(u.expires_at?badge('ΕΛΗΞΕ','r'):badge('ΧΩΡΙΣ','m'));
+        var info=u._on?'Λήγει '+date(u.expires_at)+' · '+left+' μέρες':(u.expires_at?'Έληξε '+date(u.expires_at):'Δεν είχε ποτέ συνδρομή');
+        var c=card('<div class="row"><b>'+esc(name)+(u.user_id===ADMIN?' (εσύ)':'')+'</b>'+st+'</div><div class="sub">'+info+'</div>'
+          +'<div class="btns"><button data-m="1">+1 μήνας</button><button data-m="3">+3 μήνες</button><button data-m="12">+1 έτος</button>'
+          +(u._on?'<button data-stop class="red last">Διακοπή</button>':'')+'</div>');
+        on(c,'[data-m]',function(b){if(confirm(b.textContent+' στον '+name+';'))run(b,rpc('admin_grant_sub',{p_user:u.user_id,p_months:+b.dataset.m}),'Η συνδρομή ανανεώθηκε');});
+        on(c,'[data-stop]',function(b){if(confirm('Διακοπή συνδρομής για '+name+';'+(u.user_id===ADMIN?'\nΕίναι ο ΔΙΚΟΣ σου λογαριασμός!':'')))run(b,rpc('admin_stop_sub',{p_user:u.user_id}),'Η συνδρομή διακόπηκε');});
+        f.appendChild(c);
+      });
+      return f;
+    });
+  },
+
+  inv:function(){
+    return rpc('admin_invites').then(function(rows){
+      var f=document.createDocumentFragment();
+      var form=card('<b>Νέα πρόσκληση</b><div class="three"><label>Πόσες χρήσεις<input type="number" id="iu" value="1" min="1"></label>'
+        +'<label>Λήγει σε (μέρες, 0 = ποτέ)<input type="number" id="id" value="7" min="0"></label></div>'
+        +'<label>Σημείωση (για ποιον είναι)<input id="in" maxlength="80"></label>'
+        +'<button type="button" class="gold" data-new style="width:100%;margin-top:12px">Δημιουργία κωδικού</button>');
+      on(form,'[data-new]',function(b){
+        var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r=crypto.getRandomValues(new Uint32Array(6)), code='GGWALL-';
+        r.forEach(function(x){code+=a[x%a.length];});
+        run(b,rpc('admin_invite_create',{p_code:code,p_uses:+form.querySelector('#iu').value||1,p_days:+form.querySelector('#id').value||0,p_note:form.querySelector('#in').value.trim()}),'Έτοιμος ο κωδικός '+code);
+      });
+      f.appendChild(form);
+      f.appendChild(label('Κωδικοί ('+rows.length+')'));
+      rows.forEach(function(i){
+        var expired=i.expires_at&&new Date(i.expires_at)<new Date(), used=i.uses_count>=i.uses_max;
+        var st=!i.active?badge('ΚΛΕΙΣΤΗ','m'):expired?badge('ΕΛΗΞΕ','r'):used?badge('ΧΡΗΣΙΜΟΠΟΙΗΘΗΚΕ','m'):badge('ΕΝΕΡΓΗ','g');
+        var c=card('<div class="row"><b style="font-family:var(--mono)" class="y">'+esc(i.code)+'</b>'+st+'</div>'
+          +'<div class="sub">'+(i.uses_count||0)+'/'+i.uses_max+' χρήσεις · '+(i.expires_at?'λήγει '+date(i.expires_at):'χωρίς λήξη')+(i.note?' · '+esc(i.note):'')+'</div>'
+          +'<div class="btns"><button data-copy>Αντιγραφή μηνύματος</button><button data-tog>'+(i.active?'Κλείσιμο':'Άνοιγμα')+'</button><button data-del class="red last">Διαγραφή</button></div>');
+        on(c,'[data-copy]',function(){copy('Πρόσκληση για το GGWALL:\n1. Άνοιξε '+SITE+'login.html\n2. Πάτα "I have an invitation code"\n3. Βάλε τον κωδικό: '+i.code);});
+        on(c,'[data-tog]',function(b){run(b,rpc('admin_invite_set',{p_code:i.code,p_active:!i.active}),'Έγινε');});
+        on(c,'[data-del]',function(b){if(confirm('Διαγραφή του '+i.code+';'))run(b,rpc('admin_invite_delete',{p_code:i.code}),'Διαγράφηκε');});
+        f.appendChild(c);
+      });
+      var n=card('<div class="sub" style="margin:0">Ο νέος χρήστης, αφού γραφτεί, θέλει και συνδρομή από την καρτέλα «Χρήστες».</div>');
+      f.appendChild(n);
+      return f;
+    });
+  },
+
+  health:function(){
+    return rpc('admin_health').then(function(h){
+      var f=document.createDocumentFragment(), crons=h.crons||[];
+      var mb=h.db_bytes/1048576, stale=!h.last_price||(Date.now()-new Date(h.last_price))>30*60000;
+      var bad=crons.filter(function(c){return c.active&&(c.status==='failed'||c.fails>0);}).length;
+      var g=document.createElement('div');g.className='three';
+      g.appendChild(card('<div class="sub">Τελευταία τιμή</div><div class="big '+(stale?'r':'g')+'">'+(h.last_price?ago(h.last_price):'—')+'</div>'));
+      g.appendChild(card('<div class="sub">Βάση (όριο 500 MB)</div><div class="big '+(mb>400?'r':'')+'">'+mb.toFixed(0)+' MB</div><div class="bar"><i style="width:'+Math.min(100,mb/5)+'%"></i></div>'));
+      g.appendChild(card('<div class="sub">Αυτόματες εργασίες</div><div class="big '+(bad?'r':'g')+'">'+(bad?bad+' με σφάλμα':'όλα καλά')+'</div>'));
+      f.appendChild(g);
+      f.appendChild(label('Αυτόματες εργασίες · σφάλματα 24ώρου'));
+      crons.forEach(function(c){
+        var st=!c.active?badge('ΑΝΕΝΕΡΓΗ','m'):c.status==='failed'?badge('ΑΠΕΤΥΧΕ','r'):c.fails>0?badge(c.fails+' ΣΦΑΛΜ.','y'):c.status?badge('OK','g'):badge('ΔΕΝ ΕΤΡΕΞΕ','m');
+        f.appendChild(card('<div class="row"><b>'+esc(c.name||'(χωρίς όνομα)')+'</b>'+st+'</div><div class="sub">'+esc(c.schedule)+(c.last_run?' · τελευταία '+time(c.last_run):'')+'</div>'));
+      });
+      var note=card('<div class="sub" style="margin:0">Το OK σημαίνει ότι η βάση έστειλε την εντολή. Αν μια function αποτύχει μετά, φαίνεται στα Logs του Supabase.</div>');
+      f.appendChild(note);
+      return f;
+    });
+  },
+
+  maint:function(){
+    return rpc('admin_health').then(function(h){
+      var f=document.createDocumentFragment(), m=h.maintenance||{};
+      var active=!!m.maintenance_active&&(!m.estimated_end||new Date(m.estimated_end)>new Date());
+      var c=card('<div class="row"><b>Το site είναι</b>'+(active?badge('ΚΛΕΙΣΤΟ','r'):badge('ΑΝΟΙΧΤΟ','g'))+'</div>'
+        +(active&&m.estimated_end?'<div class="sub">Ανοίγει αυτόματα: '+time(m.estimated_end)+'</div>':'')
+        +(active?'<button type="button" class="gold" data-off style="width:100%;margin-top:12px">Άνοιγμα του site τώρα</button>'
+          :'<label>Για πόση ώρα<select id="mm"><option value="15">15 λεπτά</option><option value="30" selected>30 λεπτά</option><option value="60">1 ώρα</option><option value="180">3 ώρες</option><option value="720">12 ώρες</option></select></label>'
+           +'<label>Μήνυμα προς τους χρήστες (προαιρετικό)<textarea id="mt" rows="2" maxlength="200"></textarea></label>'
+           +'<button type="button" class="red" data-on style="width:100%;margin-top:12px">Κλείσιμο του site</button>'));
+      on(c,'[data-on]',function(b){if(confirm('Να κλείσει το site για όλους;'))run(b,rpc('admin_maintenance',{p_on:true,p_minutes:+c.querySelector('#mm').value,p_message:c.querySelector('#mt').value.trim()}),'Το site έκλεισε');});
+      on(c,'[data-off]',function(b){run(b,rpc('admin_maintenance',{p_on:false,p_minutes:null,p_message:null}),'Το site άνοιξε');});
+      f.appendChild(c);
+      f.appendChild(card('<div class="sub" style="margin:0">Αυτή η σελίδα μένει ανοιχτή και όσο το site είναι κλειστό, για να το ξανανοίξεις.</div>'));
+      return f;
+    });
+  }
+};
+
+function show(t){
+  tab=t; var my=++seq, view=$('view');
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
+  view.innerHTML='<div class="sub">Φόρτωση…</div>';
+  VIEWS[t]().then(function(node){if(my!==seq)return;view.innerHTML='';view.appendChild(node);})
+    .catch(function(e){if(my!==seq)return;view.innerHTML='';view.appendChild(card('<b class="r">Δεν φορτώθηκε</b><div class="sub">'+esc(e.message)+'</div>'));});
+}
+
+function screen(session){
+  var ok=!!session&&session.user.id===ADMIN;
+  $('app').hidden=!ok; $('login').hidden=ok; $('out').hidden=!session;
+  $('lerr').textContent=session&&!ok?'Αυτός ο λογαριασμός δεν είναι διαχειριστής.':'';
+  if(ok)show(tab); else $('view').innerHTML='';
+}
+
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){show(b.dataset.t);};});
+$('login').onsubmit=function(e){
+  e.preventDefault(); $('lerr').textContent='';
+  sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value}).then(function(r){
+    if(r.error){$('lerr').textContent='Λάθος email ή κωδικός.';return;}
+    $('pass').value=''; screen(r.data.session);
+  });
+};
+// η αποσύνδεση εδώ αφορά μόνο αυτή τη συσκευή (είναι η ίδια σύνδεση με το site)
+$('out').onclick=function(e){e.preventDefault();sb.auth.signOut({scope:'local'}).then(function(){screen(null);});};
+sb.auth.getSession().then(function(r){screen(r.data.session);});
+</script>
+</body>
+</html>
