@@ -1306,41 +1306,37 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
 
+/* ════════════════════════════════════════════════════════════════
+   GGWALL Loading — σκελετός σελίδας, χρυσή γραμμή και κάψουλα
+   ════════════════════════════════════════════════════════════════ */
 .gg-modal-loader{
-  position:fixed;inset:0;z-index:9999;
-  background:var(--modal-overlay);
-  backdrop-filter:blur(8px) saturate(140%);
-  -webkit-backdrop-filter:blur(8px) saturate(140%);
-  display:flex;align-items:center;justify-content:center;
-  transition:opacity .4s ease,visibility .4s ease;
+  position:fixed;z-index:9999;right:0;bottom:0;left:var(--sidebar-w);
+  top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));
+  background:var(--bg);
+  transition:opacity .35s ease,visibility .35s ease;
 }
 .gg-modal-loader.done{opacity:0;visibility:hidden;pointer-events:none;}
+.ggl-line{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:gglLine 8s cubic-bezier(.1,.7,.2,1) forwards;}
+.done .ggl-line{width:100%!important;animation:none;transition:width .2s;}
+@keyframes gglLine{0%{width:0}15%{width:45%}40%{width:72%}100%{width:94%}}
+.ggl-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--right-w);height:100%;overflow:hidden;}
+.ggl-main,.ggl-side{display:flex;flex-direction:column;gap:10px;padding:14px 12px;min-height:0;overflow:hidden;}
+.ggl-side{border-left:1px solid var(--border);padding:14px 10px;}
+.ggl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:170px;}
+.ggl-box{flex-shrink:0;border-radius:var(--radius);border:1px solid var(--border2);background:linear-gradient(100deg,var(--surface) 35%,var(--surface2) 50%,var(--surface) 65%);background-size:300% 100%;animation:gglShine 1.4s linear infinite;}
+@keyframes gglShine{from{background-position:100% 0}to{background-position:0 0}}
+.ggl-pill{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 18px 9px 12px;border-radius:30px;background:var(--surface);border:1px solid rgba(245,194,74,.4);box-shadow:0 8px 24px rgba(0,0,0,.25);}
+.ggl-orbit{width:20px;height:20px;border-radius:50%;border:1px solid rgba(245,194,74,.35);position:relative;animation:ggSpinCW 1s linear infinite;flex-shrink:0;}
+.ggl-orbit:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--gold);}
+.ggl-orbit:after{content:"";position:absolute;top:-3px;left:6px;width:6px;height:6px;border-radius:50%;background:var(--gold);}
+@media(max-width:1023px){.gg-modal-loader{left:52px;}.ggl-grid{grid-template-columns:minmax(0,1fr);}.ggl-side{display:none;}}
+@media(max-width:767px){.gg-modal-loader{left:0;}.ggl-two{grid-template-columns:1fr;}.ggl-pill{bottom:calc(96px + env(safe-area-inset-bottom,0px));}}
 
-.gg-modal-card{
-  background:var(--modal-card);
-  border:1px solid rgba(245,194,74,.15);
-  border-radius:18px;
-  padding:36px 44px;
-  display:flex;flex-direction:column;align-items:center;gap:18px;
-  box-shadow:0 12px 40px rgba(0,0,0,.4),0 0 60px rgba(245,194,74,.08);
-  min-width:240px;
-  max-width:90vw;
-  animation:ggPopIn .4s cubic-bezier(.34,1.56,.64,1);
-}
-@keyframes ggPopIn{
-  from{opacity:0;transform:scale(.85);}
-  to{opacity:1;transform:scale(1);}
-}
-@media(max-width:480px){
-  .gg-modal-card{padding:28px 32px;border-radius:14px;}
-  .gg-modal-orbit svg{width:100px;height:100px;}
-  .gg-modal-steps,.gg-modal-bar{width:180px !important;}
-}
-
-.gg-modal-orbit svg{display:block;}
-
+/* demo: πάνω από το «Exit demo» */
+.ggl-pill{bottom:80px;}
+@media(max-width:767px){.ggl-pill{bottom:calc(150px + env(safe-area-inset-bottom,0px));}}
 .gg-modal-status{text-align:center;}
-.gg-modal-steps{position:relative;height:14px;overflow:hidden;width:200px;}
+.gg-modal-steps{position:relative;height:14px;overflow:hidden;width:210px;}
 .gg-modal-steps span{
   position:absolute;left:0;right:0;
   font-family:"JetBrains Mono",monospace;
@@ -1358,21 +1354,6 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
   25%,100%{opacity:0;transform:translateY(-6px)}
 }
 
-.gg-modal-bar{
-  height:2px;background:var(--track-bg);
-  border-radius:2px;overflow:hidden;
-  width:200px;position:relative;
-}
-.gg-modal-bar::after{
-  content:"";position:absolute;left:0;top:0;bottom:0;
-  width:30%;
-  background:linear-gradient(90deg,transparent,#f5c24a,transparent);
-  animation:ggBarSlide 1.6s infinite linear;
-}
-@keyframes ggBarSlide{
-  0%{transform:translateX(-100%)}
-  100%{transform:translateX(400%)}
-}
 @keyframes ggSpinCW{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @keyframes ggSpinCCW{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 @keyframes ggPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.18);opacity:.3}}
@@ -1411,34 +1392,22 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
 </head>
 <body>
 
-<div class="gg-modal-loader" id="gg-loader">
-  <div class="gg-modal-card">
-    <div class="gg-modal-orbit">
-      <svg viewBox="0 0 200 200" width="120" height="120">
-        <defs>
-          <radialGradient id="ggHaloModal" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#f5c24a" stop-opacity="0.22"/>
-            <stop offset="70%" stop-color="#f5c24a" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="100" cy="100" r="90" fill="url(#ggHaloModal)"/>
-        <circle cx="100" cy="100" r="74" fill="none" stroke="#8a6a20" stroke-width="1" opacity="0.5"/>
-        <circle cx="100" cy="100" r="50" fill="none" stroke="#8a6a20" stroke-width="1" opacity="0.35"/>
-        <g style="transform-origin:100px 100px;animation:ggSpinCW 24s linear infinite">
-          <circle cx="174" cy="100" r="4.5" fill="#f5c24a"/>
-          <circle cx="174" cy="100" r="10" fill="#f5c24a" opacity="0.2"/>
-        </g>
-        <g style="transform-origin:100px 100px;animation:ggSpinCCW 16s linear infinite">
-          <circle cx="100" cy="50" r="3.5" fill="#6ee7f2"/>
-          <circle cx="100" cy="50" r="8" fill="#6ee7f2" opacity="0.2"/>
-        </g>
-        <g style="transform-origin:100px 100px;animation:ggSpinCW 10s linear infinite">
-          <circle cx="150" cy="100" r="2.5" fill="#e7e4d8"/>
-        </g>
-        <circle cx="100" cy="100" r="7" fill="#f5c24a"/>
-        <circle cx="100" cy="100" r="14" fill="none" stroke="#f5c24a" stroke-width="1" opacity="0.7" style="transform-origin:100px 100px;animation:ggPulse 3s ease-in-out infinite"/>
-      </svg>
+<div class="gg-modal-loader" id="gg-loader" role="status" aria-label="Loading">
+  <div class="ggl-line"></div>
+  <div class="ggl-grid">
+    <div class="ggl-main">
+      <div class="ggl-box" style="height:136px"></div>
+      <div class="ggl-box" style="height:34vh;min-height:220px"></div>
+      <div class="ggl-two"><div class="ggl-box"></div><div class="ggl-box"></div></div>
     </div>
+    <div class="ggl-side">
+      <div class="ggl-box" style="height:150px"></div>
+      <div class="ggl-box" style="height:220px"></div>
+      <div class="ggl-box" style="height:300px"></div>
+    </div>
+  </div>
+  <div class="ggl-pill">
+    <div class="ggl-orbit"></div>
     <div class="gg-modal-status">
       <div class="gg-modal-steps">
         <span>Connecting to RPC</span>
@@ -1447,7 +1416,6 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
         <span>Syncing prices</span>
       </div>
     </div>
-    <div class="gg-modal-bar"></div>
   </div>
 </div>
 
