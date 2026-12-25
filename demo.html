@@ -1053,6 +1053,10 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .ph-mm{display:flex;gap:22px;text-align:right;}
 .ph-mm small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);}
 .ph-mm b{font:700 14px "JetBrains Mono",monospace;color:var(--text);}
+.ph-mm i{font-style:normal;}.ph-mm s{text-decoration:none;}
+#ph-stats{margin:0;min-height:0;justify-content:flex-start;}#ph-stats .ph-mm{width:auto;text-align:left;}#ph-stats .ph-mm b{font-size:16px;}
+@media (max-width:600px){#ph-stats .ph-mm b{font-size:14px;}}
+@media (max-width:600px){.ph-mm i{display:block;font-size:11px;}.ph-mm i s{display:none;}}
 @media (max-width:600px){.ph-now b{font-size:20px;}.ph-mm{width:100%;justify-content:space-between;text-align:left;gap:8px;}}
 .stk-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.2fr;gap:12px;align-items:center;}
 .stk-h{padding:0 14px 2px 17px;font-size:9px;letter-spacing:2px;color:var(--muted);text-align:right;}
@@ -3066,11 +3070,11 @@ function _wgtHero(total,delta24h,pct24h,liquid,rewards){
 
 function _wgtChart(){
   var el=document.createElement("div");el.className="card";
-  el.innerHTML='<div class="card-head" style="justify-content:flex-end;">'
+  el.innerHTML='<div class="card-head" style="justify-content:space-between;">'
+    +'<div class="ph-stats" id="ph-stats"></div>'
     +'<div class="period-tabs" id="ph-tabs">'
     +[1,7,30,60,90,365].map(d=>'<button class="ptab'+(d===_phDays?" active":"")+'" onclick="_setPhDays('+(d)+')">'+(d===1?"1D":d===7?"7D":d===30?"30D":d===60?"2M":d===90?"3M":"1Y")+'</button>').join("")
     +'</div></div>'
-    +'<div class="ph-stats" id="ph-stats"></div>'
     +'<div style="height:250px;position:relative;"><canvas id="ph-chart" style="width:100%;height:100%;"></canvas>'
     +'<div id="ph-spin" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);">Loading...</div></div>'
     ;
@@ -3684,14 +3688,10 @@ function _phDraw(canv,labels,vals,days){
   var eur=function(v){return _num(Math.round(v),0)+'€';};
   var money=function(t){return '<span class="gg-money'+(_privacyMode?' is-blurred':'')+'">'+t+'</span>';};
   var box=document.getElementById('ph-stats');
-  if(box)box.innerHTML='<div class="ph-mm">'+[['HIGH',hi],['LOW',lo],['RANGE',hi-lo]].map(function(s){return '<div><small>'+s[0]+'</small><b>'+money(eur(s[1]))+'</b></div>';}).join('')+'</div>';
+  var chg=(diff>=0?'+':'-')+eur(Math.abs(diff))+'<i><s> · </s>'+(diff>=0?'+':'-')+_num(Math.abs(pct),1)+'%</i>';
+  if(box)box.innerHTML='<div class="ph-mm"><div><small>CHANGE</small><b style="color:'+(up?good:bad)+'">'+money(chg)+'</b></div>'+'</div>';
   var font='700 10px "JetBrains Mono",monospace';
   var marks={id:'phMarks',
-    beforeDatasetsDraw:function(ch){
-      var c=ch.ctx,a=ch.chartArea,y=ch.scales.y.getPixelForValue(base);
-      if(y<a.top||y>a.bottom)return;
-      c.save();c.strokeStyle=cc.muted;c.globalAlpha=.6;c.setLineDash([4,5]);c.lineWidth=1;c.beginPath();c.moveTo(a.left,y);c.lineTo(a.right,y);c.stroke();c.setLineDash([]);c.globalAlpha=.9;c.fillStyle=cc.muted;c.font=font;c.fillText(days===1?'24h ago':'start',a.left+4,y-6);c.restore();
-    },
     afterDatasetsDraw:function(ch){
       var c=ch.ctx,a=ch.chartArea,pts=ch.getDatasetMeta(0).data;if(!pts.length)return;
       c.save();c.font=font;c.textBaseline='middle';
