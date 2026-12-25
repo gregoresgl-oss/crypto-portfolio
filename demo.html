@@ -2623,34 +2623,96 @@ function _footerApply(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 // ── Διαστημικό banner στην αριστερή στήλη (αλλάζει με την εποχή) ──
-function _sideSvg(H,season){
-  var seed=7, rnd=function(a,b){seed=(seed*16807)%2147483647;return a+(seed-1)/2147483646*(b-a);};
-  var o='';
-  for(var i=0;i<Math.round(H/5);i++) o+='<circle cx="'+rnd(4,196).toFixed(1)+'" cy="'+rnd(4,H-4).toFixed(1)+'" r="'+[.6,.8,1,1.4][i%4]+'" fill="#dfe6f7" opacity="'+rnd(.25,.85).toFixed(2)+'"/>';
-  var sky=H-240;                       // ελεύθερος ουρανός πάνω από τον αστροναύτη
-  o+='<ellipse cx="48" cy="'+sky*.28+'" rx="90" ry="60" fill="#6d4bd1" opacity=".10"/><ellipse cx="160" cy="'+sky*.75+'" rx="80" ry="90" fill="#2f7fd0" opacity=".08"/>';
-  var py=Math.max(46,sky*.17);
-  o+='<g transform="translate(62 '+py+')"><circle r="27" fill="#c25fe8"/><path d="M-22-12q22 10 46 2" stroke="#e3a4f5" stroke-width="4" fill="none" opacity=".6"/><ellipse rx="46" ry="10" fill="none" stroke="#e8c4f7" stroke-width="2.5" transform="rotate(-18)" opacity=".8"/></g>';
-  if(sky>170) o+='<g transform="translate(158 '+sky*.42+')"><circle r="15" fill="#4f8ef7"/><circle cx="-6" cy="-5" r="4" fill="#9cc0ff"/></g><circle cx="30" cy="'+sky*.55+'" r="9" fill="#f0826a"/>';
-  o+='<circle cx="172" cy="'+sky*.1+'" r="6" fill="#c9a96a"/>';
-  if(sky>210) o+='<g transform="translate(116 '+sky*.7+') rotate(32)"><path d="M0-42C16-24 16 8 11 24H-11C-16 8-16-24 0-42Z" fill="#e9eef8"/><path d="M0-42C8-34 11-28 12-22H-12C-11-28-8-34 0-42Z" fill="#d9454e"/><circle cy="-6" r="7" fill="#6fd3ff" stroke="#3a4560" stroke-width="2.5"/><path d="M-11 8L-23 30L-11 24ZM11 8L23 30L11 24Z" fill="#d9454e"/><path d="M-8 24Q0 66 8 24Z" fill="#ffae2b"/><path d="M-4 24Q0 46 4 24Z" fill="#fff1b8"/></g>';
-  // Φεγγάρι, αστροναύτης και σημαία — πάντα στο κάτω μέρος
+// variant 0: διαστημόπλοιο + άτομο, variant 1: δορυφόρος + σήμα
+function _sideSvg(H,variant){
+  var craft=variant?'sat':'ship', flag=variant?'badge':'atom';
+  var seed=7,rnd=function(a,b){seed=(seed*16807)%2147483647;return a+(seed-1)/2147483646*(b-a);};
+  function f(n){return n.toFixed(1);}
+  var defs='',o='',uid=0;
+  function rg(cx,cy,r,stops){var id='sdg'+(uid++);defs+='<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'+stops.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'" stop-opacity="'+(s[2]==null?1:s[2])+'"/>';}).join('')+'</radialGradient>';return 'url(#'+id+')';}
+  function lg(x2,y2,stops){var id='sdg'+(uid++);defs+='<linearGradient id="'+id+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'">'+stops.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>';}).join('')+'</linearGradient>';return 'url(#'+id+')';}
+  for(var i=0;i<H/4;i++){var X=rnd(3,197),Y=rnd(3,H-3),m=rnd(0,1);o+='<circle cx="'+f(X)+'" cy="'+f(Y)+'" r="'+f(.4+m*m*1.1)+'" fill="'+['#fff','#cfe0ff','#ffe6c4'][i%3]+'" opacity="'+f(.25+m*.65)+'"/>';
+    if(i%23===5)o+='<path d="M'+f(X-4)+' '+f(Y)+'h8M'+f(X)+' '+f(Y-4)+'v8" stroke="#dfe9ff" stroke-width=".5" opacity=".6"/>';}
+  var sky=H-250;
+  // ── πλανήτες ──
+  function planet(cx,cy,r,cols,bands,ring,craters){
+    var id='sdc'+(uid++);defs+='<clipPath id="'+id+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/></clipPath>';
+    o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*1.35)+'" fill="'+rg(.5,.5,.5,[[.68,cols[0],.35],[1,cols[0],0]])+'"/>';
+    var back='',front='';
+    if(ring){[[1.95,3.2,.35],[1.72,4,.8],[1.5,2,.5]].forEach(function(k){var rx=r*k[0],ry=r*k[0]*.25,st=' fill="none" stroke="'+ring+'" stroke-width="'+(k[1]*r/28)+'" opacity="'+k[2]+'"';
+      back+='<path d="M'+(cx-rx)+' '+cy+'A'+rx+' '+ry+' 0 0 1 '+(cx+rx)+' '+cy+'"'+st+'/>';front+='<path d="M'+(cx-rx)+' '+cy+'A'+rx+' '+ry+' 0 0 0 '+(cx+rx)+' '+cy+'"'+st+'/>';});
+      o+='<g transform="rotate(-17 '+cx+' '+cy+')">'+back+'</g>';}
+    o+='<g clip-path="url(#'+id+')"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+cols[0]+'"/><g transform="rotate(-17 '+cx+' '+cy+')">';
+    for(var i=0;i<bands;i++){var y=cy-r+(i+.5)*2*r/bands+rnd(-2,2);o+='<path d="M'+(cx-r*1.2)+' '+f(y)+'q'+f(r*.6)+' '+f(rnd(-4,4))+' '+f(r*1.2)+' 0t'+f(r*1.2)+' 0" fill="none" stroke="'+cols[1+i%2]+'" stroke-width="'+f(rnd(.6,1.6)*r/bands*1.2)+'" opacity="'+f(rnd(.35,.8))+'"/>';}
+    o+='</g>';
+    for(var j=0;j<craters;j++){var a=rnd(0,6.28),d=Math.sqrt(rnd(0,1))*r*.85,px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d,cr=rnd(.07,.2)*r;o+='<circle cx="'+f(px)+'" cy="'+f(py)+'" r="'+f(cr)+'" fill="#000" opacity=".22"/><path d="M'+f(px-cr)+' '+f(py)+'a'+f(cr)+' '+f(cr)+' 0 0 0 '+f(2*cr)+' 0" fill="none" stroke="#fff" stroke-width=".7" opacity=".4"/>';}
+    o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+rg(.3,.28,.82,[[0,'#ffffff',.38],[.4,'#ffffff',0],[.62,'#05060f',.15],[1,'#05060f',.85]])+'"/></g>';
+    if(ring)o+='<g transform="rotate(-17 '+cx+' '+cy+')">'+front+'</g>';
+  }
+  var py=Math.max(52,sky*.17);
+  planet(62,py,28,['#a94fd6','#e3a4f5','#6d2a9e'],9,'#e8c9fa',0);
+  if(sky>170){planet(160,sky*.42,16,['#3f7fe0','#a9ccff','#1f4fa8'],6,null,3);planet(30,sky*.56,10,['#d9704f','#ffb08f','#8f3d28'],3,null,5);}
+  planet(174,Math.max(14,sky*.08),7,['#c3a05c','#f2dc9e','#80652f'],3,null,2);
+  // ── σκάφος ──
+  if(sky>210){
+    o+='<g transform="translate(112 '+f(sky*.73)+')">';
+    var metal=lg(1,1,[[0,'#ffffff'],[.45,'#c3cbda'],[1,'#5b657d']]), gold=lg(1,1,[[0,'#ffe39a'],[.5,'#d9a234'],[1,'#7c5412']]);
+    if(craft==='sat'){
+      o+='<g transform="rotate(-24)">';
+      [-1,1].forEach(function(s){o+='<path d="M'+(s*14)+' 0h'+(s*10)+'" stroke="#9aa4ba" stroke-width="2"/><g transform="translate('+(s>0?24:-68)+' -13)"><rect width="44" height="26" fill="#16306b" stroke="#aab4cc" stroke-width="1"/>';for(var i=1;i<6;i++)o+='<path d="M'+(i*7.33)+' 0v26" stroke="#6d8fd8" stroke-width=".7"/>';o+='<path d="M0 8.7h44M0 17.3h44" stroke="#6d8fd8" stroke-width=".7"/><path d="M0 0h20L0 18z" fill="#fff" opacity=".12"/></g>';});
+      o+='<rect x="-14" y="-18" width="28" height="36" rx="3" fill="'+gold+'"/><path d="M-14-8l28 5M-14 6l28-3M-4-18l4 36" stroke="#fff" stroke-width=".5" opacity=".45"/><rect x="-10" y="-25" width="20" height="7" fill="'+metal+'"/><path d="M0-25v-9" stroke="#c3cbda" stroke-width="1.5"/><path d="M-13-42q13 16 26 0q-13 6-26 0z" fill="'+metal+'"/><circle cy="-35" r="2" fill="#ff5a5a"/><circle cy="4" r="6" fill="#0d1430" stroke="#c3cbda" stroke-width="2"/><circle cx="-2" cy="2" r="1.8" fill="#8fd0ff"/></g>';
+    } else {
+      o+='<g transform="rotate(48)">';
+      o+='<path d="M-9 34Q0 92 9 34Z" fill="'+lg(0,1,[[0,'#dff3ff'],[.35,'#4fb4ff'],[1,'#1b2a6b']])+'" opacity=".85"/><path d="M-4 34Q0 60 4 34Z" fill="#fff"/>';
+      o+='<path d="M-10 4L-40 30L-36 36L-12 26ZM10 4L40 30L36 36L12 26Z" fill="'+metal+'" stroke="#4d576f" stroke-width=".8"/><path d="M-40 30l4 6 6-2-5-8zM40 30l-4 6-6-2 5-8z" fill="#f5c24a"/>';
+      o+='<path d="M0-52C9-40 14-20 13 6L11 30H-11L-13 6C-14-20-9-40 0-52Z" fill="'+metal+'"/><path d="M0-52C-9-40-14-20-13 6L-11 30H-2V-50Z" fill="#fff" opacity=".35"/><path d="M0-42C6-34 8-24 7-16H-7C-8-24-6-34 0-42Z" fill="#10204a"/><path d="M-3-37q-3 8-3 17" stroke="#9fd4ff" stroke-width="1.6" fill="none"/><path d="M-13 6h26M-12 18h24M0-14v44" stroke="#6b7590" stroke-width=".7"/><rect x="-10" y="30" width="7" height="6" fill="#3a4157"/><rect x="3" y="30" width="7" height="6" fill="#3a4157"/></g>';
+    }
+    o+='</g>';
+  }
+  // ── σελήνη ──
   o+='<g transform="translate(0 '+(H-640)+')">';
-  o+='<circle cx="100" cy="650" r="136" fill="#8b93b0"/><g fill="#737b99"><circle cx="50" cy="566" r="12"/><circle cx="146" cy="580" r="17"/><circle cx="96" cy="610" r="9"/><circle cx="178" cy="622" r="8"/></g>';
-  o+='<g transform="translate(86 474)"><rect x="-22" y="-2" width="10" height="30" rx="5" fill="#aab4cc"/><rect x="-16" y="-4" width="32" height="40" rx="13" fill="#eef2fb"/><rect x="-13" y="30" width="11" height="18" rx="5" fill="#dfe5f2"/><rect x="2" y="30" width="11" height="18" rx="5" fill="#dfe5f2"/><path d="M14 6q16-2 18-20" stroke="#eef2fb" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M-14 8q-12 8-10 18" stroke="#eef2fb" stroke-width="9" stroke-linecap="round" fill="none"/><circle cy="-22" r="21" fill="#eef2fb"/><ellipse cy="-21" rx="15" ry="13" fill="#1d2744"/><path d="M-9-27q6-6 14-3" stroke="#8fd0ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="-7" y="6" width="14" height="10" rx="2" fill="#f5c24a"/>';
-  var scarf=function(c){return '<path d="M-15-4q15 9 30 0" stroke="'+c+'" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 0l7 18" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';};
-  if(season==='xmas') o+='<path d="M-18-36Q-2-62 22-48Q14-46 16-36Z" fill="#d9353d"/><path d="M-19-35q18-9 36 0" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="24" cy="-47" r="5" fill="#fff"/>';
-  if(season==='winter') o+='<path d="M-18-35Q-16-58 0-58T18-35Z" fill="#3f6fc7"/><path d="M-19-35q19-8 38 0" stroke="#8fb4f0" stroke-width="6" stroke-linecap="round" fill="none"/><circle cy="-60" r="6" fill="#eef2fb"/>'+scarf('#d9454e');
-  if(season==='spring') [[-17,-34,'#e98ab0'],[-9,-41,'#f5d04a'],[1,-44,'#d9454e'],[11,-41,'#c9b8f0'],[18,-34,'#e98ab0']].forEach(function(f){o+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="5.5" fill="'+f[2]+'"/><circle cx="'+f[0]+'" cy="'+f[1]+'" r="1.8" fill="#fff6c8"/>';});
-  if(season==='summer') o+='<ellipse cy="-39" rx="29" ry="6" fill="#e0b25a"/><path d="M-15-40Q-13-58 0-58T15-40Z" fill="#edc56e"/><path d="M-14-44h28" stroke="#d9454e" stroke-width="4"/><g fill="#0b0d14" stroke="#f5c24a" stroke-width="1.5"><rect x="-13" y="-26" width="11" height="8" rx="3"/><rect x="2" y="-26" width="11" height="8" rx="3"/><path d="M-2-23h4"/></g>';
-  if(season==='autumn') o+=scarf('#d9822b')+'<path d="M32-52l5 9 9-2-5 8 5 5-9 1-2 9-4-8-9 1 5-7-4-7 8 2z" fill="#d9822b"/><path d="M-44-20l4 6 7-1-4 6 3 4-6 1-2 6-3-6-6 0 3-5-3-5 6 1z" fill="#b5482f"/>';
-  if(season==='easter') o+='<ellipse cx="33" cy="-20" rx="8" ry="10" fill="#b81f28"/><ellipse cx="30" cy="-24" rx="2" ry="3.5" fill="#ff9a8a"/>';
-  if(season==='halloween') o+='<path d="M-14-40L2-72Q6-62 16-62L12-40Z" fill="#4b2d63"/><ellipse cy="-39" rx="26" ry="6" fill="#4b2d63"/><path d="M-13-44h26" stroke="#ee8a2c" stroke-width="4"/>';
+  var mid='sdc'+(uid++);defs+='<clipPath id="'+mid+'"><circle cx="100" cy="660" r="148"/></clipPath>';
+  o+='<circle cx="100" cy="660" r="148" fill="'+rg(.34,.12,.9,[[0,'#d3d8e8'],[.35,'#9aa1bb'],[.75,'#5d6480'],[1,'#2f344c']])+'"/><g clip-path="url(#'+mid+')">';
+  [[46,574,15],[152,590,20],[96,620,10],[182,628,9],[118,540,6],[30,626,8],[138,546,4],[70,548,4],[120,566,3]].forEach(function(c){var x=c[0],y=c[1],r=c[2],ry=r*.55;
+    o+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(r*1.18)+'" ry="'+(ry*1.25)+'" fill="#c6cce0" opacity=".45"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+ry+'" fill="#565d78"/><path d="M'+(x-r)+' '+y+'a'+r+' '+ry+' 0 0 1 '+(2*r)+' 0q-'+r+' -'+(ry*.5)+' -'+(2*r)+' 0z" fill="#333950"/><path d="M'+(x-r)+' '+y+'a'+r+' '+ry+' 0 0 0 '+(2*r)+' 0" fill="none" stroke="#e1e5f2" stroke-width="1" opacity=".7"/>';});
+  for(var i=0;i<170;i++)o+='<ellipse cx="'+f(rnd(0,200))+'" cy="'+f(rnd(515,640))+'" rx="'+f(rnd(.5,2))+'" ry="'+f(rnd(.3,1))+'" fill="'+(i%2?'#4a506b':'#cdd2e4')+'" opacity="'+f(rnd(.3,.7))+'"/>';
+  [[60,556],[66,549],[54,546],[62,539]].forEach(function(p){o+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="4" ry="2" fill="#3f455f" opacity=".7"/>';});
   o+='</g>';
-  if(season==='halloween') o+='<ellipse cx="42" cy="522" rx="17" ry="14" fill="#d4701f"/><ellipse cx="42" cy="522" rx="8" ry="14" fill="#ee8a2c"/><path d="M42 508v-6" stroke="#4f7a35" stroke-width="3"/><path d="M33 519l4-5 4 5zM44 519l4-5 4 5zM33 526q9 8 18 0z" fill="#ffd45a"/>';
-  o+='<path d="M140 540v-62" stroke="#dfe5f2" stroke-width="3"/><path d="M141 478h40l-8 13 8 13h-40z" fill="#f5c24a"/><text x="157" y="495" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#14161f">GG</text></g>';
-  return o;
+  // ── σημαία ──
+  o+='<ellipse cx="146" cy="541" rx="16" ry="3.5" fill="#1d2033" opacity=".55"/><rect x="138.5" y="452" width="3" height="89" fill="'+lg(1,0,[[0,'#ffffff'],[1,'#6b7590']])+'"/><circle cx="140" cy="451" r="3.2" fill="#f5c24a"/>';
+  o+='<path d="M141.5 455C153 449 164 462 186 456V494C165 501 154 487 141.5 493Z" fill="'+lg(1,0,[[0,'#f9d56a'],[.3,'#c9932a'],[.55,'#f7cf5c'],[.8,'#b98424'],[1,'#e9bb48']])+'"/>';
+  var fx=163,fy=475,ink='#1b1606';
+  if(flag==='atom'){[0,60,120].forEach(function(a){o+='<ellipse cx="'+fx+'" cy="'+fy+'" rx="15" ry="5.6" fill="none" stroke="'+ink+'" stroke-width="1.5" transform="rotate('+a+' '+fx+' '+fy+')"/>';});o+='<circle cx="'+fx+'" cy="'+fy+'" r="3.3" fill="'+ink+'"/>';}
+  if(flag==='badge'){o+='<circle cx="'+fx+'" cy="'+fy+'" r="15" fill="#171a33"/>';[20,-40,80].forEach(function(a,i){var c=['#b9bbff','#8b8cf0','#e3e4ff'][i];o+='<g transform="rotate('+a+' '+fx+' '+fy+')"><ellipse cx="'+fx+'" cy="'+fy+'" rx="12" ry="4.4" fill="none" stroke="'+c+'" stroke-width="1"/><circle cx="'+(fx+12)+'" cy="'+fy+'" r="1.7" fill="'+c+'"/></g>';});o+='<circle cx="'+fx+'" cy="'+fy+'" r="3" fill="#fff"/>';}
+  // ── αστροναύτης ──
+  var suit=lg(1,.35,[[0,'#ffffff'],[.45,'#dde3ef'],[1,'#7d88a6']]), dk=lg(1,0,[[0,'#c3cbdc'],[1,'#59637f']]);
+  function limb(d,w){o+='<path d="'+d+'" fill="none" stroke="#59637f" stroke-width="'+(w+1.6)+'" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#dbe1ee" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#ffffff" stroke-width="'+(w*.3)+'" stroke-linecap="round" stroke-linejoin="round" transform="translate(-'+(w*.18)+' -1)"/>';}
+  function ring(x,y,a,w){o+='<rect x="'+(x-w/2)+'" y="'+(y-2)+'" width="'+w+'" height="4" rx="2" fill="#aab4cc" stroke="#59637f" stroke-width=".7" transform="rotate('+a+' '+x+' '+y+')"/>';}
+  o+='<ellipse cx="96" cy="544" rx="38" ry="6" fill="#1d2033" opacity=".55"/><g transform="translate(84 485) scale(1.12)">';
+  o+='<rect x="-24" y="-12" width="48" height="44" rx="8" fill="'+dk+'" stroke="#48526d"/><rect x="-22" y="-8" width="6" height="14" rx="2" fill="#6b7590"/><path d="M-20-6h3M-20-2h3M-20 2h3" stroke="#dfe5f2" stroke-width=".8"/>';
+  limb('M-8 24L-11 37L-12 46',12);limb('M8 24L11 37L12 46',12);ring(-11,37,8,14);ring(11,37,-8,14);
+  [-13,13].forEach(function(x){o+='<path d="M'+(x-8)+' 52v-4q0-5 8-5t8 5v4z" fill="'+suit+'" stroke="#59637f" stroke-width=".8"/><rect x="'+(x-9)+'" y="51" width="18" height="4" rx="1.5" fill="#3a4157"/><path d="M'+(x-6)+' 55v-3M'+(x-2)+' 55v-3M'+(x+2)+' 55v-3M'+(x+6)+' 55v-3" stroke="#8b95ae" stroke-width="1"/>';});
+  o+='<path d="M-16-5Q0-12 16-5L14 25Q0 31-14 25Z" fill="'+suit+'" stroke="#59637f" stroke-width=".9"/><rect x="-14" y="19" width="28" height="5" rx="2" fill="#8b95ae"/><rect x="-4" y="18.5" width="8" height="6" rx="1" fill="#f5c24a"/>';
+  o+='<rect x="-9" y="2" width="18" height="13" rx="3" fill="#aab4cc" stroke="#59637f" stroke-width=".8"/><rect x="-6.5" y="4.5" width="7" height="4" rx=".8" fill="#163a5e"/><path d="M-5.5 6.5h2l1-1 1 2 1-1" stroke="#6fe3a0" stroke-width=".6" fill="none"/><circle cx="4" cy="6" r="1.5" fill="#ef4d55"/><circle cx="4" cy="11" r="1.5" fill="#4f8ef7"/><circle cx="-4" cy="11.5" r="1.5" fill="#f5c24a"/>';
+  o+='<path d="M-9 9Q-24 16-19 2" fill="none" stroke="#6b7590" stroke-width="2.6"/><path d="M9 9Q22 15 19 1" fill="none" stroke="#6b7590" stroke-width="2.6"/>';
+  limb('M-14 0L-23 13L-23 26',10);limb('M14 0L27 7L32-9',10);ring(-23,22,0,13);ring(31,-5,18,13);
+  o+='<path d="M-28 27q-2 10 5 10t6-9l3 2q2-3-2-6z" fill="'+dk+'" stroke="#48526d" stroke-width=".8"/><path d="M27-11q-3-10 4-13v7l2-9 3 1-1 8 3-7 2 2-2 8q0 5-4 6z" fill="'+suit+'" stroke="#59637f" stroke-width=".8"/>';
+  o+='<rect x="-19" y="1" width="8" height="5" fill="#ef4d55" transform="rotate(33 -15 3)"/>';
+  o+='<ellipse cy="-6" rx="14" ry="4.5" fill="#8b95ae" stroke="#48526d" stroke-width=".8"/><circle cy="-23" r="20" fill="'+rg(.34,.26,.8,[[0,'#ffffff'],[.55,'#d3dae9'],[1,'#69748f']])+'" stroke="#59637f" stroke-width=".8"/>';
+  o+='<rect x="-23" y="-28" width="6" height="11" rx="2.5" fill="'+dk+'"/><rect x="17" y="-28" width="6" height="11" rx="2.5" fill="'+dk+'"/><path d="M20-28v-9" stroke="#aab4cc" stroke-width="1.2"/><circle cx="20" cy="-38" r="1.6" fill="#ef4d55"/>';
+  o+='<ellipse cy="-22" rx="15.5" ry="13.5" fill="'+lg(.6,1,[[0,'#2a3a66'],[.5,'#0b1024'],[1,'#8a6420']])+'" stroke="#f0c25a" stroke-width="1.6"/><path d="M-15-19Q0-25 15-18Q11-9 0-9T-15-19Z" fill="#aab2c8" opacity=".3"/><circle cx="6" cy="-27" r="3.2" fill="#4f8ef7"/><path d="M4-28q2-2 4 0q-1 2-3 1z" fill="#8fd6a0"/><path d="M-11-24q2-9 12-10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="-10" cy="-18" r="1.2" fill="#fff" opacity=".7"/>';
+  o+='</g></g>';
+  return '<defs>'+defs+'</defs>'+o;
 }
+// Ποια εκδοχή σήμερα: αλλάζει κάθε μέρα (δοκιμή με ?banner=1 ή ?banner=2)
+function _sideVariant(){
+  var t=(location.search.match(/[?&]banner=([12])/)||[])[1];
+  if(t) return t-1;
+  var d=new Date();
+  return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%2;
+}
+var _sideDay=null;
+setInterval(function(){ if(_sideDay!==null && _sideDay!==new Date().getDate()) _sideApply(); }, 60000);
 function _sideApply(){
   var sb=document.getElementById('sidebar'); if(!sb) return;
   var box=document.getElementById('gg-side');
@@ -2663,8 +2725,8 @@ function _sideApply(){
   // Σε χαμηλή οθόνη δεν χωράει: κρύβεται το σχέδιο
   if(H<290){box.innerHTML='';box.style.borderColor='transparent';box.style.background='none';return;}
   box.style.borderColor='';box.style.background='linear-gradient(#090a14,#171a33)';
-  var season=_isXmas()?'xmas':_seasonName();
-  box.innerHTML='<svg viewBox="0 0 200 '+H+'" width="'+w+'" height="'+h+'">'+_sideSvg(H,season)+'</svg>';
+  _sideDay=new Date().getDate();
+  box.innerHTML='<svg viewBox="0 0 200 '+H+'" width="'+w+'" height="'+h+'">'+_sideSvg(H,_sideVariant())+'</svg>';
 }
 function _applyDeco(card){
   _footerApply();
