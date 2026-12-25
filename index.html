@@ -2163,8 +2163,8 @@ const KNOWN_LOGOS={"bitcoin":"https://assets.coingecko.com/coins/images/1/small/
 Object.assign(LOGO_CACHE,KNOWN_LOGOS);
 // only plain https links: token logos come from outside and go into the page
 function _safeUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'()<>\\`]+$/.test(u)?u:null;}
-// χρωματιστός κύκλος πίσω από τα λογότυπα με διαφανές φόντο (όπως στο Markets)
-function _coinBg(id){var C={BTC:"#f7931a",ATOM:"#818cf8",OSMO:"#ff6fd8",JUNO:"#ff414b",ADA:"#0d9de8",SAGA:"#2dd4bf",DYM:"#c9a27e",TIA:"#a855f7"};var sym=(coinReg[id]&&coinReg[id].sym)||String(id).toUpperCase();return C[sym]||"transparent";}
+// το λογότυπο του Saga είναι μαύρο με διαφανές φόντο: τιρκουάζ κύκλος πίσω του (όπως στο Markets)
+function _coinBg(id){var C={SAGA:"#2dd4bf"};var sym=(coinReg[id]&&coinReg[id].sym)||String(id).toUpperCase();return C[sym]||"transparent";}
 function logoUrl(id){
   // Check discovered tokens first
   var disc=_discoveredTokens.find(function(t){return t.cg_id===id;});
@@ -3337,7 +3337,7 @@ function _wgtStaking(){
   return el;
 }
 
-var STK_COLORS={ATOM:'#8b8cf0',SAGA:'#8fa3b8',OSMO:'#c264e8',JUNO:'#f0816c',ADA:'#4f8ff7',DYM:'#c9a66b',TIA:'#8b5cf6'};
+var STK_COLORS={ATOM:'#8b8cf0',SAGA:'#2dd4bf',OSMO:'#c264e8',JUNO:'#f0816c',ADA:'#4f8ff7',DYM:'#c9a66b',TIA:'#8b5cf6'};
 function _stkColor(sym){return STK_COLORS[sym]||'#3fb8a8';}
 function _stkEur(v){
   if(!v||isNaN(v))return'—';
