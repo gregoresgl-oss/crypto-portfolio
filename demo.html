@@ -5029,31 +5029,5 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
-<script id="gg-onescreen">
-/* Portfolio σε μία οθόνη: το γράφημα χαμηλώνει όσο χρειάζεται (170–250px) ώστε να φαίνεται και το footer */
-(function(){
-  var t=null;
-  function fit(){
-    var main=document.getElementById('main-col'), cv=document.getElementById('ph-chart'), f=document.getElementById('gg-foot');
-    if(!main||!cv||!f) return;
-    var box=cv.parentElement;
-    if(window.innerWidth<1200){ if(box.style.height!=='250px') box.style.height='250px'; return; }
-    var cur=box.offsetHeight, over=main.scrollHeight-main.clientHeight, slack=0, p=f.previousElementSibling;
-    while(p&&!p.offsetHeight) p=p.previousElementSibling;
-    if(over<=0&&p) slack=Math.max(0,f.offsetTop-p.offsetTop-p.offsetHeight-(parseFloat(getComputedStyle(main).rowGap)||0));
-    var want=cur-over+slack, h=want<170?250:Math.round(Math.min(250,want)); /* αν δεν χωράει έτσι κι αλλιώς, μένει κανονικό */
-    if(Math.abs(h-cur)>1) box.style.height=h+'px';
-  }
-  function later(){ clearTimeout(t); t=setTimeout(fit,150); }
-  function start(){
-    var main=document.getElementById('main-col'); if(!main) return;
-    new MutationObserver(later).observe(main,{childList:true,subtree:true});
-    if(window.ResizeObserver) new ResizeObserver(later).observe(main);
-    window.addEventListener('resize',later);
-    setInterval(fit,2000);
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
-})();
-</script>
 </body>
 </html>

@@ -649,6 +649,13 @@ body::before {
 [data-theme="light"] .gg-sidebar-item.active,[data-theme="light"] .gg-sidebar-item.active svg,[data-theme="light"] .nav-btn.active,[data-theme="light"] .nav-btn.active svg{color:#7a591b!important}
 @media(prefers-reduced-motion:reduce){.gg-sidebar-item.active,.nav-btn.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}
 </style>
+<style>
+.old-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:18px 0 10px;padding:13px 16px;border-radius:12px;cursor:pointer;background:rgba(245,194,74,.06);border:1px dashed rgba(245,194,74,.3);color:var(--gold,#f5c24a);font:700 12px "JetBrains Mono",monospace;letter-spacing:.5px;}
+.old-toggle b{font-weight:700;opacity:.7;}
+.old-list{display:flex;flex-direction:column;gap:inherit;}
+.old-list[hidden]{display:none;}
+.old-list>.card{margin-bottom:10px;}
+</style>
 </head>
 <body>
 
@@ -1152,10 +1159,30 @@ function renderFeed () {
   } else {
     const list = ALL.filter(it => (COIN === 'all' || tickerOf(it) === COIN) && matches(it, CURRENT_FILTER));
     if (!list.length) { renderEmpty(); return; }
-    feed.innerHTML = grouped(list, it => it.published_at, null, cardHtml);
+    /* εκδόσεις πάνω από 2 μήνες: μαζεμένες */
+    const recent = list.filter(it => ageDays(it.published_at) <= 60), old = list.filter(it => ageDays(it.published_at) > 60);
+    const open = OLD_OPEN || !recent.length;
+    feed.innerHTML = grouped(recent, it => it.published_at, null, cardHtml) + (old.length
+      ? `<button type="button" class="old-toggle" aria-expanded="${open}"><span>${open ? '▾' : '▸'} ${oldLabel()}</span><b>${old.length}</b></button>`
+        + `<div class="old-list" ${open ? '' : 'hidden'}>${old.map(cardHtml).join('')}</div>` : '');
   }
   trimButtons();
 }
+
+let OLD_OPEN = false;
+function oldLabel () {
+  let el = false; try { el = localStorage.getItem('gg-lang') === 'el'; } catch (e) {}
+  return el ? 'Παλαιότερα από 2 μήνες' : 'Older than 2 months';
+}
+function setOld (open) {
+  const t = feed.querySelector('.old-toggle'); if (!t) return;
+  OLD_OPEN = open;
+  t.setAttribute('aria-expanded', String(open));
+  t.querySelector('span').textContent = (open ? '▾' : '▸') + ' ' + oldLabel();
+  feed.querySelector('.old-list').hidden = !open;
+  if (open) trimButtons();
+}
+feed.addEventListener('click', e => { const t = e.target.closest('.old-toggle'); if (t) setOld(t.getAttribute('aria-expanded') !== 'true'); });
 
 /* "Περισσότερα" only where there is something more to show */
 function trimButtons () {
@@ -1220,6 +1247,7 @@ document.getElementById('rail').addEventListener('click', e => {
   setFilter('all');
   const card = [...feed.querySelectorAll('.card')].find(c => c.dataset.key === key);
   if (!card) return;
+  if (card.closest('.old-list')) setOld(true);
   if (!card.querySelector('.more-btn').hidden) setOpen(card, true);
   card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   card.classList.add('flash');
