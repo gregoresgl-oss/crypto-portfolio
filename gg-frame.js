@@ -58,8 +58,15 @@
     if(!frames[key]){
       var f=document.createElement('iframe'); f.id='gg-frame-'+key; f.src=PAGES[key]; f.title=key;
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;';
-      f.onload=function(){ if(key==='news'&&window._checkNewNews) setTimeout(window._checkNewNews,3000); };
+      f.onload=function(){
+        if(key==='news'&&window._checkNewNews) setTimeout(window._checkNewNews,3000);
+        if(key==='history'&&window._checkNewTransactions) setTimeout(window._checkNewTransactions,5000);
+      };
       box.appendChild(f); frames[key]=f;
+    }
+    else if(['nav-','bn-'].some(function(p){ var d=document.getElementById(p+key+'-dot'); return d&&d.style.display!=='none'; })){
+      // υπάρχει κάτι καινούριο: ξαναφόρτωσε τη σελίδα για να φανεί και να σημειωθεί ότι το είδες
+      try{ frames[key].contentWindow.location.reload(); }catch(e){ frames[key].src=PAGES[key]; }
     }
     Object.keys(frames).forEach(function(k){ frames[k].style.display=k===key?'block':'none'; });
     box.style.display='block'; current=key; place(); mark(key);
