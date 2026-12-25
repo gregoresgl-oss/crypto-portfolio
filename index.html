@@ -2884,6 +2884,20 @@ function _sideVariant(){
 }
 var _sideDay=null;
 setInterval(function(){ if(_sideDay!==null && _sideDay!==new Date().getDate()) _sideApply(); }, 60000);
+// Ανοιχτό theme: χωρίς κουτί, με χρώματα που δένουν με το κρεμ φόντο
+function _sideLight(svg){
+  function sw(a,b){svg=svg.split(a).join(b);}
+  // αστέρια
+  sw('fill="#fff" opacity','fill="#d9a234" opacity');sw('fill="#cfe0ff" opacity','fill="#8fa9d4" opacity');sw('fill="#ffe6c4" opacity','fill="#d9a234" opacity');sw('stroke="#dfe9ff"','stroke="#d9a234"');
+  // πλανήτες: πιο απαλή σκιά
+  sw('stop-color="#05060f" stop-opacity="0.15"','stop-color="#6b6f8a" stop-opacity="0.05"');sw('stop-color="#05060f" stop-opacity="0.85"','stop-color="#6b6f8a" stop-opacity="0.35"');
+  // σελήνη
+  [['#d3d8e8','#fbf8f0'],['#9aa1bb','#e9e3d6'],['#5d6480','#d3ccbd'],['#2f344c','#c2baa9']].forEach(function(c){sw('stop-color="'+c[0]+'"','stop-color="'+c[1]+'"');});
+  sw('fill="#565d78"','fill="#cfc8b8"');['#333950','#4a506b','#3f455f'].forEach(function(c){sw('fill="'+c+'"','fill="#b9b1a0"');});
+  return svg;
+}
+// το banner ξαναζωγραφίζεται όταν αλλάζει το theme
+if(window.MutationObserver) new MutationObserver(function(){ _sideApply(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function _sideApply(){
   var sb=document.getElementById('sidebar'); if(!sb) return;
   var box=document.getElementById('gg-side');
@@ -2895,9 +2909,10 @@ function _sideApply(){
   var H=w?Math.round(200*h/w):0;
   // Σε χαμηλή οθόνη δεν χωράει: κρύβεται το σχέδιο
   if(H<290){box.innerHTML='';box.style.borderColor='transparent';box.style.background='none';return;}
-  box.style.borderColor='';box.style.background='linear-gradient(#090a14,#171a33)';
+  var light=document.documentElement.getAttribute('data-theme')==='light';
+  box.style.borderColor=light?'transparent':'';box.style.background=light?'none':'linear-gradient(#090a14,#171a33)';
   _sideDay=new Date().getDate();
-  box.innerHTML='<svg viewBox="0 0 200 '+H+'" width="'+w+'" height="'+h+'">'+_sideSvg(H,_sideVariant())+'</svg>';
+  box.innerHTML='<svg viewBox="0 0 200 '+H+'" width="'+w+'" height="'+h+'">'+(light?_sideLight(_sideSvg(H,_sideVariant())):_sideSvg(H,_sideVariant()))+'</svg>';
 }
 function _applyDeco(card){
   _footerApply();
