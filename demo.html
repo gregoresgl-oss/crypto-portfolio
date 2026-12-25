@@ -5094,5 +5094,32 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   window.addEventListener('pageshow',sync);
 })();
 </script>
+<script id="gg-demo-card">
+// Demo: ενδεικτική κάρτα μέλους (δεν είναι πραγματική συνδρομή)
+(function(){
+  function card(){
+    var tab=document.getElementById('ut-profile'); if(!tab) return;
+    var el=document.getElementById('gg-card');
+    if(!el){
+      el=document.createElement('div'); el.id='gg-card';
+      el.style.cssText='position:relative;overflow:hidden;border-radius:15px;padding:16px 18px;margin-bottom:12px;background:linear-gradient(135deg,#f7d674,#c9932a 55%,#8a5f14);color:#1b1406;';
+      tab.insertBefore(el,tab.firstChild);
+    }
+    var M="font-family:'JetBrains Mono',monospace;";
+    var name=((document.getElementById('ov-name')||{}).textContent||'Demo user').replace(/[<>&]/g,'');
+    var ring='position:absolute;border-radius:50%;border:1px solid rgba(27,20,6,.25);';
+    el.innerHTML='<div style="'+ring+'right:-30px;top:-30px;width:140px;height:140px"></div><div style="'+ring+'right:-5px;top:-5px;width:90px;height:90px"></div>'
+      +'<div style="display:flex;justify-content:space-between;'+M+'font-weight:700;letter-spacing:3px;font-size:12px"><span>GGWALL</span><span>★ PRO</span></div>'
+      +'<div style="'+M+'font-size:22px;font-weight:700;margin:18px 0 6px;letter-spacing:2px;text-transform:uppercase">'+name+'</div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-end;'+M+'font-size:10px"><div>SUBSCRIPTION<br><b style="font-size:13px">Unlimited</b></div><div style="text-align:right">EXPIRES<br><b style="font-size:18px">∞</b></div></div>';
+  }
+  function start(){
+    card();
+    var ov=document.getElementById('user-overlay');
+    if(ov) new MutationObserver(function(){ if(ov.classList.contains('open')) card(); }).observe(ov,{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
 </body>
 </html>
