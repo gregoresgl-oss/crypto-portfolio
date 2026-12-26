@@ -109,7 +109,7 @@ self.addEventListener('push', e => {
   const opts = {
     body: body,
     icon: '/crypto-portfolio/icon192.png',
-    badge: '/crypto-portfolio/icon192.png',
+    badge: '/crypto-portfolio/badge96.png',
     tag:   payload.tag || ('ggwall-' + Date.now()),
     data:  payload,
     vibrate: [120, 60, 120],
