@@ -2639,17 +2639,18 @@ async function _rdrLoad(){
   _rdrBadge();
 }
 // ─── Coin Radar: ένδειξη στο μενού όταν βρεθεί κάτι νέο ───
-var _RDR_DEMO=false;
+var _RDR_DEMO=false,_rdrDemoSeen=false;   // demo: δεν αποθηκεύεται, κάθε νέα επίσκεψη ξεκινά από την αρχή
 function _rdrSeenKey(){return 'gg_radar_seen_'+(_user&&_user.id);}
 function _rdrFresh(){
   if(!_user||_rdr.uid!==_user.id||!_rdr.rows)return [];
   var seen=0;try{seen=+localStorage.getItem(_rdrSeenKey())||0;}catch(e){}
   if(!seen)seen=Date.now()-7*86400000;            // πρώτη φορά: μόνο της τελευταίας εβδομάδας
-  if(_RDR_DEMO)seen=Date.now()-7*86400000;
+  if(_RDR_DEMO)seen=_rdrDemoSeen?Infinity:Date.now()-7*86400000;
   return _rdr.rows.filter(function(t){return !t.is_spam&&new Date(t.first_seen).getTime()>seen;});
 }
 function _rdrSeen(){
-  if(_RDR_DEMO||!_user||_rdr.uid!==_user.id||!_rdr.rows||document.hidden)return;
+  if(!_user||_rdr.uid!==_user.id||!_rdr.rows||document.hidden)return;
+  if(_RDR_DEMO){_rdrDemoSeen=true;return;}
   var m=_rdr.rows.reduce(function(a,t){return Math.max(a,new Date(t.first_seen).getTime()||0);},0);
   try{if(m)localStorage.setItem(_rdrSeenKey(),String(m));}catch(e){}
 }
