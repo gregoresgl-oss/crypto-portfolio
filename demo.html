@@ -1420,6 +1420,8 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
       pct=document.getElementById("ggs-pct"),steps=root.querySelectorAll(".ggs-step"),path=document.getElementById("ggs-path"),
       rocket=document.getElementById("ggs-rocket"),clip=document.getElementById("ggs-cr"),len=path.getTotalLength();
   var raf=0,t0=0,readyAt=0,fromP=0,p=0,extra=EXTRA_MS,first=true,timer=0;
+  /* σε refresh (F5 / Ctrl+F5) χωρίς την έξτρα αναμονή: μόνο όσο χρειάζεται για να φορτώσει */
+  try{var nav=performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="reload")first=false;}catch(e){}
   function draw(v){
     var n=Math.round(v*100)+"%";pct.textContent=n;line.style.width=n;bar.style.width=n;
     for(var i=0;i<steps.length;i++){steps[i].className="ggs-step"+(v>=(i+1)/steps.length-.001?" ok":v>=i/steps.length?" now":"");}
