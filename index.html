@@ -64,7 +64,7 @@
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <!-- Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script id="gg-session">
 /* Πριν από κάθε αίτημα στη βάση: αν η σύνδεση έχει λήξει, ανανέωσέ την. */
 (function(){
@@ -2169,7 +2169,6 @@ const PAL=["#2ecc8f","#ff7f50","#a78bfa","#22d3ee","#ec4899","#84cc16","#ff5f6d"
 const COIN_BRAND={"bitcoin":"#f7931a","ethereum":"#627eea","cosmos":"#818cf8","osmosis":"#ff6fd8","juno-network":"#e89444","dymension":"#fc8d77","saga-2":"#e84393","celestia":"#7b2bf9","stargaze":"#e4207c","akash-network":"#ff414b","secret":"#bf8f6f","injective-protocol":"#00b4d8","kava":"#e84142","evmos":"#ed4e33","cardano":"#0d9de8","gameswift":"#a0e040"};
 const DEFAULT_GOLD=[{id:"cosmos",sym:"ATOM",name:"Cosmos"},{id:"osmosis",sym:"OSMO",name:"Osmosis"},{id:"juno-network",sym:"JUNO",name:"Juno"},{id:"saga-2",sym:"SAGA",name:"Saga"},{id:"dymension",sym:"DYM",name:"Dymension"},{id:"cardano",sym:"ADA",name:"Cardano"},{id:"gameswift",sym:"GSWIFT",name:"GameSwift"}];
 let GOLD_WATCH=JSON.parse(localStorage.getItem("gold_watch_v1")||"null")||DEFAULT_GOLD.map(c=>({...c}));
-function saveGoldWatch(){localStorage.setItem("gold_watch_v1",JSON.stringify(GOLD_WATCH));}
 function getWatch(){return[BTC_ID,ETH_ID,...GOLD_WATCH.map(c=>c.id)];}
 const LOGO_CACHE={};
 const KNOWN_LOGOS={"bitcoin":"https://assets.coingecko.com/coins/images/1/small/bitcoin.png","ethereum":"https://assets.coingecko.com/coins/images/279/small/ethereum.png","cosmos":"https://assets.coingecko.com/coins/images/1481/small/cosmos_hub.png","osmosis":"https://assets.coingecko.com/coins/images/16724/small/osmo.png","juno-network":"https://assets.coingecko.com/coins/images/19249/small/juno.png","cardano":"https://assets.coingecko.com/coins/images/975/small/cardano.png","gameswift":"https://assets.coingecko.com/coins/images/26216/small/GameSwift.png","celestia":"https://assets.coingecko.com/coins/images/31967/small/tia.jpg","stargaze":"https://assets.coingecko.com/coins/images/22363/small/stargaze.png","akash-network":"https://assets.coingecko.com/coins/images/12785/small/akash-logo.png","secret":"https://assets.coingecko.com/coins/images/11871/small/Secret.png","injective-protocol":"https://assets.coingecko.com/coins/images/12882/small/Secondary_Symbol.png","kava":"https://assets.coingecko.com/coins/images/9761/small/kava.png","evmos":"https://assets.coingecko.com/coins/images/24023/small/evmos.png","saga-2":"https://raw.githubusercontent.com/cosmos/chain-registry/master/saga/images/saga.png","dymension":"https://s2.coinmarketcap.com/static/img/coins/64x64/28932.png"};
@@ -2185,11 +2184,6 @@ function logoUrl(id){
   // Check prices_cache logo (set by fetch-all-balances)
   if(window._priceLogos&&window._priceLogos[id])return window._priceLogos[id];
 return LOGO_CACHE[id]||null;}
-async function fetchLogo(id){
-  if(LOGO_CACHE[id])return LOGO_CACHE[id];
-  try{const r=await fetch("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(id),{signal:AbortSignal.timeout(5000)});if(r.ok){const d=await r.json();const c=(d.coins||[]).find(x=>x.id===id);if(c?.large){LOGO_CACHE[id]=c.large;return c.large;}}}catch(e){}
-  return null;
-}
 // ✅ DYNAMIC APR: Loaded from apr_cache table (live from chain staking params)
 // Fallback hardcoded values in case db load fails
 var CHAIN_APR={"cosmos":14.5,"osmosis":12.0,"juno-network":35.0,"dymension":40.0,"saga-2":25.0,"celestia":12.0,"stargaze":30.0,"akash-network":20.0,"secret":22.0,"injective-protocol":8.0,"kava":18.0,"evmos":50.0,"cardano":3.0};
@@ -2269,7 +2263,6 @@ const DEFAULT_LAYOUT={
 function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY)||"[]");}catch(e){return[];}}
 function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u));}
 function getActiveUser(){try{return JSON.parse(sessionStorage.getItem("active_user")||"null");}catch(e){return null;}}
-function _deobPin(op){if(!op||!/^[0-9]{4}$/.test(op))return op;var k=[C_SALT.charCodeAt(0),C_SALT.charCodeAt(4),C_SALT.charCodeAt(8),C_SALT.charCodeAt(12)];return op.split("").map((d,i)=>(((parseInt(d)-k[i%4])%10+10)%10).toString()).join("");}
 function _obfPin(pin){if(!pin||!/^[0-9]{4}$/.test(pin))return pin;var k=[C_SALT.charCodeAt(0),C_SALT.charCodeAt(4),C_SALT.charCodeAt(8),C_SALT.charCodeAt(12)];return pin.split("").map((d,i)=>((parseInt(d)+k[i%4])%10).toString()).join("");}
 function _b64ToUint8(b64){var pad=b64+(b64.length%4?"=".repeat(4-(b64.length%4)):"");var raw=atob(pad.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
 
@@ -2344,7 +2337,7 @@ function applyActiveUser(user){
   if(!user)return;_user=user;
   // Topbar avatar
   var tb=document.getElementById("tb-avatar");
-  if(tb){var ph=user.photo||(user.avatar?.startsWith("img:")?user.avatar.slice(4):null);if(ph)tb.innerHTML='<img src="'+ph+'" style="width:22px;height:22px;object-fit:cover;border-radius:50%;"/>';else tb.textContent=user.avatar&&!user.avatar.startsWith("img:")?user.avatar:user.initials||"👤";}
+  if(tb){var ph=user.photo||(user.avatar?.startsWith("img:")?user.avatar.slice(4):null);if(ph)tb.innerHTML='<img src="'+_esc(ph)+'" style="width:22px;height:22px;object-fit:cover;border-radius:50%;"/>';else tb.textContent=user.avatar&&!user.avatar.startsWith("img:")?user.avatar:user.initials||"👤";}
   // Admin link removed — admin tools are in offline GGWALLADMIN panel
   // Version
   var vEl=document.getElementById("tb-ver-num");if(vEl)vEl.textContent=_VER;
@@ -2497,7 +2490,7 @@ window.addEventListener('storage', function(e){
 function _populateOverlay(user){
   if(!user)return;
   var ph=user.photo||(user.avatar?.startsWith("img:")?user.avatar.slice(4):null);
-  var heroHtml=ph?'<img src="'+ph+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>':user.avatar&&!user.avatar.startsWith("img:")?'<span style="font-size:28px;">'+user.avatar+"</span>":'<span style="font-size:18px;font-weight:700;color:#0b0d12;">'+user.initials+"</span>";
+  var heroHtml=ph?'<img src="'+_esc(ph)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>':user.avatar&&!user.avatar.startsWith("img:")?'<span style="font-size:28px;">'+_esc(user.avatar)+"</span>":'<span style="font-size:18px;font-weight:700;color:#0b0d12;">'+_esc(user.initials)+"</span>";
   var f=id=>document.getElementById(id);
   if(f("ov-avatar"))f("ov-avatar").innerHTML=heroHtml;
   if(f("ov-name"))f("ov-name").textContent=user.name;
@@ -2639,7 +2632,7 @@ function _buildWidget(id,ctx){
     var slot=_customSlots.find(function(s){return s.slot_index===slotIdx&&s.enabled&&s.content;});
     if(!slot)return null;
     var wrap=document.createElement('div');wrap.className='card';wrap.setAttribute('data-noi18n','');
-    var title=/unclaimed/i.test(slot.name||'')?'':'<div class="card-head"><span class="card-title">'+(slot.name||'Custom')+'</span></div>';
+    var title=/unclaimed/i.test(slot.name||'')?'':'<div class="card-head"><span class="card-title">'+_esc(slot.name||'Custom')+'</span></div>';
     if(slot.mode==='iframe'){
       var ifr=document.createElement('iframe');
       ifr.sandbox='allow-scripts allow-same-origin';
@@ -3558,12 +3551,6 @@ function _fmtExact(v){
   v=Number(v);
   return v.toLocaleString('el-GR',{minimumFractionDigits:0,maximumFractionDigits:0})+"€";
 }
-function _fmtRound(v){
-  if(isNaN(v)||v===null||v===undefined)return"—";
-  v=Number(v);
-  if(Math.abs(v)>=1000)return Math.round(v/1000)+"k€";
-  return Math.round(v)+"€";
-}
 function _buildHeroCard(data){
   if(!data)return'';
   var bar='',leg='';
@@ -3962,29 +3949,6 @@ async function _loadDiscoveredTokens(userId){
   }catch(e){console.warn("[discovered] Failed:",e.message);}
 }
 
-async function _autoSyncStaking(addrs){
-  // Reset chain balances before syncing to avoid double-counting with cache
-  for(var chain of COSMOS_CHAINS){
-    if(userdata[chain.id]){
-      userdata[chain.id].staked=0;
-      userdata[chain.id].liquid=0;
-      userdata[chain.id].rewards=0;
-    }
-  }
-  for(var chain of COSMOS_CHAINS){
-    var ca=addrs.filter(a=>a.startsWith(chain.prefix+"1"));if(!ca.length)continue;
-    for(var addr of ca){
-      try{
-        var ep=chain.ep[0];
-        var r=await fetch(ep+"/cosmos/staking/v1beta1/delegations/"+addr,{signal:AbortSignal.timeout(7000)});
-        if(r.ok){var d=await r.json();var st=0;(d.delegation_responses||[]).forEach(dr=>st+=parseInt(dr.balance?.amount||0)/Math.pow(10,chain.dec));if(!userdata[chain.id])userdata[chain.id]={liquid:0,staked:0,addrs:[]};userdata[chain.id].staked=(userdata[chain.id].staked||0)+st;}
-        var r2=await fetch(ep+"/cosmos/bank/v1beta1/balances/"+addr,{signal:AbortSignal.timeout(7000)});
-        if(r2.ok){var d2=await r2.json();var lq=0;(d2.balances||[]).forEach(b=>{if(b.denom===chain.denom)lq+=parseInt(b.amount||0)/Math.pow(10,chain.dec);});if(!userdata[chain.id])userdata[chain.id]={liquid:0,staked:0,addrs:[]};userdata[chain.id].liquid=(userdata[chain.id].liquid||0)+lq;}
-      }catch(e){}
-    }
-  }
-  _refreshUI();_refreshStakeBadge();
-}
 
 // ─── Portfolio History Chart ──────────────────────────────────────
 var _phLoading=false;
@@ -4559,24 +4523,6 @@ function _cancelDerived(){
   _derivedSelections={};
 }
 
-async function _syncWalletNow(){
-  var btn=document.getElementById("sync-wallet-btn");
-  var st=document.getElementById("sync-status");
-  if(btn){btn.disabled=true;btn.textContent="⏳ Συγχρονισμός...";}
-  if(st)st.textContent="Φόρτωση τιμών...";
-  try{
-    await loadPrices(true);
-    var cosmosStr=(_user?.cosmos_addrs||"").trim();
-    var cAddrs=cosmosStr?cosmosStr.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean):[];
-    if(cAddrs.length){
-      if(st)st.textContent="Φόρτωση υπολοίπων από chains...";
-      await _autoSyncStaking(cAddrs);
-    }
-    if(st)st.textContent="✓ Τελευταίος συγχρονισμός: "+new Date().toLocaleTimeString("el-GR");
-    showToast("✓ Συγχρονισμός ολοκληρώθηκε","green");
-  }catch(e){if(st)st.textContent="⚠ "+e.message;}
-  if(btn){btn.disabled=false;btn.textContent="↻ Συγχρονισμός";}
-}
 // ── Galactic Watch (Cosmic-themed notifications) ────────────────────
 // (notification history removed — push/email only system now)
 
@@ -4795,7 +4741,6 @@ function _updatePushBtn(){
     pushStatus.classList.toggle('off',!on);
   }
 }
-async function _togglePush(){if(localStorage.getItem("ggwall_push_enabled")==="1")await _unsubscribePush();else await _subscribePush();}
 async function _subscribePush(){try{if(!("serviceWorker"in navigator)||!("PushManager"in window))return showToast("⚠ Push δεν υποστηρίζεται","red");var perm=await Notification.requestPermission();if(perm!=="granted")return showToast("⚠ Δεν δόθηκε άδεια","red");var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_b64ToUint8(_VAPID)});var p256=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("p256dh"))));var auth=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("auth"))));await fetch(_SB_URL+"/rest/v1/push_subscriptions",{method:"POST",headers:Object.assign({},_SB_H,{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({endpoint:sub.endpoint,p256dh:p256,auth,username:_user?.name||"unknown",app_id:"ggwall"})});localStorage.setItem("ggwall_push_enabled","1");showToast("✓ Galactic Watch ενεργό","green");_updatePushBtn();}catch(e){showToast("⚠ "+e.message,"red");}}
 async function _unsubscribePush(){try{var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();if(sub){await sub.unsubscribe();await fetch(_SB_URL+"/rest/v1/push_subscriptions?endpoint=eq."+encodeURIComponent(sub.endpoint),{method:"DELETE",headers:_SB_H});}localStorage.removeItem("ggwall_push_enabled");showToast("✓ Push απενεργοποιήθηκε","gold");_updatePushBtn();}catch(e){showToast("⚠ "+e.message,"red");}}
 
@@ -5426,18 +5371,6 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   setTimeout(()=>{checkUnbonding();},1500);
 })();
 </script>
-  <!-- PWA Install Banner -->
-  <div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;padding:12px 16px;background:var(--surface);border-top:1px solid rgba(245,194,74,.2);box-shadow:0 -8px 32px rgba(0,0,0,.5);display:none;align-items:center;gap:12px;">
-    <div style="width:36px;height:36px;border-radius:10px;background:rgba(245,194,74,.12);border:1px solid rgba(245,194,74,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-      <img src="icon192.png" style="width:28px;height:28px;border-radius:7px;" onerror="this.style.display='none'"/>
-    </div>
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:13px;font-weight:700;color:var(--cream);">Εγκατάσταση GGWALL</div>
-      <div style="font-size:10px;color:var(--muted);">Πρόσβαση χωρίς browser, push notifications</div>
-    </div>
-    <button onclick="_pwaInstall()" style="padding:8px 16px;border-radius:8px;background:var(--gold);border:none;color:#0b0d12;font-size:12px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;flex-shrink:0;">Εγκατάσταση</button>
-    <button onclick="_pwaDismiss()" style="padding:8px;border-radius:8px;background:transparent;border:none;color:var(--muted);font-size:16px;cursor:pointer;flex-shrink:0;line-height:1;">✕</button>
-  </div>
 <style id="gg-priv-css">html.gg-priv .gg-auto{filter:blur(7px);user-select:none;}</style>
 <script id="gg-priv-js">
 /* Απόκρυψη ποσών: σημαδεύει κάθε στοιχείο που δείχνει ποσό ή ποσότητα coin (όχι τιμές αγοράς και ποσοστά). */

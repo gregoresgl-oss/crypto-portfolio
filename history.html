@@ -12,7 +12,7 @@ window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme')s
 <title>GGWALL · History</title>
 
 <!-- ═══ MAINTENANCE CHECK (auto-redirect if active) ═══ -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script id="gg-session">
 /* Πριν από κάθε αίτημα στη βάση: αν η σύνδεση έχει λήξει, ανανέωσέ την. */
 (function(){
@@ -945,7 +945,7 @@ async function loadWallets() {
       idx++;
       var custom = state.customNames[w.base_id];
       w.name = custom?.name || ('WALLET ' + idx);
-      w.color = custom?.color || COLOR_OPTIONS[(idx - 1) % COLOR_OPTIONS.length];
+      w.color = /^#[0-9a-fA-F]{3,8}$/.test(custom?.color||'') ? custom.color : COLOR_OPTIONS[(idx - 1) % COLOR_OPTIONS.length];
     });
 
     state.wallets = Object.values(grouped);
@@ -1154,22 +1154,6 @@ function normalizeType(tx) {
 var CHART_W = 1000, CHART_H = 200;
 var CHART_PAD_L = 56, CHART_PAD_R = 24, CHART_PAD_T = 24, CHART_PAD_B = 30;
 
-function syncChartDimensions() {
-  var svg = document.getElementById('hero-chart-svg');
-  if (!svg) return;
-  var rect = svg.getBoundingClientRect();
-  var w = Math.max(600, Math.round(rect.width));   // min 600 για mobile
-  var h = Math.max(180, Math.round(rect.height));  // min 180
-  // Update viewBox να ταιριάζει 1:1 με τα pixels — zero stretching
-  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-  CHART_W = w;
-  CHART_H = h;
-  // Adapt padding analogically (πιο φαρδιά οθόνη → λίγο μεγαλύτερο left padding για y-labels)
-  CHART_PAD_L = Math.max(48, Math.round(w * 0.05));
-  CHART_PAD_R = Math.max(16, Math.round(w * 0.022));
-  CHART_PAD_T = 22;
-  CHART_PAD_B = Math.max(28, Math.round(h * 0.13));
-}
 
 function renderHeroChart(txs) {
   var wrap = document.getElementById('hero-chart'), svg = document.getElementById('hero-chart-svg');
@@ -1283,50 +1267,11 @@ function hcDate(t, unit, short) {
   return d.getDate() + ' ' + M[d.getMonth()] + (short ? '' : ' ' + y);
 }
 
-function catmullRomPath(pts) {
-  if (pts.length < 2) return pts.length ? 'M ' + pts[0].x + ',' + pts[0].y : '';
-  var d = 'M ' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
-  var tension = 6; // 1/6 ratio
-  for (var i = 0; i < pts.length - 1; i++) {
-    var p0 = pts[i - 1] || pts[i];
-    var p1 = pts[i];
-    var p2 = pts[i + 1];
-    var p3 = pts[i + 2] || p2;
-    var c1x = p1.x + (p2.x - p0.x) / tension;
-    var c1y = p1.y + (p2.y - p0.y) / tension;
-    var c2x = p2.x - (p3.x - p1.x) / tension;
-    var c2y = p2.y - (p3.y - p1.y) / tension;
-    d += ' C ' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' + p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
-  }
-  return d;
-}
 
 // Adaptive smoothing window βάσει αριθμού σημείων.
 // Πάντα soft καμπύλες, χωρίς να χάνουμε λεπτομέρεια σε μικρά ranges.
-function smoothingWindow(pointCount) {
-  if (pointCount > 800) return 14;
-  if (pointCount > 500) return 10;
-  if (pointCount > 200) return 7;
-  if (pointCount > 60)  return 4;
-  if (pointCount > 20)  return 2;
-  return 1;
-}
 
 // Centered rolling average — διατηρεί την κορυφή (όχι "delay") σε σχέση με trailing.
-function rollingAvg(arr, win, accessor) {
-  var get = accessor || function(x){ return x; };
-  if (win <= 1) return arr.map(get);
-  var half = Math.floor(win / 2);
-  var out = [];
-  for (var i = 0; i < arr.length; i++) {
-    var s = Math.max(0, i - half);
-    var e = Math.min(arr.length - 1, i + half);
-    var sum = 0, cnt = 0;
-    for (var j = s; j <= e; j++) { sum += get(arr[j]); cnt++; }
-    out.push(sum / cnt);
-  }
-  return out;
-}
 
 function formatShort(v) {
   var abs = Math.abs(v);
@@ -1512,7 +1457,7 @@ function openRenameModal(wallet) {
   list.innerHTML = wallet.addrs.map(function(a) {
     var prefix = a.match(/^([a-z]+)/)[0];
     var info = CHAIN_INFO[Object.keys(CHAIN_INFO).find(function(k){return CHAIN_INFO[k].mintscan === prefix || k === prefix || (CHAIN_INFO[k].symbol && a.startsWith(prefix));})] || {color:'#888',symbol:prefix.toUpperCase()};
-    return '<div class="addr-item"><span class="cdot" style="background:' + info.color + ';"></span><span>' + a + '</span></div>';
+    return '<div class="addr-item"><span class="cdot" style="background:' + info.color + ';"></span><span>' + escapeHtml(a) + '</span></div>';
   }).join('');
 
   document.getElementById('rename-modal').classList.add('show');
@@ -1757,7 +1702,7 @@ function renderTxCard(tx, isLive) {
   card += '<div>';
   card += '<div class="tx-row1">';
   card += '<span class="tx-type">' + t.label + '</span>' + spamPill;
-  if (w) card += '<span class="tx-wallet" data-noi18n style="color:' + w.color + ';">● ' + w.name + '</span>';
+  if (w) card += '<span class="tx-wallet" data-noi18n style="color:' + w.color + ';">● ' + escapeHtml(w.name) + '</span>';
   card += '<span class="tx-chain"><span class="chain-dot" style="background:' + chain.color + ';width:14px;height:14px;font-size:7px;">' + chain.symbol.slice(0,1) + '</span> ' + chain.name + '</span>';
   card += '<span class="tx-time">' + time + '</span>';
   card += '</div>';
@@ -1782,9 +1727,10 @@ function renderCounterparty(tx, accent) {
 
   if (kind === 'val') {
     var v = state.validators[val] || {moniker: val.slice(0,12), color: '#888'};
-    var avatar = v.logo_url
-      ? '<img src="' + v.logo_url + '" class="val-avatar" style="width:20px;height:20px;object-fit:cover;" onerror="this.outerHTML=\'<span class=val-avatar style=&quot;width:20px;height:20px;font-size:9px;background:#888;&quot;>' + (v.moniker||'V').slice(0,2).toUpperCase() + '</span>\'">'
-      : '<span class="val-avatar" style="width:20px;height:20px;font-size:9px;background:' + (v.color||'#888') + ';">' + (v.moniker||'V').slice(0,2).toUpperCase() + '</span>';
+    var ini = escapeHtml((v.moniker || 'V').slice(0,2).toUpperCase());
+    var avatar = /^https:\/\/[^\s"'<>\\`]+$/.test(v.logo_url || '')
+      ? '<img src="' + escapeHtml(v.logo_url) + '" class="val-avatar" style="width:20px;height:20px;object-fit:cover;" data-ini="' + ini + '" onerror="var s=document.createElement(\'span\');s.className=\'val-avatar\';s.style.cssText=\'width:20px;height:20px;font-size:9px;background:#888\';s.textContent=this.dataset.ini;this.replaceWith(s)">'
+      : '<span class="val-avatar" style="width:20px;height:20px;font-size:9px;background:#888;">' + ini + '</span>';
     return '<span class="cp-row">' + avatar + '<span>' + escapeHtml(v.moniker || val) + '</span></span>';
   }
 
@@ -1815,7 +1761,7 @@ function renderExpand(tx, isLive, w) {
   if (tx.extra) html += ' <span style="color:var(--muted);">· ' + escapeHtml(tx.extra) + '</span>';
   html += '</div></div>';
   html += '<div><div class="exp-lbl">Πορτοφόλι</div><div class="exp-val">';
-  if (w) html += '<span class="mono" style="color:' + w.color + ';">' + w.name + '</span>';
+  if (w) html += '<span class="mono" style="color:' + w.color + ';">' + escapeHtml(w.name) + '</span>';
   else html += '—';
   html += '</div></div>';
   html += '</div>';
