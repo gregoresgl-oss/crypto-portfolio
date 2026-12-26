@@ -7,7 +7,7 @@
 <title>GGWALL Admin</title>
 <link rel="icon" href="icon192.png">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <style>
 :root{--bg:#07080c;--card:rgba(17,16,24,.88);--line:rgba(255,255,255,.09);--text:#e9e7de;--muted:#8b8f9e;--gold:#f5c24a;--green:#3ecf6b;--red:#ff5f6d;--mono:'JetBrains Mono',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -283,8 +283,6 @@ label{display:block;font-size:12px;color:var(--muted);margin-top:10px}
      x.strokeStyle=x.strokeStyle;x.lineCap='round';x.lineWidth=wd;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.stroke();tips.push([mx,my,depth]);
      if(depth<=0){tips.push([ex,ey,0]);return}
      branch(x,ex,ey,ang+r(-.25,.25),len*r(.72,.85),wd*.68,depth-1,r,tips);branch(x,mx,my,ang+(r()<.5?-1:1)*r(.45,.95),len*r(.55,.72),wd*.5,depth-1,r,tips);if(r()<.55)branch(x,ex,ey,ang+(r()<.5?-1:1)*r(.35,.8),len*r(.5,.65),wd*.45,depth-1,r,tips)}
-    function blossom(x,cx,cy,s,rot,light){x.save();x.translate(cx,cy);x.rotate(rot);for(var i=0;i<5;i++){x.rotate(6.283/5);var g=x.createLinearGradient(0,0,0,-s);g.addColorStop(0,'#d9628a');g.addColorStop(1,light);x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-s*.75,-s*.35,-s*.5,-s*1.05,-s*.1,-s*.92);x.lineTo(0,-s*.8);x.lineTo(s*.1,-s*.92);x.bezierCurveTo(s*.5,-s*1.05,s*.75,-s*.35,0,0);x.fill()}
-     x.fillStyle='#ffd985';for(var j=0;j<5;j++)x.fillRect(Math.cos(j*1.25)*s*.2,Math.sin(j*1.25)*s*.2,1.4,1.4);x.restore()}
     function grass(x,w,h,r,n,hmin,hmax,cols){x.lineCap='round';for(var i=0;i<n;i++){var px=r(0,w),ht=r(hmin,hmax),b=h-r(-4,18);x.strokeStyle=cols[i%cols.length];x.lineWidth=r(.8,2.2);x.beginPath();x.moveTo(px,b);x.quadraticCurveTo(px+r(-5,5),b-ht*.6,px+r(-16,16),b-ht);x.stroke()}}
     function hatW(vb,css,inner){hat(vb,css,inner)}
 
