@@ -115,6 +115,43 @@ jobs:
               state["last_ok"] = now
               print("OK")
 
+          # ── ανοίγει το site; ──
+          SITE = "https://gregoresgl-oss.github.io/crypto-portfolio/"
+          bad = []
+          for page in ("index.html", "login.html", "demo.html"):
+              err = None
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(SITE + page, timeout=30) as r:
+                          if len(r.read(2000)) < 500:
+                              raise OSError("η σελίδα βγήκε άδεια")
+                      err = None
+                      break
+                  except Exception as e:
+                      err = str(e)
+                      if attempt < 2:
+                          time.sleep(int(os.environ.get("RETRY_SECONDS", "40")))
+              if err:
+                  bad.append("%s (%s)" % (page, err))
+          if bad:
+              if not state.get("site_since"):
+                  html = fill(TPL["down"], WHAT="Σελίδες του site", LAST=when(state["site_ok"]) if state.get("site_ok") else "άγνωστο",
+                              EFFECT="Όποιος ανοίξει το site βλέπει σφάλμα", ERROR=", ".join(bad),
+                              TODO="GitHub → repo → Actions: δες αν απέτυχε το «pages build and deployment». Έλεγξε και το τελευταίο αρχείο που ανέβασες.")
+                  html = html.replace("Το Supabase δεν απαντάει", "Το site δεν ανοίγει").replace(
+                      "Ο εξωτερικός έλεγχος δεν μπορεί να φτάσει στη βάση. Το site πιθανότατα δεν φορτώνει δεδομένα.",
+                      "Ο εξωτερικός έλεγχος δεν μπορεί να ανοίξει σελίδες του GGWALL.")
+                  send("GGWALL · 🔴 Το site δεν ανοίγει", html)
+                  state["site_since"] = now
+              print("SITE PROBLEM:", bad)
+          else:
+              if state.get("site_since"):
+                  mins = int((now - state.pop("site_since")) / 60)
+                  dur = "%d λεπτά" % mins if mins < 90 else "%d ώρες" % round(mins / 60)
+                  send("GGWALL · ✅ Το site ανοίγει ξανά", fill(TPL["up"], DURATION="περίπου " + dur, WHAT="Σελίδες του site"))
+              state["site_ok"] = now
+              print("SITE OK")
+
           json.dump(state, open("state.json", "w"))
           PY
       - uses: actions/cache/save@v4
