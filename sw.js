@@ -4,11 +4,13 @@
 //  - Robust error handling — no silent failures
 //  - Fallback values για title/body/icon
 //  - Use site icons paths που σίγουρα υπάρχουν
-const CACHE = 'ggwall-v3.0';
+const CACHE = 'ggwall-v3.1';
 const ASSETS = [
   '/crypto-portfolio/manifest.json',
   '/crypto-portfolio/icon192.png',
   '/crypto-portfolio/icon512.png',
+  '/crypto-portfolio/icon192-maskable.png',
+  '/crypto-portfolio/icon512-maskable.png',
 ];
 
 self.addEventListener('install', e => {

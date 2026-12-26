@@ -1,19 +1,43 @@
 {
+  "id": "/crypto-portfolio/",
   "name": "GGWALL",
   "short_name": "GGWALL",
-  "description": "Personal Cosmos Portfolio Tracker by Einhasad",
+  "description": "Personal crypto portfolio tracker by Einhasad",
   "start_url": "/crypto-portfolio/",
   "scope": "/crypto-portfolio/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#060d1f",
-  "theme_color": "#0f1729",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
   "lang": "el",
   "icons": [
-    { "src": "icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
-  "categories": ["finance", "productivity"]
+  "categories": [
+    "finance",
+    "productivity"
+  ]
 }
