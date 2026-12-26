@@ -1,4 +1,4 @@
-// GGWALL — συνδρομές: κάρτα στο Profile, διαχείριση (admin), οθόνη κλειδώματος
+// GGWALL — συνδρομές: κάρτα στο Profile, σύνδεσμος Admin panel, οθόνη κλειδώματος
 (function(){
   var URL_='https://rzrxulubttnjtxziodib.supabase.co';
   var KEY='sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';
@@ -61,12 +61,12 @@
       +'<div style="color:#8b8f9e;font-size:13px;line-height:1.6">'+(sub?'Η συνδρομή σου έληξε στις '+date(sub.expires_at)+'.<br>':'')
       +'Τα δεδομένα σου δεν σβήνονται.<br>Για συνδρομή, επικοινώνησε με τον διαχειριστή.</div>'
       +'<button id="gg-l-re" style="width:100%;margin-top:22px;background:none;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px;color:inherit;font-size:13px;cursor:pointer">Έλεγχος ξανά</button>'
-      +(admin?'<button id="gg-l-adm" style="width:100%;margin-top:9px;background:rgba(245,194,74,.12);border:1px solid rgba(245,194,74,.4);border-radius:10px;padding:11px;color:#f5c24a;font-size:13px;cursor:pointer">Διαχείριση συνδρομών</button>':'')
+      +(admin?'<button id="gg-l-adm" style="width:100%;margin-top:9px;background:rgba(245,194,74,.12);border:1px solid rgba(245,194,74,.4);border-radius:10px;padding:11px;color:#f5c24a;font-size:13px;cursor:pointer">🛠 Admin panel</button>':'')
       +'<button id="gg-l-out" style="margin-top:9px;background:none;border:0;color:#ff5f6d;font-size:13px;padding:8px;cursor:pointer">Αποσύνδεση</button>'
-      +'<div id="gg-l-list" style="text-align:left;margin-top:14px;--text:#e9e7de;--muted:#8b8f9e;--border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.16)"></div></div>';
+      +'</div>';
     el.querySelector('#gg-l-re').onclick=check;
     el.querySelector('#gg-l-out').onclick=logout;
-    if(admin) el.querySelector('#gg-l-adm').onclick=function(){ list(el.querySelector('#gg-l-list')); };
+    if(admin) el.querySelector('#gg-l-adm').onclick=function(){ (window.top||window).location.href='admin.html'; };
   }
   function unlock(){ var el=document.getElementById('gg-lock'); if(el) el.remove(); }
 
@@ -86,49 +86,16 @@
       +'<div style="display:flex;justify-content:space-between;align-items:flex-end;'+MONO+'font-size:10px"><div>ΛΗΓΕΙ<br><b style="font-size:13px">'+date(sub.expires_at)+'</b></div><div style="text-align:right">ΑΠΟΜΕΝΟΥΝ<br><b style="font-size:13px">'+days(left)+'</b></div></div>';
   }
 
-  // ── διαχείριση (μόνο admin) ──
-  function badge(t,c){ return '<span style="'+MONO+'font-size:10px;font-weight:700;color:'+c+';border:1px solid '+c+'55;background:'+c+'18;border-radius:20px;padding:3px 9px;white-space:nowrap">'+t+'</span>'; }
-  function list(box){
-    if(!box.firstChild) box.innerHTML='<div style="color:var(--muted);font-size:12px">Φόρτωση…</div>';
-    return api('rpc/admin_list_subs',{}).then(function(rows){
-      var act=rows.filter(isActive).length, me=session().uid;
-      box.innerHTML='<div style="'+MONO+'font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:10px">ΧΡΗΣΤΕΣ · '+act+' ΕΝΕΡΓΟΙ ΑΠΟ '+rows.length+'</div>';
-      rows.forEach(function(u){
-        var on=isActive(u), left=on?daysLeft(u.expires_at):0;
-        var st=on?(left<7?badge('● ΛΗΓΕΙ ΣΕ '+left+' ΗΜ.','#f5c24a'):badge('● ΕΝΕΡΓΗ','#3ecf6b')):(u.expires_at?badge('● ΕΛΗΞΕ','#ff5f6d'):badge('ΧΩΡΙΣ','#8b8f9e'));
-        var info=on?'Λήγει '+date(u.expires_at)+' · '+days(left):(u.expires_at?'Έληξε '+date(u.expires_at):'Δεν είχε ποτέ συνδρομή');
-        var b=function(attr,t,col){ return '<button type="button" '+attr+' style="'+MONO+'font-size:10px;background:none;border:1px solid '+(col?col+'55':'var(--border2)')+';border-radius:7px;padding:6px 8px;color:'+(col||'var(--text)')+';cursor:pointer'+(col?';margin-left:auto':'')+'">'+t+'</button>'; };
-        var row=document.createElement('div'); row.style.cssText='border:1px solid var(--border);border-radius:11px;padding:10px 11px;margin-bottom:8px';
-        row.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:13px">'+esc(u.name||u.user_id.slice(0,8))+(u.user_id===me?' (εσύ)':'')+'</b>'+st+'</div>'
-          +'<div style="'+MONO+'font-size:10px;color:var(--muted);margin:5px 0 8px">'+info+'</div>'
-          +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+b('data-m="1"','+1 μήνας')+b('data-m="3"','+3 μήνες')+b('data-m="12"','+1 έτος')+(on?b('data-stop','Διακοπή','#ff5f6d'):'')+'</div>';
-        row.querySelectorAll('button').forEach(function(btn){
-          btn.onclick=function(){
-            var stop=btn.hasAttribute('data-stop'), m=+btn.getAttribute('data-m'), who=u.name||'χρήστη';
-            if(!confirm(stop?'Διακοπή συνδρομής για '+who+';':'Προσθήκη '+(m===12?'1 έτους':m+(m===1?' μήνα':' μηνών'))+' στον '+who+';')) return;
-            row.querySelectorAll('button').forEach(function(x){x.disabled=true;});
-            api(stop?'rpc/admin_stop_sub':'rpc/admin_grant_sub', stop?{p_user:u.user_id}:{p_user:u.user_id,p_months:m})
-              .then(function(){ return list(box); }).then(function(){ if(u.user_id===me) check(); })
-              .catch(function(e){ alert('Δεν έγινε: '+e.message); list(box); });
-          };
-        });
-        box.appendChild(row);
-      });
-    }).catch(function(e){ box.innerHTML='<div style="color:#ff5f6d;font-size:12px">Δεν φορτώθηκε η λίστα ('+esc(e.message)+')</div>'; });
-  }
+  // ── σύνδεσμος για το Admin panel (μόνο admin) ──
   function adminTab(){
-    var s=session(), tabs=document.querySelector('.up-tabs'), body=document.querySelector('.up-body');
-    if(!s||s.uid!==ADMIN||!tabs||!body||document.getElementById('ut-subs')) return;
+    var s=session();
+    if(!s||s.uid!==ADMIN) return;
     var prof=document.getElementById('ut-profile');
     if(prof&&!document.getElementById('gg-adm-link')){
       var link=document.createElement('a'); link.id='gg-adm-link'; link.href='admin.html'; link.textContent='🛠 Admin panel';
       link.style.cssText='display:block;text-align:center;text-decoration:none;margin-bottom:12px;padding:12px;border-radius:11px;font-size:13px;font-weight:700;background:rgba(245,194,74,.12);border:1px solid rgba(245,194,74,.45);color:#c9932a';
       prof.insertBefore(link,prof.firstChild);
     }
-    var btn=document.createElement('button'); btn.type='button'; btn.className='up-tab'; btn.innerHTML='&#11088; Συνδρομές';
-    var pane=document.createElement('div'); pane.className='up-content'; pane.id='ut-subs';
-    btn.onclick=function(){ window.switchUpTab('subs'); btn.classList.add('active'); list(pane); };
-    tabs.appendChild(btn); body.appendChild(pane);
   }
 
   function start(){

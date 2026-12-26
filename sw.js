@@ -1,10 +1,10 @@
-// GGWALL Service Worker v3.0
+// GGWALL Service Worker v3.2
 // Push notification reliability fixes:
 //  - Always show a notification when push event fires (even με null data)
 //  - Robust error handling — no silent failures
 //  - Fallback values για title/body/icon
 //  - Use site icons paths που σίγουρα υπάρχουν
-const CACHE = 'ggwall-v3.1';
+const CACHE = 'ggwall-v3.2';
 const ASSETS = [
   '/crypto-portfolio/manifest.json',
   '/crypto-portfolio/icon192.png',
@@ -48,11 +48,11 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // API calls: network only
+  // API calls: ο service worker δεν ανακατεύεται. Χωρίς δίκτυο πρέπει να φαίνεται σφάλμα,
+  // αλλιώς μια ψεύτικη άδεια απάντηση σβήνει τη σύνδεση του χρήστη.
   if (url.includes('coingecko.com') || url.includes('cosmos.directory') ||
       url.includes('alternative.me') || url.includes('koios.rest') ||
       url.includes('coinmarketcap.com') || url.includes('supabase.co')) {
-    e.respondWith(fetch(e.request).catch(() => new Response('{}', {headers:{'Content-Type':'application/json'}})));
     return;
   }
 
@@ -136,7 +136,6 @@ self.addEventListener('notificationclick', e => {
       for (const c of clients) {
         if (c.url.includes('/crypto-portfolio/')) {
           c.focus();
-          c.postMessage({type:'NOTIF_CLICK', data: e.notification.data});
           return;
         }
       }
@@ -156,21 +155,8 @@ self.addEventListener('pushsubscriptionchange', e => {
       applicationServerKey: e.oldSubscription
         ? e.oldSubscription.options.applicationServerKey
         : undefined,
-    }).then(newSub => {
-      // Notify the page so it can update push_subscriptions table
-      return self.clients.matchAll({type:'window', includeUncontrolled:true}).then(clients => {
-        for (const c of clients) {
-          c.postMessage({
-            type: 'PUSH_RESUBSCRIBED',
-            old: e.oldSubscription?.endpoint,
-            new: newSub.endpoint,
-            keys: {
-              p256dh: btoa(String.fromCharCode.apply(null, new Uint8Array(newSub.getKey('p256dh')))),
-              auth:   btoa(String.fromCharCode.apply(null, new Uint8Array(newSub.getKey('auth')))),
-            },
-          });
-        }
-      });
+    }).then(() => {
+      // η νέα εγγραφή αποθηκεύεται στη βάση όταν ανοίξει η εφαρμογή (_resyncPush στο index.html)
     }).catch(err => console.error('[GGWALL SW] Resubscribe failed:', err))
   );
 });

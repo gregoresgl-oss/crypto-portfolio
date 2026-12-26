@@ -4742,6 +4742,23 @@ function _updatePushBtn(){
   }
 }
 async function _subscribePush(){try{if(!("serviceWorker"in navigator)||!("PushManager"in window))return showToast("⚠ Push δεν υποστηρίζεται","red");var perm=await Notification.requestPermission();if(perm!=="granted")return showToast("⚠ Δεν δόθηκε άδεια","red");var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_b64ToUint8(_VAPID)});var p256=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("p256dh"))));var auth=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("auth"))));await fetch(_SB_URL+"/rest/v1/push_subscriptions",{method:"POST",headers:Object.assign({},_SB_H,{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({endpoint:sub.endpoint,p256dh:p256,auth,username:_user?.name||"unknown",app_id:"ggwall"})});localStorage.setItem("ggwall_push_enabled","1");showToast("✓ Galactic Watch ενεργό","green");_updatePushBtn();}catch(e){showToast("⚠ "+e.message,"red");}}
+// Αν ο browser άλλαξε μόνος του την εγγραφή push της συσκευής, αποθήκευσέ τη ξανά
+async function _resyncPush(){
+  try{
+    if(localStorage.getItem("ggwall_push_enabled")!=="1"||!("serviceWorker"in navigator)||!("PushManager"in window)||Notification.permission!=="granted"||!_user?.name)return;
+    var reg=await navigator.serviceWorker.ready;
+    var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_b64ToUint8(_VAPID)});
+    if(localStorage.getItem("ggwall_push_endpoint")===sub.endpoint)return;
+    var found=await fetch(_SB_URL+"/rest/v1/push_subscriptions?select=endpoint&endpoint=eq."+encodeURIComponent(sub.endpoint),{headers:_getAuthHeaders()});
+    if(!found.ok)return;
+    if(!(await found.json()).length){
+      var p256=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("p256dh")))),auth=btoa(String.fromCharCode(...new Uint8Array(sub.getKey("auth"))));
+      var saved=await fetch(_SB_URL+"/rest/v1/push_subscriptions",{method:"POST",headers:Object.assign({},_getAuthHeaders(),{"Content-Type":"application/json","Prefer":"return=minimal"}),body:JSON.stringify({endpoint:sub.endpoint,p256dh:p256,auth,username:_user.name,app_id:"ggwall"})});
+      if(!saved.ok)return;
+    }
+    localStorage.setItem("ggwall_push_endpoint",sub.endpoint);
+  }catch(e){console.warn("[push resync]",e.message);}
+}
 async function _unsubscribePush(){try{var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();if(sub){await sub.unsubscribe();await fetch(_SB_URL+"/rest/v1/push_subscriptions?endpoint=eq."+encodeURIComponent(sub.endpoint),{method:"DELETE",headers:_SB_H});}localStorage.removeItem("ggwall_push_enabled");showToast("✓ Push απενεργοποιήθηκε","gold");_updatePushBtn();}catch(e){showToast("⚠ "+e.message,"red");}}
 
 // ─── Cloud Sync ───────────────────────────────────────────────────
@@ -5368,6 +5385,7 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   // Background tasks
   setTimeout(()=>{_syncUserToCloud(au);},2000);
   setTimeout(()=>{_startPresence(au);_updateUserStats(au);},3000);
+  setTimeout(()=>{_resyncPush();},4000);
   setTimeout(()=>{checkUnbonding();},1500);
 })();
 </script>
@@ -5396,7 +5414,7 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   window.addEventListener('pageshow',sync);
 })();
 </script>
-<script src="gg-sub.js?v=2"></script>
+<script src="gg-sub.js?v=3"></script>
 <style id="gg-hat-css">
 #user-btn{position:relative;overflow:visible;}
 #gg-av-hat{position:absolute;width:46px;height:46px;transform-origin:0 0;pointer-events:none;z-index:2;}

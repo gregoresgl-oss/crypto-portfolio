@@ -9,6 +9,34 @@ window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme')s
 <script src="gg-frame.js?v=2"></script>
 <script src="gg-lang.js?v=3"></script>
 <meta charset="utf-8" />
+<!-- MAINTENANCE CHECK -->
+<script>
+(function(){
+  if (location.pathname.endsWith('/maintenance.html')) return;
+  if (location.search.indexOf('bypass=GGWALL2026') > -1) {
+    sessionStorage.setItem('ggwall_maint_bypass', '1');
+    return;
+  }
+  if (sessionStorage.getItem('ggwall_maint_bypass') === '1') return;
+  
+  var SB_URL = 'https://rzrxulubttnjtxziodib.supabase.co';
+  var SB_ANON = 'sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';
+  
+  fetch(SB_URL + '/rest/v1/app_status?id=eq.1&select=maintenance_active,estimated_end', {
+    headers: { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON }
+  })
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(data){
+    if (!data || !data[0]) return;
+    var s = data[0];
+    if (s.maintenance_active) {
+      if (s.estimated_end && new Date(s.estimated_end) <= new Date()) return;
+      window.location.href = 'maintenance.html';
+    }
+  })
+  .catch(function(){});
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>GGWALL · Watchtower</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1309,7 +1337,7 @@ renderSignals();
   renderAll();
 })();
 </script>
-<script src="gg-sub.js?v=2"></script>
+<script src="gg-sub.js?v=3"></script>
 <style id="gg-light">
 html[data-theme="light"]{--bg:#f5f1e8;--bg-2:#efe9dc;--card:#ffffff;--card-2:#faf7ef;--gold:#9d7426;--gold-light:#7a5a1c;--green:#2f7d3a;--red:#c0344a;--orange:#c2581f;--purple:#6b46d9;--blue:#1d6fc4;--text:#1a1814;--muted:rgba(40,34,24,.66);--dim:rgba(40,34,24,.48);--hair:rgba(60,52,38,.12);--hair-2:rgba(60,52,38,.07);--gold-hair:rgba(157,116,38,.3);color-scheme:light}
 html[data-theme="light"] body{background:radial-gradient(1200px 600px at 80% -10%, rgba(187,139,26,0.062), transparent 60%),
