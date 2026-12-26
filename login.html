@@ -4330,28 +4330,53 @@ body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) 
 </script>
 <script id="gg-cooldown-js">
 (function(){
-  /* κλείδωμα PIN: λήγει 1 ώρα μετά (ο έλεγχος γίνεται στον server, εδώ μόνο η αντίστροφη μέτρηση) */
+  /* κλείδωμα PIN: λήγει 1 ώρα μετά (ο έλεγχος γίνεται στον server). Εδώ η αντίστροφη μέτρηση,
+     που θυμάται το κλείδωμα και μετά από refresh */
   var scr=document.getElementById('screen-lockout'), box=document.getElementById('gg-cool'), t, until=0;
   if(!scr||!box) return;
+  var KEY='ggwall_lockout', WHO='ggwall_lockout_user', HOUR=3600000;
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function end(){
+    clearInterval(t); t=null; window._ggLockedAt=null;
+    try{ localStorage.removeItem(KEY); localStorage.removeItem(WHO); }catch(e){}
+    location.reload();
+  }
   function tick(){
     var s=Math.ceil((until-Date.now())/1000);
-    if(s<=0){
-      clearInterval(t); t=null; window._ggLockedAt=null;
-      try{ localStorage.removeItem('ggwall_lockout'); }catch(e){}
-      _pinInput=''; _updatePinDots('pin-dots');
-      var h=document.getElementById('pinHint'); if(h){ h.textContent='You can try your PIN again.'; h.style.color=''; }
-      _showScreen('returning'); return;
-    }
+    if(s<=0) return end();
     box.querySelector('b').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);
   }
-  new MutationObserver(function(){
-    var on=scr.classList.contains('active');
-    if(!on){ clearInterval(t); t=null; return; }
+  /* ο server έχει τον τελευταίο λόγο: ξεκλείδωμα από admin ή νέο PIN φεύγει αμέσως */
+  async function check(){
+    try{
+      var id=get(WHO), token=(await _sb.auth.getSession()).data.session.access_token;
+      if(!id||!token) return;
+      var r=await fetch(_SB_URL+'/rest/v1/cloud_users?id=eq.'+encodeURIComponent(id)+'&select=pin_locked_at',
+        {headers:{'apikey':_SB_ANON,'Authorization':'Bearer '+token}});
+      if(!r.ok) return;
+      var row=(await r.json())[0];
+      if(!row||!t) return;
+      var real=Date.parse(row.pin_locked_at||'')+HOUR;
+      if(!(real>Date.now())) return end();
+      until=real; set(KEY,String(until)); tick();
+    }catch(e){ /* χωρίς σύνδεση μένει η τοπική μέτρηση */ }
+  }
+  function sync(){
+    if(!scr.classList.contains('active')){ clearInterval(t); t=null; return; }
     if(t) return;
-    var from=Date.parse(window._ggLockedAt||'')||Date.now();
-    until=Math.max(from+3600000, Date.now()+10000);
-    t=setInterval(tick,1000); tick();
-  }).observe(scr,{attributes:true,attributeFilter:['class']});
+    var from=Date.parse(window._ggLockedAt||''), saved=parseInt(get(KEY),10)||0;
+    until=from ? from+HOUR : (saved>Date.now() ? saved : Date.now()+HOUR);
+    until=Math.max(until, Date.now()+10000);
+    set(KEY,String(until));
+    try{
+      var u=(typeof _selectedUserId!=='undefined'&&_selectedUserId)||(getUsers()[0]||{}).id;
+      if(u) set(WHO,u);
+    }catch(e){}
+    t=setInterval(tick,1000); tick(); check();
+  }
+  new MutationObserver(sync).observe(scr,{attributes:true,attributeFilter:['class']});
+  sync();   /* μετά από refresh η οθόνη μπορεί να είναι ήδη ανοιχτή */
 })();
 </script>
 </body>
