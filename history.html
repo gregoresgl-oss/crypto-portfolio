@@ -864,7 +864,7 @@ async function loadCurrentValue() {
     var res = await fetch(SB_URL + '/rest/v1/balances_cache?user_id=eq.' + uid + '&select=chain_id,liquid,staked', {headers: SB_H});
     if (!res.ok) throw new Error('balances ' + res.status);
     var rows = await res.json();
-    var dres = await fetch(SB_URL + '/rest/v1/discovered_tokens?user_id=eq.' + uid + '&amount=gt.0&select=cg_id,amount', {headers: SB_H});
+    var dres = await fetch(SB_URL + '/rest/v1/discovered_tokens?user_id=eq.' + uid + '&amount=gt.0&is_spam=not.is.true&select=cg_id,amount', {headers: SB_H});
     var extra = dres.ok ? await dres.json() : [];
     var total = 0;
     (rows || []).forEach(function(r){
