@@ -6,6 +6,8 @@
   try{ if(localStorage.getItem('gg-lang')==='el') lang='el'; }catch(e){}
   document.documentElement.lang=lang;
   var D={
+"ανά χρόνο": "per year",
+"⚠ Αυτό το stake δεν βγάζει rewards τώρα.": "⚠ This stake earns no rewards right now.",
 "Φόρτωση": "Loading",
 "Έκδοση & Changelog": "Version & changelog",
 "Αλλαγή θέματος": "Change theme",
