@@ -345,7 +345,6 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
 
   /* PIN CARD: smaller frame so background shows more */
   #pin-card{padding:10px !important;}                                       /* was 12px — tighter */
-  #pin-user-row{margin-bottom:8px !important;padding:9px 11px !important;}  /* tighter */
   #att-label{margin-bottom:4px !important;}                                 /* tighter */
   #pin-dots{margin-bottom:9px !important;}                                  /* tighter */
 
@@ -609,7 +608,7 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
   #gg-slides .c{font-size:14px;padding:16px 12px 7px;}
 }
 </style>
-<style id="gg-early-css">#pin-user-row{display:none !important;}@media (max-width:760px){#screen-returning .ggi-side .auth-hero,#screen-set-pin .ggi-side .auth-hero,#screen-inv-pin .ggi-side .auth-hero,#screen-forgot-pin .ggi-side .auth-hero{visibility:hidden;}}</style>
+<style id="gg-early-css">@media (max-width:760px){#screen-returning .ggi-side .auth-hero,#screen-set-pin .ggi-side .auth-hero,#screen-inv-pin .ggi-side .auth-hero,#screen-forgot-pin .ggi-side .auth-hero{visibility:hidden;}}</style>
 <style id="gg-msg-css">#login-err:not(:empty),#inv-code-hint:not(:empty){display:block !important;}</style>
 </head>
 <body>
@@ -1441,14 +1440,7 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
     </div>
     <div class="card" id="pin-card" style="background:rgba(20,18,23,0.72);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:18px;backdrop-filter:blur(12px);box-shadow:0 30px 80px rgba(0,0,0,0.55);transition:border-color .3s;">
       <!-- User card -->
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(13,10,28,0.5);border:1px solid rgba(167,139,250,0.15);border-radius:14px;margin-bottom:14px;cursor:pointer;transition:all 0.15s;" onclick="_pinSwitchUser()" id="pin-user-row" onmouseover="this.style.borderColor='rgba(245,194,74,0.3)'" onmouseout="this.style.borderColor='rgba(167,139,250,0.15)'">
-        <div id="pin-avatar" style="width:48px;height:48px;border-radius:50%;border:2px solid rgba(245,194,74,.5);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;"></div>
-        <div style="flex:1;min-width:0;">
-          <div id="pin-username" style="font-size:15px;font-weight:600;color:var(--cream);margin-bottom:3px;"></div>
-          <div id="pin-role" style="font-size:9px;color:var(--gold);letter-spacing:.15em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:4px;"></div>
-        </div>
-        <div id="pin-user-dots" style="display:flex;flex-direction:column;gap:4px;"></div>
-      </div>
+      
 
       <!-- Attempt dots -->
       <div class="attempt-wrap" id="ret-attempts" style="margin-bottom:6px;display:flex;gap:6px;justify-content:center;">
@@ -1658,72 +1650,6 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
     </div>
   </div>
 
-  <!-- PIN SETUP CARD (for returning users after fresh login) -->
-  <div class="card" id="pin-card" style="display:none;">
-    <!-- User info -->
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;cursor:pointer;" onclick="_pinSwitchUser()" id="pin-user-row">
-      <div id="pin-avatar" style="width:44px;height:44px;border-radius:50%;border:2px solid rgba(245,194,74,.5);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex-shrink:0;"></div>
-      <div style="flex:1;min-width:0;">
-        <div id="pin-username" style="font-size:14px;font-weight:600;color:var(--cream);"></div>
-        <div id="pin-role" style="font-size:9px;color:rgba(245,194,74,.5);letter-spacing:.08em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-top:1px;"></div>
-      </div>
-      <div id="pin-user-dots" style="display:flex;flex-direction:column;gap:4px;"></div>
-    </div>
-    <!-- Dots -->
-    <div id="pin-dots" style="display:flex;gap:14px;justify-content:center;margin-bottom:16px;">
-      <div class="pin-dot"></div><div class="pin-dot"></div>
-      <div class="pin-dot"></div><div class="pin-dot"></div>
-    </div>
-    <!-- Pad -->
-    <div style="display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;">
-      <button class="pin-btn" onclick="pinPress('1')">1</button>
-      <button class="pin-btn" onclick="pinPress('2')">2</button>
-      <button class="pin-btn" onclick="pinPress('3')">3</button>
-      <button class="pin-btn" onclick="pinPress('4')">4</button>
-      <button class="pin-btn" onclick="pinPress('5')">5</button>
-      <button class="pin-btn" onclick="pinPress('6')">6</button>
-      <button class="pin-btn" onclick="pinPress('7')">7</button>
-      <button class="pin-btn" onclick="pinPress('8')">8</button>
-      <button class="pin-btn" onclick="pinPress('9')">9</button>
-      <button class="pin-btn sm" onclick="pinPress('C')">CLR</button>
-      <button class="pin-btn" onclick="pinPress('0')">0</button>
-      <button class="pin-btn sm" onclick="pinPress('D')">⌫</button>
-    </div>
-    <div id="pin-err" class="err" style="margin-top:10px;"></div>
-    <!-- Switch to email login -->
-    <div style="text-align:center;margin-top:12px;">
-      <button onclick="_showAuthCard()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;font-family:'Space Grotesk',sans-serif;">← Sign in with email</button>
-    </div>
-  </div>
-
-  <!-- PIN SETUP (for new registrations) -->
-  <div class="card" id="pin-setup-card" style="display:none;">
-    <div style="text-align:center;margin-bottom:16px;">
-      <div style="font-size:14px;font-weight:600;color:var(--cream);">Set an access PIN</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:4px;">4 digits — used for quick entry</div>
-    </div>
-    <div id="setup-dots" style="display:flex;gap:14px;justify-content:center;margin-bottom:16px;">
-      <div class="pin-dot"></div><div class="pin-dot"></div>
-      <div class="pin-dot"></div><div class="pin-dot"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;">
-      <button class="pin-btn" onclick="setupPress('1')">1</button>
-      <button class="pin-btn" onclick="setupPress('2')">2</button>
-      <button class="pin-btn" onclick="setupPress('3')">3</button>
-      <button class="pin-btn" onclick="setupPress('4')">4</button>
-      <button class="pin-btn" onclick="setupPress('5')">5</button>
-      <button class="pin-btn" onclick="setupPress('6')">6</button>
-      <button class="pin-btn" onclick="setupPress('7')">7</button>
-      <button class="pin-btn" onclick="setupPress('8')">8</button>
-      <button class="pin-btn" onclick="setupPress('9')">9</button>
-      <button class="pin-btn sm" onclick="setupPress('C')">CLR</button>
-      <button class="pin-btn" onclick="setupPress('0')">0</button>
-      <button class="pin-btn sm" onclick="setupPress('D')">⌫</button>
-    </div>
-    <div id="setup-err" class="err" style="margin-top:10px;"></div>
-    <button onclick="_skipPinSetup()" class="btn-ghost" style="margin-top:10px;">Skip (use password)</button>
-  </div>
-
 </div>
 </div>
 
@@ -1757,8 +1683,6 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
 // ── Constants ─────────────────────────────────────────────────────
 const APP_URL      = 'index.html';
 const USERS_KEY    = 'ggwall_users_v1';
-const DEFAULT_PIN  = '1234';
-const CRYPTO_SALT  = 'ggwall-einhasad-v1';
 const _SB_URL      = 'https://rzrxulubttnjtxziodib.supabase.co';
 const _SB_ANON     = 'sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';
 const _SB_HDR      = {'apikey':_SB_ANON,'Authorization':'Bearer '+_SB_ANON,'Content-Type':'application/json'};
@@ -1796,16 +1720,6 @@ function _cleanUnverifiedUsers(){
   if(clean.length!==users.length){saveUsers(clean);console.log('[auth] Cleaned',users.length-clean.length,'unverified users from localStorage');}
 }
 function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u));}
-function _deobfuscatePin(op){
-  if(!op||!/^[0-9]{4}$/.test(op))return op;
-  var k=[CRYPTO_SALT.charCodeAt(0),CRYPTO_SALT.charCodeAt(4),CRYPTO_SALT.charCodeAt(8),CRYPTO_SALT.charCodeAt(12)];
-  return op.split('').map(function(d,i){return(((parseInt(d)-k[i%4])%10+10)%10).toString();}).join('');
-}
-function _obfuscatePin(pin){
-  if(!pin||!/^[0-9]{4}$/.test(pin))return pin;
-  var k=[CRYPTO_SALT.charCodeAt(0),CRYPTO_SALT.charCodeAt(4),CRYPTO_SALT.charCodeAt(8),CRYPTO_SALT.charCodeAt(12)];
-  return pin.split('').map(function(d,i){return((parseInt(d)+k[i%4])%10).toString();}).join('');
-}
 
 // ── Screen navigation ─────────────────────────────────────────────
 var _SCREENS=['landing','auth','inv-code','inv-account','inv-email-wait','inv-email-error','inv-email-success','inv-profile','inv-wallet','inv-pin','inv-welcome','returning','lockout','forgot-pass','forgot-sent','forgot-pin','reset-password','password-done','set-pin','pin-done'];
@@ -1891,25 +1805,6 @@ function _tvPassNew(inputId,btnId){
 }
 
 // ── Reset Password ───────────────────────────────────────────────
-async function _doResetPassword(){
-  var p1=document.getElementById('reset-pass1').value;
-  var p2=document.getElementById('reset-pass2').value;
-  var msg=document.getElementById('reset-msg');
-  msg.style.display='none';
-  var rules=_checkResetStrength(p1||'');
-  if(!p1||!Object.values(rules).every(Boolean)){msg.textContent='⚠ The password does not meet the security criteria';msg.style.display='block';return;}
-  if(p1!==p2){msg.textContent='Passwords do not match';msg.style.display='block';return;}
-  try{
-    var r=await _sb.auth.updateUser({password:p1});
-    if(r.error)throw r.error;
-    // Success — go to landing
-    showToast('✅ Password changed!','gold');
-    setTimeout(function(){window.location.replace('login.html');},1500);
-  }catch(e){
-    msg.textContent=e.message||'Error — try again';
-    msg.style.display='block';
-  }
-}
 
 // ════════════════════════════════════════════
 // NEW: V2 reset password + PIN management
@@ -2149,9 +2044,6 @@ function _showScreen(id){
     var el=document.getElementById('screen-'+s);
     if(el)el.classList.toggle('active',s===id);
   });
-  // Also hide legacy cards
-  var pc=document.getElementById('pin-setup-card');
-  if(pc)pc.style.display='none';
   // Eye sync
   var ow=document.getElementById('ow');
   var owa=document.getElementById('ow-auth');
@@ -2173,8 +2065,7 @@ function _regFailed(){
   _showScreen('inv-code');
   var h=document.getElementById('inv-code-hint');if(h)h.textContent=window._ggRegError||'⚠ Registration could not be completed.';
 }
-function _showAuthCard(){_showScreen('returning');}
-function _authSetMode(){}  // no-op legacy
+  // no-op legacy
 
 // ── Toggle password visibility ────────────────────────────────────
 function _tvPass(id,el){
@@ -2184,22 +2075,6 @@ function _tvPass(id,el){
 }
 
 // ── Password strength ─────────────────────────────────────────────
-function _checkResetStrength(v){
-  var r={len:v.length>=8,upper:/[A-Z]/.test(v),num:/[0-9]/.test(v),sym:/[!@#$%^&*()_+\-=\[\]{};':"\|,.<>\/?]/.test(v)};
-  var score=Object.values(r).filter(Boolean).length;
-  var rMap={len:'rr-len',upper:'rr-upper',num:'rr-num',sym:'rr-sym'};
-  Object.keys(rMap).forEach(function(k){
-    var el=document.getElementById(rMap[k]);
-    if(el){el.classList.toggle('ok',r[k]);var d=el.querySelector('.rdot');if(d)d.style.background=r[k]?'var(--green)':'rgba(255,255,255,.12)';}
-  });
-  var bars=document.querySelectorAll('#reset-sbars .sbar');
-  var colors=['','var(--red)','var(--orange,#fb923c)','var(--gold)','var(--green)'];
-  var labels=['','WEAK','FAIR','GOOD','STRONG'];
-  bars.forEach(function(b,i){b.style.background=i<score?colors[score]:'rgba(255,255,255,.07)';});
-  var sl=document.getElementById('reset-slabel');
-  if(sl){sl.textContent=score>0?labels[score]:'—';sl.style.color=score>0?colors[score]:'var(--muted)';}
-  return r;
-}
 
 function _checkPassStrength(v){
   var r={len:v.length>=8,upper:/[A-Z]/.test(v),num:/[0-9]/.test(v),sym:/[!@#$%^&*()_+\-=\[\]{};':"\|,.<>\/?]/.test(v)};
@@ -2971,7 +2846,7 @@ async function _welcomeGo(){
 }
 
 // ── Lockout system ────────────────────────────────────────────────
-var _failCount=0,_lockoutInt=null,_lockoutUntil=0,_MAX_ATTEMPTS=5;
+var _failCount=0,_MAX_ATTEMPTS=5;
 function _registerFailedAttempt(){
   // Μόνο εμφάνιση· το κλείδωμα το κάνει η βάση. Ο αριθμός έρχεται από εκεί.
   var srv=window._ggRemaining; window._ggRemaining=undefined;
@@ -2985,12 +2860,6 @@ function _registerFailedAttempt(){
   }
   var lbl=document.getElementById('att-label');
   if(lbl){lbl.textContent='✕ Wrong PIN · '+left+' attempt'+(left===1?'':'s')+' left';lbl.style.color='#fb7185';}
-}
-function _startLockoutTimer(){
-  // Lockout screen no longer has client-side timer.
-  // Admin must manually unlock via admin_unlock_pin RPC.
-  var el=document.getElementById('lockout-timer');
-  if(el)el.textContent='—';
 }
 
 // ── Eye state machine ─────────────────────────────────────────────
@@ -3018,26 +2887,6 @@ function _playNote(freq, type, dur, gain, startDelay){
   osc.start(ctx.currentTime+(startDelay||0));
   osc.stop(ctx.currentTime+(startDelay||0)+dur+0.02);
 }
-function _audioKeyClick(){
-  // Triangle 600Hz, 0.06s, gain 0.045
-  _playNote(600,'triangle',0.06,0.045,0);
-}
-function _audioError(){
-  // Sawtooth 210→70Hz slide, 0.45s (descending buzz)
-  var ctx=_getAudio(); if(!ctx) return;
-  var osc=ctx.createOscillator();
-  var env=ctx.createGain();
-  osc.type='sawtooth';
-  osc.frequency.setValueAtTime(210, ctx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(70, ctx.currentTime+0.45);
-  env.gain.setValueAtTime(0.0001, ctx.currentTime);
-  env.gain.linearRampToValueAtTime(0.07, ctx.currentTime+0.012);
-  env.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.45);
-  osc.connect(env); env.connect(ctx.destination);
-  osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.47);
-  // Layer: square 150Hz
-  _playNote(150,'square',0.45,0.025,0);
-}
 function _audioSuccess(){
   // 4-note rising arpeggio: C5 E5 G5 C6, staggered 0.09s each
   var notes=[523.25,659.25,783.99,1046.5];
@@ -3046,13 +2895,6 @@ function _audioSuccess(){
 
 // ══ SOLAR-SYSTEM LOGO STATE MACHINE ══
 var _eyeLocked = false;
-
-function _getSslLogo(){
-  // Priority: PIN screen topLogo → landing ow → auth ow-auth
-  return document.getElementById('topLogo')
-    || document.getElementById('ow')
-    || document.getElementById('ow-auth');
-}
 
 function _sslSetState(logo, state){
   if(!logo) return;
@@ -3082,7 +2924,6 @@ function _sslAura(logo, color, size, animName, dur){
 
 function _playLogoState(state){
   var logo = document.getElementById('topLogo');
-  var hint = document.getElementById('pinHint');
   if(!logo) return;
 
   _sslSetState(logo, state);
@@ -3090,7 +2931,6 @@ function _playLogoState(state){
   if(state === 'fail'){
     _sslAura(logo, 'radial-gradient(circle,rgba(255,80,72,0.45),transparent 70%)', 120, 'ssl-bloom', 0.6);
     _sslShockwave(logo, 'rgba(255,90,82,0.75)');
-    if(hint){hint.textContent='✕ Wrong PIN';hint.style.color='#ff5a52';}
     // Card border → red
     var card=document.getElementById('pin-card');
     if(card)card.style.borderColor='rgba(255,90,82,0.35)';
@@ -3103,7 +2943,6 @@ function _playLogoState(state){
   if(state === 'success'){
     _sslAura(logo, 'radial-gradient(circle,rgba(255,200,90,0.55),transparent 70%)', 150, 'ssl-bloom', 1.1);
     _sslShockwave(logo, 'rgba(232,164,52,0.8)');
-    if(hint){hint.textContent='✓ Welcome';hint.style.color='#7dd67d';}
     var card=document.getElementById('pin-card');
     if(card)card.style.borderColor='rgba(232,164,52,0.35)';
   }
@@ -3202,42 +3041,6 @@ async function _doLogin(){
   }
 }
 
-// ── Supabase Auth: REGISTER ──────────────────────────────────────
-async function _doRegister(){
-  var email=(document.getElementById('reg-email')?.value||'').trim();
-  var username=(document.getElementById('reg-username')?.value||'').trim();
-  var password=(document.getElementById('reg-password')?.value||'').trim();
-  var errEl=document.getElementById('reg-err');
-  if(!email||!username||!password){if(errEl)errEl.textContent='⚠ Fill in all fields';return;}
-  if(password.length<8){if(errEl)errEl.textContent='⚠ Password needs at least 8 characters';return;}
-  if(errEl)errEl.textContent='⏳ Creating account...';
-  try{
-    const {data,error} = await _sb.auth.signUp({email,password,options:{data:{username}}});
-    if(error)throw error;
-    const userId = data.user.id;
-    // Upsert cloud_users
-    await fetch(_SB_URL+'/rest/v1/cloud_users',{
-      method:'POST',
-      headers:Object.assign({},_SB_HDR,{'Prefer':'resolution=merge-duplicates,return=minimal'}),
-      body:JSON.stringify({id:userId,name:username,email,role:'viewer',avatar:'🧑‍💻',color:'#a5b4fc',app_id:'ggwall',updated_at:new Date().toISOString()})
-    });
-    // Seed dashboard presets + custom slots
-    await fetch(_SB_URL+'/rest/v1/rpc/seed_user_dashboard',{
-      method:'POST',headers:_SB_HDR,
-      body:JSON.stringify({p_user_id:userId})
-    });
-    if(errEl)errEl.textContent='';
-    // Show PIN setup
-    _newUserId  = userId;
-    _newUserName= username;
-    _newUserEmail=email;
-    document.getElementById('auth-card').style.display='none';
-    document.getElementById('pin-setup-card').style.display='';
-  }catch(e){
-    if(errEl)errEl.textContent='⚠ '+e.message;
-  }
-}
-
 // ── Load cloud_users ──────────────────────────────────────────────
 async function _loadCloudUser(authId, jwtToken){
   try{
@@ -3258,32 +3061,9 @@ async function _loadCloudUser(authId, jwtToken){
 }
 
 // ── Cloud sync ────────────────────────────────────────────────────
-async function syncUsersFromCloud(){
-  // Only update users already in localStorage — do NOT add new users from DB
-  // Each device only shows users who have logged in on that device
-  try{
-    var local=getUsers().filter(function(u){return !u.name?.startsWith('__');});
-    if(!local.length)return false;
-    // Fetch only the users we already have locally
-    var ids=local.map(function(u){return u.id;}).join(',');
-    var r=await fetch(_SB_URL+'/rest/v1/cloud_users?id=in.('+ids+')&app_id=eq.ggwall',{headers:_SB_HDR,signal:AbortSignal.timeout(6000)});
-    if(!r.ok)return false;
-    var cu=await r.json();if(!cu||!cu.length)return false;
-    var updated=local.map(function(ex){
-      var cloud=cu.find(function(c){return c.id===ex.id;});
-      if(!cloud)return ex; // keep local if not found
-      var av=cloud.avatar||ex.avatar||'🧑‍💻',ph=null;
-      if(av.startsWith('img:')){ph=av.slice(4);av='🧑‍💻';}
-      if(cloud.photo_url)ph=cloud.photo_url;
-      if(!ph&&ex.photo)ph=ex.photo;
-      return Object.assign({},ex,{name:cloud.name,role:cloud.role||ex.role,color:cloud.color||ex.color,avatar:av,photo:ph,photo_url:cloud.photo_url||null,email:cloud.email||ex.email,initials:(cloud.name||'').slice(0,2).toUpperCase()});
-    });
-    saveUsers(updated);return true;
-  }catch(e){return false;}
-}
 
 // ── PIN card ──────────────────────────────────────────────────────
-var _selectedUserId=null,_lockUserIndex=0;
+var _selectedUserId=null;
 function _showPinCard(cloudUser){
   // Merge cloud user into local storage
   var users=getUsers();
@@ -3295,51 +3075,12 @@ function _showPinCard(cloudUser){
   var old=idx>=0?users[idx]:{};
   var purl=cloudUser.photo_url||old.photo_url||null;
   if(!ph)ph=cloudUser.photo||purl||old.photo||null;
-  var merged={photo_url:purl,id:cloudUser.id,name:cloudUser.name,role:cloudUser.role||'viewer',color:cloudUser.color||'#a5b4fc',avatar:av,photo:ph,email:cloudUser.email||'',initials:(cloudUser.name||'??').slice(0,2).toUpperCase(),pin:idx>=0?users[idx].pin:DEFAULT_PIN,_fromCloud:true,device_verified:true};
+  var merged={photo_url:purl,id:cloudUser.id,name:cloudUser.name,role:cloudUser.role||'viewer',color:cloudUser.color||'#a5b4fc',avatar:av,photo:ph,email:cloudUser.email||'',initials:(cloudUser.name||'??').slice(0,2).toUpperCase(),_fromCloud:true,device_verified:true};
   users=[merged];
   saveUsers(users);
   _selectedUserId=merged.id;
-  _lockUserIndex=0;
   // Show returning screen with PIN card
   _showScreen('returning');
-  var pc=document.getElementById('pin-card');
-  if(pc)pc.style.display='';
-  _renderPinUser(merged);
-  _renderPinUserList();
-}
-function _renderPinUser(u){
-  if(!u)return;
-  var av=document.getElementById('pin-avatar');
-  if(av){
-    var ph=u.photo||(u.avatar&&u.avatar.startsWith('img:')?u.avatar.slice(4):null);
-    if(ph)av.innerHTML='<img src="'+ph+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>';
-    else if(u.avatar&&!u.avatar.startsWith('img:'))av.innerHTML='<span style="font-size:20px;">'+u.avatar+'</span>';
-    else av.innerHTML='<span style="font-size:14px;font-weight:700;color:'+(u.color||'#f5c24a')+';">'+u.initials+'</span>';
-    av.style.borderColor=(u.color||'#d4af5a')+'80';
-  }
-  var nm=document.getElementById('pin-username');if(nm)nm.textContent=u.name;
-  var rl=document.getElementById('pin-role');if(rl)rl.textContent=u.role==='admin'?'⚡ Admin':'👁 Viewer';
-}
-function _renderPinUserList(){
-  var users=getVerifiedUsers();
-  var d=document.getElementById('pin-user-dots');
-  if(!d||users.length<=1){if(d)d.innerHTML='';return;}
-  d.innerHTML=users.map(function(u){
-    var a=u.id===_selectedUserId;
-    return '<div onclick="_pinSelectUser(\''+u.id+'\')" title="'+u.name+'" style="width:'+(a?'9px':'6px')+';height:'+(a?'9px':'6px')+';border-radius:50%;background:'+(a?(u.color||'#f5c24a'):'rgba(245,194,74,.2)')+';cursor:pointer;transition:all .2s;"></div>';
-  }).join('');
-}
-function _pinSelectUser(id){
-  _selectedUserId=id;var users=getUsers();var u=users.find(function(x){return x.id===id;});
-  if(!u)return;_lockUserIndex=users.indexOf(u);_renderPinUser(u);_renderPinUserList();
-  _pinInput='';_updatePinDots('pin-dots');
-  var pe=document.getElementById('pin-err');if(pe)pe.textContent='';
-}
-function _pinSwitchUser(){
-  var users=getUsers().filter(function(u){return!u.name?.startsWith('__');});
-  if(users.length<=1)return;
-  _lockUserIndex=(_lockUserIndex+1+users.length)%users.length;
-  _pinSelectUser(users[_lockUserIndex].id);
 }
 
 // ── PIN logic ─────────────────────────────────────────────────────
@@ -3442,47 +3183,6 @@ function pinPress(n){
 }
 
 // ── PIN setup (for new registrations) ────────────────────────────
-var _newUserId='',_newUserName='',_newUserEmail='',_setupPin='';
-function _updateSetupDots(){
-  var dots=document.querySelectorAll('#setup-dots .pin-dot');
-  dots.forEach(function(d,i){d.classList.toggle('filled',i<_setupPin.length);});
-}
-function setupPress(n){
-  if(n==='C'){_setupPin='';_updateSetupDots();}
-  else if(n==='D'){_setupPin=_setupPin.slice(0,-1);_updateSetupDots();}
-  else{if(_setupPin.length>=4)return;_setupPin+=n;_updateSetupDots();if(_setupPin.length===4)_finishSetup();}
-}
-async function _finishSetup(){
-  // Save PIN to Supabase via RPC (instead of localStorage)
-  try{
-    var sess=await _sb.auth.getSession();
-    var token=sess?.data?.session?.access_token;
-    if(token){
-      await fetch(_SB_URL+'/rest/v1/rpc/set_user_pin',{
-        method:'POST',
-        headers:{'apikey':_SB_ANON,'Authorization':'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({new_pin:_setupPin})
-      });
-    }
-  }catch(e){console.error('Set PIN failed:',e);}
-  // Save to local users (for UI session)
-  var users=getUsers();
-  var u={id:_newUserId,name:_newUserName,email:_newUserEmail,role:'viewer',avatar:'🧑‍💻',color:'#a5b4fc',initials:_newUserName.slice(0,2).toUpperCase(),_fromCloud:true};
-  var idx=users.findIndex(function(x){return x.id===_newUserId||x.name===_newUserName;});
-  if(idx>=0)users[idx]=Object.assign(users[idx],u); else users.push(u);
-  saveUsers(users);
-  _setupPin='';
-  _loginSuccess(u);
-}
-function _skipPinSetup(){
-  // Skip is no longer recommended (PIN required for login)
-  // But for backward compat, allow it
-  var users=getUsers();
-  var u={id:_newUserId,name:_newUserName,email:_newUserEmail,role:'viewer',avatar:'🧑‍💻',color:'#a5b4fc',initials:_newUserName.slice(0,2).toUpperCase(),_fromCloud:true};
-  var idx=users.findIndex(function(x){return x.id===_newUserId||x.name===_newUserName;});
-  if(idx>=0)users[idx]=Object.assign(users[idx],u); else users.push(u);
-  saveUsers(users);_loginSuccess(u);
-}
 
 // ── App settings / custom logo ────────────────────────────────────
 async function fetchAppSettings(){
@@ -3512,10 +3212,6 @@ document.addEventListener('keydown',function(e){
     if(e.key>='0'&&e.key<='9')pinPress(e.key);
     else if(e.key==='Backspace')pinPress('D');
     else if(e.key==='Escape')pinPress('C');
-  }
-  if(document.getElementById('pin-setup-card')?.style.display!=='none'){
-    if(e.key>='0'&&e.key<='9')setupPress(e.key);
-    else if(e.key==='Backspace')setupPress('D');
   }
 });
 
@@ -3602,12 +3298,6 @@ async function _checkExistingSession(){
       if(cu){_showPinCard(cu);return;}
     }
   }catch(e){}
-  // Try sync from cloud
-  var synced=await syncUsersFromCloud();
-  if(synced){
-    var users=getUsers().filter(function(u){return !u.name?.startsWith('__');});
-    if(users.length){_showScreen('returning');_showPinCard(users[0]);return;}
-  }
   // Nothing found — stay on landing
 }
 
@@ -3770,7 +3460,7 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
   }
 
   if(lo&&parseInt(lo)>Date.now()){
-    _lockoutUntil=parseInt(lo);_showScreen('lockout');_startLockoutTimer();return;
+    _showScreen('lockout');return;
   }
   // Clean up unverified users on every load
   _cleanUnverifiedUsers();
@@ -3805,7 +3495,6 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
 .gg-xm .trees.r{right:1.5vw;transform:scaleX(-1);}
 .gg-xm .sleigh{position:absolute;top:8vh;left:-320px;width:clamp(150px,15vw,300px);color:#f5c24a;opacity:.85;animation:ggxSleigh 30s linear infinite;}
 @keyframes ggxSleigh{0%{left:-320px;transform:translateY(18px);}20%{transform:translateY(-6px);}42%{left:100%;transform:translateY(12px);}100%{left:100%;}}
-.gg-hat{position:absolute;pointer-events:none;z-index:2;}
 @media (max-width:700px){.gg-xm .trees{height:78px;bottom:6px;}.gg-xm .trees.l{left:-12px;}.gg-xm .trees.r{right:-12px;}}
 @media (prefers-reduced-motion:reduce){.gg-xm .snow{animation:none;}.gg-xm .sleigh{display:none;}}
 </style>
@@ -3853,23 +3542,6 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
     var page=document.querySelector('.gg-page');
     page.parentNode.insertBefore(el,page);
 
-    // Santa hat on the avatar
-    var row=document.getElementById('pin-user-row');
-    if(row){
-      row.style.position='relative';
-      var av=document.getElementById('pin-avatar');
-      row.insertAdjacentHTML('beforeend','<svg class="gg-hat" aria-hidden="true" viewBox="-6 -22 68 48"><path d="M4 15C5 2 14-11 28-12C42-13 53-2 55 15L49 16C48 9 46 5 43 3C45 7 45 11 45 15Q24 3 4 15Z" fill="#d23b46"/><path d="M43 3C38-2 31-4 24-3" stroke="#a82a35" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M4 15.5Q24 2 44 15.5" stroke="#f4f6fb" stroke-width="8.5" stroke-linecap="round" fill="none"/><circle cx="52" cy="17" r="5.5" fill="#f4f6fb"/></svg>');
-      var hat=row.querySelector('.gg-hat');
-      var place=function(){
-        if(!av.offsetWidth) return;
-        var k=av.offsetWidth/48;   // the hat is drawn in avatar pixels
-        hat.style.width=(68*k)+'px'; hat.style.height=(48*k)+'px';
-        hat.style.left=(av.offsetLeft-6*k)+'px';
-        hat.style.top=(av.offsetTop-22*k)+'px';
-      };
-      if(window.ResizeObserver) new ResizeObserver(place).observe(row);
-      place();
-    }
   }catch(e){ console.warn('[xmas]',e); }
 })();
 </script>
@@ -3890,8 +3562,6 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
 @keyframes gsFly{0%{transform:translate(0,0);opacity:.1;}50%{opacity:1;}100%{transform:translate(40px,-50px);opacity:.2;}}
 .gg-scene .gs-wave{animation:gsWave linear infinite;}
 @keyframes gsWave{to{transform:translateX(-50%);}}
-.gs-hat{position:absolute;width:46px;height:46px;transform-origin:0 0;pointer-events:none;z-index:2;}
-.gs-hat svg{position:absolute;overflow:visible;}
 @media (max-width:700px){.gg-scene .gs-side{transform:scale(.55);}}
 @media (prefers-reduced-motion:reduce){.gg-scene .gs-p,.gg-scene .gs-cross,.gg-scene .gs-fly{display:none;}.gg-scene .gs-wave,.gg-scene .gs-bob{animation:none;}}
 </style>
@@ -3922,7 +3592,7 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
     var name=test||(mode==='auto'?seasonFor(new Date()):(/^(winter|spring|summer|autumn|easter|halloween)$/.test(mode)?mode:null));
     var S=document.createElement('div'); S.id='gg-season'; S.className='gg-scene'; S.setAttribute('aria-hidden','true');
     var page=document.querySelector('.gg-page');
-    var ST=S, AV=document.createElement('div'); AV.className='gs-hat';
+    var ST=S;
 
     function R(a,b){return a+Math.random()*(b-a)}
     function add(h){S.insertAdjacentHTML('beforeend',h)}
@@ -3931,7 +3601,6 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
     function ground(back,front){add(svg('0 0 1000 100','left:0;bottom:0;width:100%;height:110px','<path d="M0 100V35Q160-5 330 45T670 38T1000 25V100Z" fill="'+back+'"/><path d="M0 100V70Q230 35 500 75T1000 62V100Z" fill="'+front+'"/>','','none'))}
     function side(l,vb,w,inner,b){add(svg(vb,(l?'left:2%':'right:2%')+';bottom:'+(b===undefined?14:b)+'px;width:'+w+'px;transform-origin:bottom '+(l?'left':'right'),inner,'gs-side'))}
     function cross(vb,w,top,dur,inner,delay){add('<div class="gs-cross" style="position:absolute;top:'+top+';animation-duration:'+dur+'s;animation-delay:-'+(delay===undefined?dur*.3:delay)+'s">'+svg(vb,'position:static;width:'+w+'px;overflow:visible',inner,'gs-bob')+'</div>')}
-    function hat(vb,css,inner){AV.insertAdjacentHTML('beforeend',svg(vb,css,inner))}
     var flake=function(s){return '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:#fff;opacity:'+R(.3,.8)+'"></div>'};
     var leafC=['#d9822b','#b5482f','#c9a227','#8f5a2a'];
     var T={
@@ -3943,8 +3612,6 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
      wave('rgba(40,120,170,.55)',14,86,14);wave('rgba(30,95,150,.7)',-6,82,9);
      for(var j=0;j<16;j++)add('<div class="gs-fly" style="left:'+(j%2?R(0,28):R(70,98))+'%;top:'+R(50,84)+'%;animation-duration:'+R(3,7)+'s;animation-delay:-'+R(0,6)+'s"></div>');
      side(1,'0 0 120 160',120,'<path d="M52 158Q62 100 50 46" stroke="#8a6436" stroke-width="9" fill="none"/><g fill="#2f8f5b"><path d="M50 46Q20 20 2 46Q30 36 50 50Z"/><path d="M50 46Q30 2 4 12Q34 18 48 50Z"/><path d="M50 46Q62 0 96 10Q68 18 54 50Z"/><path d="M50 46Q90 22 112 52Q80 38 50 52Z"/></g><circle cx="46" cy="52" r="6" fill="#6b4a25"/><circle cx="58" cy="53" r="6" fill="#6b4a25"/>',40);
-     hat('0 0 60 40','left:-8px;top:-20px;width:60px;height:40px','<ellipse cx="30" cy="28" rx="30" ry="8" fill="#e3bd6c"/><path d="M15 27Q16 6 30 6T45 27Z" fill="#f0d08a"/><path d="M15 22q15 5 30 0l0 5q-15 5-30 0Z" fill="#c9553f"/>');
-     hat('0 0 40 14','left:7px;top:13px;width:28px;height:10px','<rect x="1" y="1" width="16" height="12" rx="6" fill="#111"/><rect x="23" y="1" width="16" height="12" rx="6" fill="#111"/><path d="M17 5h6" stroke="#111" stroke-width="3"/>');
     }},
     autumn:{n:'🍂 Autumn',d:'22 Sep – 30 Nov',bg:'radial-gradient(ellipse at 50% 30%,#2b1b10,#0b0807 70%)',f:function(){
      fall(24,function(s){return svg('0 0 24 24','position:static;width:'+s+'px;opacity:.9','<path d="M12 1 15 8 22 7 18 13 21 17 14 16 12 23 10 16 3 17 6 13 2 7 9 8Z" fill="'+leafC[s*3%4|0]+'"/>')},12,22,10,19);
@@ -3953,7 +3620,6 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
      var sh=function(x,y,s,c){return '<g transform="translate('+x+' '+y+') scale('+s+')"><rect x="-6" y="-20" width="12" height="22" rx="5" fill="#eadfc8"/><path d="M-22-18Q-18-42 0-42T22-18Z" fill="'+c+'"/><circle cx="-8" cy="-30" r="3.5" fill="#fff"/><circle cx="7" cy="-34" r="2.5" fill="#fff"/><circle cx="11" cy="-25" r="3" fill="#fff"/></g>'};
      side(1,'0 0 110 70',120,sh(35,66,1.3,'#c73f33')+sh(82,68,.85,'#d9822b'));
      side(0,'0 0 120 170',130,'<path d="M60 168V80M60 110 30 82M60 98 92 66" stroke="#5a3d25" stroke-width="10" fill="none" stroke-linecap="round"/><g opacity=".92"><circle cx="30" cy="70" r="28" fill="#b5482f"/><circle cx="68" cy="48" r="36" fill="#d9822b"/><circle cx="94" cy="72" r="24" fill="#c9a227"/></g>');
-     hat('0 0 60 46','left:-4px;top:-30px;width:54px;height:42px','<path d="M4 24Q8 3 30 3T56 24Q49 18 43 24Q36 18 30 24Q24 18 17 24Q11 18 4 24Z" fill="#e0a12f"/><path d="M30 22v20q0 5-6 2" stroke="#e7e4d8" stroke-width="2.5" fill="none"/>');
     }}
     };
     T.winter={};T.spring={};T.easter={};T.halloween={};
@@ -3970,10 +3636,7 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
      x.strokeStyle=x.strokeStyle;x.lineCap='round';x.lineWidth=wd;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.stroke();tips.push([mx,my,depth]);
      if(depth<=0){tips.push([ex,ey,0]);return}
      branch(x,ex,ey,ang+r(-.25,.25),len*r(.72,.85),wd*.68,depth-1,r,tips);branch(x,mx,my,ang+(r()<.5?-1:1)*r(.45,.95),len*r(.55,.72),wd*.5,depth-1,r,tips);if(r()<.55)branch(x,ex,ey,ang+(r()<.5?-1:1)*r(.35,.8),len*r(.5,.65),wd*.45,depth-1,r,tips)}
-    function blossom(x,cx,cy,s,rot,light){x.save();x.translate(cx,cy);x.rotate(rot);for(var i=0;i<5;i++){x.rotate(6.283/5);var g=x.createLinearGradient(0,0,0,-s);g.addColorStop(0,'#d9628a');g.addColorStop(1,light);x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-s*.75,-s*.35,-s*.5,-s*1.05,-s*.1,-s*.92);x.lineTo(0,-s*.8);x.lineTo(s*.1,-s*.92);x.bezierCurveTo(s*.5,-s*1.05,s*.75,-s*.35,0,0);x.fill()}
-     x.fillStyle='#ffd985';for(var j=0;j<5;j++)x.fillRect(Math.cos(j*1.25)*s*.2,Math.sin(j*1.25)*s*.2,1.4,1.4);x.restore()}
     function grass(x,w,h,r,n,hmin,hmax,cols){x.lineCap='round';for(var i=0;i<n;i++){var px=r(0,w),ht=r(hmin,hmax),b=h-r(-4,18);x.strokeStyle=cols[i%cols.length];x.lineWidth=r(.8,2.2);x.beginPath();x.moveTo(px,b);x.quadraticCurveTo(px+r(-5,5),b-ht*.6,px+r(-16,16),b-ht);x.stroke()}}
-    function hatW(vb,css,inner){hat(vb,css,inner)}
 
     T.winter.bg='linear-gradient(#030916,#0c2036 60%,#27405c)';
     T.winter.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(11);
@@ -3986,7 +3649,7 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
      [[.04,150],[.82,120],[.88,190],[.95,140],[.99,105]].forEach(function(p){pine(x,w*p[0],h*.975,p[1]*k,'#07131f','rgba(205,222,242,.75)',r)});
      ridge(x,w,h,h*.975,9,r,'#dbe6f5','#93a8c6');
      fall(45,flake,1,3,14,26);fall(10,flake,4,6,9,14);
-     hatW('0 0 60 34','left:-4px;top:-17px;width:50px;height:29px','<path d="M8 28Q8 4 30 4T52 28Z" fill="#35577f"/><path d="M15 26Q16 8 30 5M30 26V5M45 26Q44 8 30 5" stroke="#5a7ea8" stroke-width="1.5" fill="none"/><rect x="6" y="23" width="48" height="10" rx="5" fill="#27425f"/><circle cx="30" cy="5" r="5" fill="#cdd9e8"/>')};
+     };
 
     T.spring.bg='linear-gradient(#050b12,#0c1a22 60%,#17302e)';
     T.spring.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(17);
@@ -4004,7 +3667,7 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
      fall(9,function(s){return '<div style="width:'+s+'px;height:'+s*.7+'px;border-radius:100% 0;background:#8e2a32;opacity:.6"></div>'},5,8,16,28);
      var sw='<path d="M2 6Q18 4 27 12Q31 9 36 11Q44 2 62 1Q48 8 41 16L52 27 36 19Q30 20 26 17Q18 9 2 6Z" fill="#05090d" stroke="#7d9aa6" stroke-width="1.2"/>';
      cross('0 0 64 28',34,'20%',21,sw,7);cross('0 0 64 28',24,'29%',27,sw,17);
-     hatW('0 0 60 26','left:-6px;top:-10px;width:54px;height:23px','<path d="M4 22Q30-2 56 22" stroke="#566b45" stroke-width="2" fill="none"/>'+[[8,18,-60],[13,13,-20],[18,11,-45],[24,8,5],[30,9,-30],[36,8,25],[42,11,0],[47,13,45],[52,18,60]].map(function(p){return '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="5.5" ry="2" fill="#6f8a63" transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"/>'}).join(''))};
+     };
 
     T.easter.d='Holy Week and Easter (2027: 2 May)';T.easter.bg='linear-gradient(#050714,#141936 60%,#3a2a45)';
     T.easter.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(9);
@@ -4019,7 +3682,7 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
      for(var i=0;i<14;i++)candle(w*(i<7?r(.02,.30):r(.66,.98)),h-r(8,34),r(16,40)*k);
      function egg(px,py,s,rot){x.save();x.translate(px,py);x.rotate(rot);x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(0,s*1.05,s*.95,s*.2,0,0,6.3);x.fill();var g=x.createRadialGradient(-s*.3,-s*.5,s*.05,0,0,s*1.35);g.addColorStop(0,'#ff8b7a');g.addColorStop(.28,'#c01e26');g.addColorStop(1,'#4d060c');x.fillStyle=g;x.beginPath();x.moveTo(0,-s*1.25);x.bezierCurveTo(s*.62,-s*1.25,s*.95,-s*.3,s*.95,s*.2);x.bezierCurveTo(s*.95,s*.8,s*.5,s*1.1,0,s*1.1);x.bezierCurveTo(-s*.5,s*1.1,-s*.95,s*.8,-s*.95,s*.2);x.bezierCurveTo(-s*.95,-s*.3,-s*.62,-s*1.25,0,-s*1.25);x.fill();x.restore()}
      egg(w*.10,h-30*k,25*k,-.25);egg(w*.10+44*k,h-24*k,24*k,.35);egg(w*.10+22*k,h-20*k,27*k,.04);
-     hatW('0 0 16 44','left:36px;top:2px;width:14px;height:40px','<circle cx="8" cy="10" r="8" fill="#ffb347" opacity=".25"/><rect x="6" y="18" width="4" height="26" fill="#f3e9cf"/><path d="M8 2Q14 12 8 18Q2 12 8 2Z" fill="#ffd35c"/>')};
+     };
 
     T.halloween.bg='linear-gradient(#0a0616,#24123a 55%,#5a2c3c 88%,#8a4a2c)';
     T.halloween.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(21);
@@ -4036,21 +3699,21 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
      pumpkin(w*.09,h-38*k,34*k);pumpkin(w*.09+62*k,h-26*k,21*k);pumpkin(w*.81,h-24*k,19*k);
      var bat='<path d="M0 14Q12 0 27 10Q29 5 31 8L32 4L33 8Q35 5 37 10Q52 0 64 14Q54 11 51 19Q45 13 40 21Q36 17 32 24Q28 17 24 21Q19 13 13 19Q10 11 0 14Z" fill="#08050d"/>';
      cross('0 0 64 28',52,'17%',19,bat,6);cross('0 0 64 28',34,'25%',24,bat,15);cross('0 0 64 28',24,'12%',31,bat,3);
-     hatW('0 0 60 44','left:-7px;top:-27px;width:56px;height:42px','<ellipse cx="30" cy="36" rx="28" ry="5.5" fill="#221430"/><path d="M15 36Q24 24 28 8Q34 0 46 8Q36 8 36 14Q40 26 46 36Z" fill="#33204a"/><path d="M19 30Q31 34 42 30L45 35Q31 39 16 35Z" fill="#a85a1c"/>')};
+     };
 
 
     window.ggScene=function(n){
       if(!T[n]||!T[n].f) return null;
-      var keepS=S, keepAV=AV, el=document.createElement('div'); el.className='gg-scene'; el.style.background=T[n].bg;
+      var keepS=S, el=document.createElement('div'); el.className='gg-scene'; el.style.background=T[n].bg;
       page.parentNode.insertBefore(el,page);
-      S=el; AV=document.createElement('div'); T[n].f(); S=keepS; AV=keepAV;
+      S=el; T[n].f(); S=keepS;
       return el;
     };
     if(!name || !T[name] || !T[name].f) return;
     S.dataset.season=name;
     page.parentNode.insertBefore(S,page);
     function draw(){
-      S.innerHTML=''; AV.innerHTML='';
+      S.innerHTML='';
       S.style.background=T[name].bg;
       T[name].f();
     }
@@ -4061,19 +3724,6 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
       timer=setTimeout(function(){ var now=S.clientWidth+'x'+S.clientHeight; if(now!==last){ last=now; draw(); } },300);
     });
 
-    // Αξεσουάρ στο avatar της οθόνης PIN
-    var row=document.getElementById('pin-user-row'), av=document.getElementById('pin-avatar');
-    if(row && av){
-      row.style.position='relative';
-      row.appendChild(AV);
-      var place=function(){
-        if(!av.offsetWidth) return;
-        AV.style.left=av.offsetLeft+'px'; AV.style.top=av.offsetTop+'px';
-        AV.style.transform='scale('+(av.offsetWidth/46)+')';
-      };
-      if(window.ResizeObserver) new ResizeObserver(place).observe(row);
-      place();
-    }
   }catch(e){ console.warn('[season]',e); }
 })();
 </script>
@@ -4402,9 +4052,6 @@ body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) 
   addEventListener('resize',later); later();
 })();
 </script>
-<style id="gg-nouser-css">
-#pin-user-row{display:none !important;}
-</style>
 <style id="gg-tx-css">
 .ggti{font-style:normal;width:19px;height:19px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
 .ggsx{margin:0 14px 9px;border-radius:12px;overflow:hidden;background:rgba(255,95,109,.08);border:1px solid rgba(255,95,109,.35);border-left:3px solid #ff5f6d;}
