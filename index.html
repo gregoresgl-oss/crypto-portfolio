@@ -1460,15 +1460,16 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 @media(max-width:600px){.rdx-hc{padding:16px;background:linear-gradient(90deg,rgba(12,11,24,.8),rgba(12,11,24,.45))}.rdx-wall{opacity:.55}.rdx-hk div{padding:5px 10px}}
 @media(prefers-reduced-motion:reduce){.rdx-row{animation:none}}
 /* Coin Radar: νέο εύρημα */
-.rdx-badge{margin-left:auto;flex-shrink:0;font:800 9px "JetBrains Mono",monospace;letter-spacing:1px;color:#06121a;padding:3px 8px;border-radius:20px;background:linear-gradient(90deg,#5ef2ff,#b79cff,#5ef2ff);background-size:200% 100%;box-shadow:0 0 12px rgba(94,242,255,.65);animation:rdxflow 2s linear infinite}
-#nav-radar.rdx-new{position:relative;isolation:isolate;color:#dffcff!important}
-#nav-radar.rdx-new::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(90deg,#5ef2ff,#8b5cf6,#ff5fd2,#5ef2ff);background-size:300% 100%;animation:rdxflow 3s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-#nav-radar.rdx-new::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(90deg,rgba(94,242,255,.18),rgba(139,92,246,.10) 60%,transparent);pointer-events:none}
-#nav-radar.rdx-new .nav-svg,#bn-radar.rdx-new .bnav-svg{color:#5ef2ff;stroke:#5ef2ff;border-radius:50%;filter:drop-shadow(0 0 4px #5ef2ff);animation:rdxping 1.8s ease-out infinite}
+.rdx-badge{margin-left:auto;flex-shrink:0;font:800 9px "JetBrains Mono",monospace;letter-spacing:1px;color:#1a0f02;padding:3px 8px;border-radius:20px;background:linear-gradient(90deg,#ffd25e,#ff9a3c,#ffd25e);background-size:200% 100%;box-shadow:0 0 12px rgba(255,160,60,.6);animation:rdxflow 2s linear infinite}
+#nav-radar.rdx-new{position:relative;isolation:isolate;color:#fff1d6!important}
+#nav-radar.rdx-new::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(90deg,#ffd25e,#ff9a3c,#ffe08a,#ffd25e);background-size:300% 100%;animation:rdxflow 3s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#nav-radar.rdx-new::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(90deg,rgba(255,160,60,.20),rgba(255,160,60,.07) 60%,transparent);pointer-events:none}
+#nav-radar.rdx-new .nav-svg,#bn-radar.rdx-new .bnav-svg{color:#ffd25e;stroke:#ffd25e;border-radius:50%;filter:drop-shadow(0 0 4px #ffd25e);animation:rdxping 1.8s ease-out infinite}
 #bn-radar.rdx-new{position:relative}
 #bn-radar .rdx-badge{position:absolute;top:2px;right:2px;margin:0;padding:1px 5px}
 @keyframes rdxflow{to{background-position:-300% 0}}
-@keyframes rdxping{0%{box-shadow:0 0 0 0 rgba(94,242,255,.75),0 0 0 0 rgba(139,92,246,.5)}70%{box-shadow:0 0 0 8px rgba(94,242,255,0),0 0 0 14px rgba(139,92,246,0)}100%{box-shadow:0 0 0 0 rgba(94,242,255,0),0 0 0 0 rgba(139,92,246,0)}}
+@keyframes rdxping{0%{box-shadow:0 0 0 0 rgba(255,190,70,.75),0 0 0 0 rgba(255,130,40,.5)}70%{box-shadow:0 0 0 8px rgba(255,190,70,0),0 0 0 14px rgba(255,130,40,0)}100%{box-shadow:0 0 0 0 rgba(255,190,70,0),0 0 0 0 rgba(255,130,40,0)}}
+[data-theme="light"] #nav-radar.rdx-new{color:#8a4b00!important}[data-theme="light"] #nav-radar.rdx-new .nav-svg,[data-theme="light"] #bn-radar.rdx-new .bnav-svg{color:#c26a00;stroke:#c26a00;filter:none}
 @media(max-width:1023px) and (min-width:768px){#nav-radar .rdx-badge{position:absolute;top:0;right:0;font-size:8px;padding:1px 4px}}
 @media(prefers-reduced-motion:reduce){.rdx-badge,#nav-radar.rdx-new::before,#nav-radar.rdx-new .nav-svg,#bn-radar.rdx-new .bnav-svg{animation:none}}
 /* Coin Radar: δύο στήλες σε φαρδιά οθόνη, πιο ευανάγνωστα γράμματα και φίλτρα */
