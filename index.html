@@ -2095,155 +2095,152 @@ function _openVersionModal(){
   // Constellation = visual timeline of 5 major milestones leading to v2.0.
   // Each star is a release point; lines connect them chronologically.
   // The final star (v2.0) pulses + glows = "you are here".
-  var planetSvg = ''
-   + '<svg viewBox="0 0 320 90" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:320px;height:auto;display:block;margin:0 auto;">'
-   +   '<defs>'
-   +     '<radialGradient id="cnst-glow" cx="50%" cy="50%" r="50%">'
-   +       '<stop offset="0%" stop-color="#f5c24a" stop-opacity=".9"/>'
-   +       '<stop offset="60%" stop-color="#f5c24a" stop-opacity=".15"/>'
-   +       '<stop offset="100%" stop-color="#f5c24a" stop-opacity="0"/>'
-   +     '</radialGradient>'
-   +     '<style>'
-   +       '@keyframes cnst-pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.18);opacity:.82;}}'
-   +       '@keyframes cnst-aura{0%,100%{opacity:.55;}50%{opacity:.9;}}'
-   +       '.cnst-current{transform-origin:center;transform-box:fill-box;animation:cnst-pulse 2.4s ease-in-out infinite;}'
-   +       '.cnst-aura{transform-origin:center;transform-box:fill-box;animation:cnst-aura 2.4s ease-in-out infinite;}'
-   +       '.cnst-star{transition:opacity .2s;cursor:default;}'
-   +       '.cnst-star:hover{opacity:1!important;}'
-   +     '</style>'
-   +   '</defs>'
-   // Background stardust — scattered tiny dots
-   +   '<g fill="currentColor" opacity=".35">'
-   +     '<circle cx="15"  cy="18" r=".7"/><circle cx="62"  cy="12" r=".5"/><circle cx="118" cy="20" r=".6"/>'
-   +     '<circle cx="178" cy="10" r=".4"/><circle cx="236" cy="16" r=".7"/><circle cx="296" cy="22" r=".5"/>'
-   +     '<circle cx="35"  cy="78" r=".6"/><circle cx="92"  cy="80" r=".5"/><circle cx="158" cy="75" r=".6"/>'
-   +     '<circle cx="218" cy="82" r=".7"/><circle cx="282" cy="76" r=".5"/>'
-   +   '</g>'
-   // Connecting lines between milestones (subtle, journey-like)
-   +   '<g stroke="#f5c24a" stroke-width=".6" fill="none" opacity=".28" stroke-linecap="round">'
-   +     '<line x1="32"  y1="55" x2="85"  y2="42"/>'
-   +     '<line x1="85"  y1="42" x2="145" y2="58"/>'
-   +     '<line x1="145" y1="58" x2="208" y2="38"/>'
-   +     '<line x1="208" y1="38" x2="272" y2="48"/>'
-   +   '</g>'
-   // Milestone stars — earlier versions are smaller + muted
-   +   '<g class="cnst-star" opacity=".55">'
-   +     '<title>v0.1 · Hello world (Ιαν 2026)</title>'
-   +     '<circle cx="32" cy="55" r="2" fill="#f5c24a"/>'
-   +   '</g>'
-   +   '<g class="cnst-star" opacity=".7">'
-   +     '<title>v0.5 · Cosmos ecosystem (Φεβ 2026)</title>'
-   +     '<circle cx="85" cy="42" r="2.5" fill="#f5c24a"/>'
-   +   '</g>'
-   +   '<g class="cnst-star" opacity=".75">'
-   +     '<title>v1.0 · Connectivity & Notifications (Μαρ 2026)</title>'
-   +     '<circle cx="145" cy="58" r="2.8" fill="#f5c24a"/>'
-   +   '</g>'
-   +   '<g class="cnst-star" opacity=".85">'
-   +     '<title>v1.5 · Watchtower AI (Απρ 2026)</title>'
-   +     '<circle cx="208" cy="38" r="3.2" fill="#f5c24a"/>'
-   +   '</g>'
-   // Current star (v2.0) — large, glowing aura + pulse
-   +   '<g class="cnst-star">'
-   +     '<title>v3.0 · Winter Edition (Δεκ 2026) — Είσαι εδώ</title>'
-   +     '<circle class="cnst-aura" cx="272" cy="48" r="18" fill="url(#cnst-glow)"/>'
-   +     '<circle class="cnst-current" cx="272" cy="48" r="5" fill="#f5c24a" filter="drop-shadow(0 0 3px rgba(245,194,74,.8))"/>'
-   +   '</g>'
-   + '</svg>';
+    // ── εμφάνιση: Mission Log ──
+  var I = {
+    screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4M7 12l3-3 2 2 4-4"/>',
+    chart:'<path d="M4 4v16h16M7 15l4-5 3 3 5-7"/>',
+    compass:'<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
+    layers:'<path d="M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/>',
+    eyeoff:'<path d="M4 4l16 16M9.500 5.500A9 9 0 0 1 21 12a12 12 0 0 1-2.500 3.300M6 7.500A12 12 0 0 0 3 12c2 4 5.500 6 9 6a9 9 0 0 0 3.500-.7M10 10a3 3 0 0 0 4 4"/>',
+    flake:'<path d="M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>',
+    spark:'<path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/>',
+    send:'<path d="M21 4L3 11l6 2 2 6 3-4 5 4zM9 13l12-9"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    brush:'<path d="M20 4c-5 1-9 5-10 9l1.500 1.500C15.500 13 19 9 20 4zM9 14c-3 0-3 3-5 5 3 1 7 0 6.500-3.500"/>',
+    bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+    target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200"/>',
+    vote:'<path d="M4 13h16v8H4zM8 13l1-8 8 1-1 7M10.500 8.500l1.500 1.500 3-3"/>',
+    shield:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',
+    broom:'<path d="M19 3l-7 8M8 10l6 5-4 6-7-5zM7 17l2-3M10 19l1.500-2.500"/>',
+    phone:'<rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2"/>',
+    bug:'<path d="M8 9h8v6a4 4 0 0 1-8 0zM9 9a3 3 0 0 1 6 0M3 8l5 3M21 8l-5 3M3 14h5M16 14h5M4 20l5-3M20 20l-5-3M12 12v7"/>',
+    tag:'<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.500" cy="7.500" r="1.300"/>',
+    chat:'<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/>',
+    camera:'<path d="M13 7l4 4M6 14l8-8 4 4-8 8zM4 20l4-4M14 3l7 7"/>',
+    bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    retry:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
+    bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
+    orbit:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.500" transform="rotate(-25 12 12)"/><circle cx="19" cy="6" r="1.500"/>',
+    moon:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
+    db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
+    coin:'<circle cx="12" cy="12" r="9"/><path d="M9 7h4.500a2.500 2.500 0 0 1 0 5H9zm0 5h5a2.500 2.500 0 0 1 0 5H9zM11 5v2m0 10v2"/>',
+    bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.5.500.5 1 .5 2h6c0-1 0-1.500.5-2A6 6 0 0 0 12 3z"/>'
+  };
+  // ένα εικονίδιο για κάθε καταχώρηση, με τη σειρά του changelog (πρώτα η νεότερη έκδοση)
+  var META = {
+    "v3.0": {c:"#f5c24a", k:["screen","chart","compass","layers","eyeoff","flake","spark","send"]},
+    "v2.0": {c:"#7dd67d", k:["sun","brush","bolt","layers","chart","link","target","vote"]},
+    "v1.95":{c:"#5fd0c8", k:["shield","broom","phone","calendar","bug","vote","tag"]},
+    "v1.5": {c:"#59b7ff", k:["chat","camera","bars"]},
+    "v1.0": {c:"#b794ff", k:["shield","retry","bell","mail"]},
+    "v0.5": {c:"#f48fd0", k:["orbit","moon","vote","db"]},
+    "v0.1": {c:"#ff8a65", k:["coin","bars","bulb"]}
+  };
+  function _esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function L(en,el){return window.ggLang==='el'?el:en;}
+  function ico(k){return '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(I[k]||I.spark)+'</svg>';}
+  var REL = changelog.slice().reverse();   // από την παλιότερη στη νεότερη
+  var total = changelog.reduce(function(n,r){return n+r.entries.length;},0);
 
-  planetSvg=planetSvg.replace('<g class="cnst-star">','<g class="cnst-star" opacity=".9"><title>v2.0 · Stable Release (Ιουν 2026)</title><circle cx="246" cy="66" r="3.5" fill="#f5c24a"/></g><line x1="246" y1="66" x2="272" y2="48" stroke="#f5c24a" stroke-width=".6" opacity=".28"/><g class="cnst-star">').replace('x2="272" y2="48"/>','x2="246" y2="66"/>');
-
-  // Build modal HTML
-  // HTML escape: critical because some entries include angle brackets in body text
-  // (e.g. "<div>"). Without escaping, browser treats them as real tags → broken layout.
-  function _esc(s){
-    return String(s||'').replace(/[&<>"']/g,function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
+  var stars='';
+  for(var i=0;i<60;i++){
+    var x=(i*97+31)%640, y=(i*53+17)%190, rr=(i%7===0)?1.5:(i%3===0?1:.6);
+    stars+='<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="#fff" class="vs" style="animation-delay:'+((i%9)*.35)+'s"/>';
   }
-  var latest=changelog[0];
-  var featuredHtml='<div class="v3-grid">'+latest.entries.map(function(e,i){
-    return '<div class="v3-card'+(e.wide?' wide':'')+'" style="--c:'+e.c+';animation-delay:'+(i*45)+'ms"><div class="v3-ico">'+_esc(e.icon)+'</div><div><b>'+_esc(e.title)+'</b><p>'+_esc(e.body)+'</p></div></div>';
-  }).join('')+'</div>';
-  var releasesHtml = changelog.slice(1).map(function(rel, idx){
-    var isLatest = false;
-    var tagPill = rel.tag ? ('<span style="font-size:8px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:3px;background:rgba(125,214,125,.12);color:#7dd67d;border:1px solid rgba(125,214,125,.28);margin-left:6px;vertical-align:middle;">'+_esc(rel.tag)+'</span>') : '';
-    var entriesHtml = rel.entries.map(function(e){
-      return '<div style="display:flex;gap:11px;padding:9px 0;align-items:flex-start;width:100%;box-sizing:border-box;">'
-        +    '<div style="flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;background:rgba(245,194,74,.06);border-radius:6px;border:1px solid rgba(245,194,74,.12);">'+_esc(e.icon)+'</div>'
-        +    '<div style="flex:1 1 0%;min-width:0;padding-top:2px;word-wrap:break-word;overflow-wrap:break-word;">'
-        +      '<div style="font-size:12px;font-weight:600;color:var(--text);line-height:1.35;">'+_esc(e.title)+'</div>'
-        +      '<div style="font-size:11px;color:var(--muted);line-height:1.55;margin-top:3px;">'+_esc(e.body)+'</div>'
-        +    '</div>'
-        + '</div>';
-    }).join('');
-    // Context paragraph: extra explanation for milestone releases
-    var contextHtml = rel.context
-      ? '<div style="font-size:11.5px;color:var(--text);line-height:1.6;margin:10px 0 4px;padding:11px 13px;background:rgba(245,194,74,.04);border-left:2px solid rgba(245,194,74,.35);border-radius:0 6px 6px 0;">'+_esc(rel.context)+'</div>'
-      : '';
-    return '<details class="v3-old"><summary><span class="v3-v">'+_esc(rel.ver)+'</span><span class="v3-t">'+_esc(rel.title)+'</span><span class="v3-d">'+_esc(rel.date)+'</span></summary><div class="v3-in">'
-      +   '<div style="font-size:11px;color:var(--muted);font-style:italic;line-height:1.55;">'+_esc(rel.tagline)+'</div>'
-      +   contextHtml+entriesHtml+'</div></details>';
-  }).join('');
+  var hero='<svg viewBox="0 0 640 190" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs><radialGradient id="vg1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#c9a6ff"/><stop offset=".55" stop-color="#6d4bc4"/><stop offset="1" stop-color="#241646"/></radialGradient>'
+    +'<radialGradient id="vg2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd978" stop-opacity=".9"/><stop offset=".35" stop-color="#f5a84a" stop-opacity=".35"/><stop offset="1" stop-color="#f5a84a" stop-opacity="0"/></radialGradient></defs>'
+    +stars
+    +'<circle class="vnova" cx="560" cy="40" r="60" fill="url(#vg2)"/><path d="M560 22l3.500 14.500L578 40l-14.500 3.500L560 58l-3.500-14.500L542 40l14.500-3.500z" fill="#fff3c9"/>'
+    +'<g transform="translate(505 138)"><path d="M-74 4C-74-12 74-32 74-16" fill="none" stroke="#e9d5ff" stroke-width="5" opacity=".35"/><circle r="40" fill="url(#vg1)"/><path d="M-37-12q37 12 72-4M-39 10q40 14 77-6" stroke="#fff" stroke-width="3" fill="none" opacity=".12"/><path d="M-74 4C-74 24 74 0 74-16" fill="none" stroke="#e9d5ff" stroke-width="5" opacity=".75" stroke-linecap="round"/></g>'
+    +'<g class="vship"><g transform="translate(392 62) rotate(62)"><path d="M0-22c9 7 11 18 8 30H-8c-3-12-1-23 8-30z" fill="#eef1fa"/><circle cy="-6" r="4.500" fill="#59b7ff" stroke="#2a3350" stroke-width="1.500"/><path d="M-8 2l-8 11 9-2zM8 2l8 11-9-2z" fill="#ff7a59"/><path class="vflame" d="M-5 9q5 20 5 22q0-2 5-22z" fill="#ffc24a"/></g></g>'
+    +'</svg>';
+
+  var bh=[
+    ["target", L('Black hole containment','Περιορισμός μαύρης τρύπας'), L('A tiny black hole was eating decimals. We fed it a rounding error and it is now asleep.','Μια μικρή μαύρη τρύπα έτρωγε δεκαδικά. Της δώσαμε ένα σφάλμα στρογγυλοποίησης και τώρα κοιμάται.')],
+    ["orbit",  L('Gravity recalibrated','Η βαρύτητα ρυθμίστηκε ξανά'), L('Charts were falling faster than physics allows. Physics has been patched. Charts, not our department.','Τα γραφήματα έπεφταν πιο γρήγορα απ’ όσο επιτρέπει η φυσική. Διορθώσαμε τη φυσική. Τα γραφήματα δεν είναι δικό μας τμήμα.')],
+    ["retry",  L('Time loop closed','Έκλεισε ο χρονοβρόχος'), L('The refresh button was sending users back to last Tuesday. Nice day, but once is enough.','Το κουμπί ανανέωσης σε γύριζε στην περασμένη Τρίτη. Ωραία μέρα, αλλά μια φορά φτάνει.')],
+    ["shield", L('Anti-alien firewall','Τείχος προστασίας από εξωγήινους'), L('Blocked 4 million login attempts from Andromeda. All of them had typed “password123”.','Μπλοκάραμε 4 εκατομμύρια απόπειρες εισόδου από την Ανδρομέδα. Όλοι είχαν γράψει «password123».')],
+    ["moon",   L('Dark matter leak','Διαρροή σκοτεινής ύλης'), L('Sealed with duct tape of cosmic quality. We cannot see the leak, so it is definitely fixed.','Κλείστηκε με μονωτική ταινία κοσμικής ποιότητας. Τη διαρροή δεν τη βλέπουμε, άρα σίγουρα διορθώθηκε.')],
+    ["bug",    L('One space bug, relocated','Μετεγκατάσταση διαστημικού bug'), L('It was not squashed. It now lives happily on Pluto, which is also not a planet.','Δεν το λιώσαμε. Ζει πια ευτυχισμένο στον Πλούτωνα, που δεν είναι ούτε πλανήτης.')]
+  ];
+  REL.push({ver:"v∞", title:L('Black Hole Patch','Διόρθωση Μαύρης Τρύπας'), date:L('Stardate unknown','Αστροχρονολογία άγνωστη'), bh:true,
+    tagline:L('Very big fixes. Scientifically unverifiable.','Πολύ μεγάλες διορθώσεις. Επιστημονικά ανεπαλήθευτες.'),
+    context:L('Following extensive research, several highly important things were fixed in several highly important places. Our engineers looked into the void, and the void filed a ticket. No further questions.','Μετά από εκτενή έρευνα, διορθώθηκαν αρκετά πολύ σημαντικά πράγματα σε αρκετά πολύ σημαντικά σημεία. Οι μηχανικοί μας κοίταξαν το κενό και το κενό άνοιξε ticket. Ουδέν άλλο σχόλιο.'),
+    entries:bh.map(function(e){return {title:e[1],body:e[2]};})});
+  META["v∞"]={c:"#ff9a3c", k:bh.map(function(e){return e[0];})};
+  var here=REL.length-2;   // η τρέχουσα έκδοση
 
   var modal=document.createElement("div");
   modal.id="gg-ver-modal";
-  modal.style.cssText="position:fixed;inset:0;z-index:10000;background:var(--modal-overlay);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;animation:ggVerFadeIn .2s ease;";
   modal.onclick=function(e){if(e.target===modal)_closeVersionModal();};
-
-  modal.innerHTML = ''
-    + '<style>'
-    +   '@keyframes ggVerFadeIn{from{opacity:0}to{opacity:1}}'
-    +   '@keyframes ggVerPopIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}'
-    +   '#gg-ver-card{animation:ggVerPopIn .25s cubic-bezier(.34,1.56,.64,1);}'
-    +   '#gg-ver-card::-webkit-scrollbar{width:6px;}'
-    +   '#gg-ver-card::-webkit-scrollbar-track{background:transparent;}'
-    +   '#gg-ver-card::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}'
-    + '</style>'
-    + '<div id="gg-ver-card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 80px rgba(245,194,74,.05);">'
-    + '<style>'
-    + '#gg-ver-card .v3-hero{position:relative;overflow:hidden;text-align:center;padding:28px 22px 22px;background:radial-gradient(120% 90% at 50% 0%,rgba(245,194,74,.18),transparent 70%),radial-gradient(60% 70% at 0% 100%,rgba(139,140,240,.16),transparent 70%),radial-gradient(60% 70% at 100% 100%,rgba(125,214,125,.14),transparent 70%);border-bottom:1px solid var(--border2);}'
-    + '#gg-ver-card .v3-hero i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.7;animation:v3-tw 2.6s ease-in-out infinite;}'
-    + '@keyframes v3-tw{0%,100%{opacity:.15}50%{opacity:.85}}@keyframes v3-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
-    + '#gg-ver-card .v3-k{font:700 9px "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--muted);}'
-    + '#gg-ver-card .v3-big{font:700 58px/1.1 "JetBrains Mono",monospace;letter-spacing:-.04em;color:var(--gold);text-shadow:0 0 34px rgba(245,194,74,.35);margin:6px 0 2px;}'
-    + '#gg-ver-card .v3-name{font-size:17px;font-weight:600;color:var(--text);}#gg-ver-card .v3-tag{font-size:11.5px;color:var(--muted);margin-top:4px;}'
-    + '#gg-ver-card .v3-pill{display:inline-block;margin-top:11px;font:700 9px "JetBrains Mono",monospace;letter-spacing:.14em;padding:4px 10px;border-radius:99px;color:#7dd67d;background:rgba(125,214,125,.12);border:1px solid rgba(125,214,125,.28);}'
-    + '#gg-ver-card .v3-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:16px 18px;}'
-    + '#gg-ver-card .v3-card{display:flex;gap:10px;padding:12px;border-radius:11px;background:var(--chip-bg);border:1px solid var(--border2);border-top:2px solid var(--c);animation:v3-up .4s ease both;transition:transform .15s,border-color .15s;}'
-    + '#gg-ver-card .v3-card:hover{transform:translateY(-2px);border-color:var(--c);}#gg-ver-card .v3-card.wide{grid-column:1/-1;}'
-    + '#gg-ver-card .v3-ico{flex:0 0 30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--border2);}'
-    + '#gg-ver-card .v3-card b{display:block;font-size:12px;color:var(--text);}#gg-ver-card .v3-card p{margin:3px 0 0;font-size:11px;line-height:1.5;color:var(--muted);}'
-    + '#gg-ver-card .v3-past{padding:2px 18px 16px;}#gg-ver-card .v3-past>.v3-k{display:block;margin:0 0 8px;}'
-    + '#gg-ver-card .v3-old{border:1px solid var(--border2);border-radius:9px;margin-bottom:6px;}'
-    + '#gg-ver-card .v3-old summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;}#gg-ver-card summary::-webkit-details-marker{display:none;}'
-    + '#gg-ver-card .v3-old summary::after{content:"▾";color:var(--muted);font-size:10px;transition:transform .15s;}#gg-ver-card .v3-old[open] summary::after{transform:rotate(180deg);}'
-    + '#gg-ver-card .v3-v{font:700 12px "JetBrains Mono",monospace;color:var(--gold);min-width:38px;}#gg-ver-card .v3-t{flex:1;font-size:12px;font-weight:600;color:var(--text);}#gg-ver-card .v3-d{font:10px "JetBrains Mono",monospace;color:var(--muted-soft);}'
-    + '#gg-ver-card .v3-in{padding:0 12px 10px;}'
-    + '#gg-ver-card .v3-x{position:sticky;top:10px;float:right;margin:10px 10px -40px 0;z-index:3;width:30px;height:30px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:pointer;}'
-    + '@media(max-width:520px){#gg-ver-card .v3-grid{grid-template-columns:1fr;}#gg-ver-card .v3-d{display:none;}}'
-    + '</style>'
-    + '<button class="v3-x" onclick="_closeVersionModal()" type="button" aria-label="Κλείσιμο">✕</button>'
-    + '<div class="v3-hero">'
-    +   [[8,22],[18,64],[27,14],[74,18],[84,58],[92,30],[66,76],[34,80]].map(function(p,i){return '<i style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*.3)+'s"></i>';}).join('')
-    +   '<div class="v3-k">GGWALL</div><div class="v3-big">'+_VER+'</div>'
-    +   '<div class="v3-name">'+_esc(latest.title)+'</div><div class="v3-tag">'+_esc(latest.tagline)+'</div>'
-    +   '<span class="v3-pill">NEW · '+_esc(latest.date.toUpperCase())+'</span>'
-    + '</div>'
-    + featuredHtml
-    + '<div class="v3-past"><span class="v3-k">Η ΔΙΑΔΡΟΜΗ ΜΕΧΡΙ ΕΔΩ</span>'+releasesHtml+'</div>'
-    // Footer: art + signature
-    +   '<div style="padding:18px 22px 22px;border-top:1px solid var(--border2);text-align:center;color:var(--muted-soft);">'
-    +     '<div style="margin-bottom:14px;">'+planetSvg+'</div>'
-    +     '<div style="font-size:9px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-family:\'JetBrains Mono\',monospace;margin-bottom:6px;">Created by</div>'
-    +     '<div style="font-size:22px;font-weight:300;letter-spacing:.05em;color:var(--gold);font-family:\'Space Grotesk\',sans-serif;margin-bottom:8px;">Askaar</div>'
-    +     '<div style="font-size:10px;color:var(--muted);font-family:\'JetBrains Mono\',monospace;line-height:1.5;">'+_VER+' · Winter Edition · Δεκέμβριος 2026<br><span style="opacity:.6;">Made with curiosity, caffeine, and a lot of git push --force</span></div>'
-    +   '</div>'
-    + '</div>';
-
+  modal.innerHTML='<style>'
+    +'#gg-ver-modal{position:fixed;inset:0;z-index:2147483647;background:rgba(5,6,14,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;animation:vfade .2s ease}'
+    +'@keyframes vfade{from{opacity:0}}@keyframes vpop{from{opacity:0;transform:translateY(14px) scale(.97)}}'
+    +'@keyframes vtw{50%{opacity:.2}}@keyframes vfloat{50%{transform:translate(8px,-7px)}}@keyframes vfl{50%{opacity:.45}}@keyframes vnv{50%{opacity:.55}}'
+    +'#gg-ver-card{--c:#f5c24a;--bg:#0e1020;--tx:#eef0fa;--mu:#989dbb;--ln:rgba(255,255,255,.09);--fill:rgba(255,255,255,.04);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;overflow-x:hidden;border-radius:20px;background:var(--bg);color:var(--tx);border:1px solid rgba(245,194,74,.25);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 90px rgba(120,90,220,.18);animation:vpop .3s cubic-bezier(.34,1.4,.64,1);font-family:"Space Grotesk",sans-serif;scrollbar-width:thin}'
+    +'[data-theme="light"] #gg-ver-card{--bg:#fbf8f0;--tx:#1d2033;--mu:#62657a;--ln:rgba(30,30,60,.12);--fill:#fff}'
+    +'#gg-ver-card *{box-sizing:border-box}'
+    +'#gg-ver-card .vhero{position:relative;height:190px;background:radial-gradient(120% 130% at 85% 10%,#2b1d55 0,#14142e 45%,#0e1020 100%);overflow:hidden;color:#fff}'
+    +'#gg-ver-card .vhero>svg{width:100%;height:100%;display:block}#gg-ver-card .vs{animation:vtw 3s ease-in-out infinite}#gg-ver-card .vship{animation:vfloat 4s ease-in-out infinite}#gg-ver-card .vflame{animation:vfl .25s linear infinite}#gg-ver-card .vnova{animation:vnv 3s ease-in-out infinite}'
+    +'#gg-ver-card .vhead{position:absolute;left:26px;bottom:20px;text-shadow:0 2px 12px rgba(0,0,0,.8)}'
+    +'#gg-ver-card .vkick{font:700 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:#f5c24a}'
+    +'#gg-ver-card .vtitle{font-size:32px;font-weight:700;line-height:1.1;margin-top:6px;color:#fff}'
+    +'#gg-ver-card .vsub{font-size:12px;color:#b9bedb;margin-top:5px}'
+    +'#gg-ver-card .vx{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(10,12,26,.6);color:#cfd3ea;cursor:pointer;font-size:14px}'
+    +'#gg-ver-card .vpath{position:relative;display:grid;grid-template-columns:repeat('+REL.length+',1fr);padding:18px 10px 6px}'
+    +'#gg-ver-card .vpath:before{content:"";position:absolute;left:8%;right:8%;top:41px;border-top:2px dashed var(--ln)}'
+    +'#gg-ver-card .vstop{position:relative;background:none;border:0;color:var(--mu);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0}'
+    +'#gg-ver-card .vorb{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff8,var(--p) 40%,#14162c 105%);transform:scale(.66);transition:transform .25s,box-shadow .25s,filter .25s;filter:saturate(.6)}'
+    +'#gg-ver-card .vstop:hover .vorb{transform:scale(.82);filter:none}'
+    +'#gg-ver-card .vstop.on{color:var(--tx)}#gg-ver-card .vstop.on .vorb{transform:scale(1);filter:none;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--p),0 0 24px var(--p)}'
+    +'#gg-ver-card .vorb.hole{background:radial-gradient(circle,#000 0 36%,#ffd978 41%,#ff7a2e 52%,#5a2288 72%,#14162c 100%);animation:vhole 6s linear infinite;box-shadow:0 0 12px rgba(255,140,50,.45)}@keyframes vhole{to{rotate:360deg}}'
+    +'#gg-ver-card .vstop b{font:700 12px "JetBrains Mono",monospace}'
+    +'#gg-ver-card .vbody{padding:14px 22px 4px}'
+    +'#gg-ver-card .vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#gg-ver-card .vrow h3{margin:0;font-size:21px;color:var(--c)}'
+    +'[data-theme="light"] #gg-ver-card .vrow h3,[data-theme="light"] #gg-ver-card .vic{color:color-mix(in srgb,var(--c) 55%,#1d2033)}'
+    +'#gg-ver-card .vchip{font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;padding:3px 8px;border-radius:20px;border:1px solid var(--ln);color:var(--mu);text-transform:uppercase}'
+    +'#gg-ver-card .vchip.here{color:#0e1020;background:var(--c);border-color:var(--c)}'
+    +'#gg-ver-card .vline{font-size:13px;color:var(--mu);font-style:italic;margin:6px 0 12px;line-height:1.5}'
+    +'#gg-ver-card .vctx{font-size:12px;line-height:1.65;margin:0 0 12px;padding:11px 13px;border-left:3px solid var(--c);background:var(--fill);border-radius:0 10px 10px 0}'
+    +'#gg-ver-card .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}'
+    +'#gg-ver-card .vcard{display:flex;gap:12px;padding:13px;border-radius:13px;background:var(--fill);border:1px solid var(--ln);transition:transform .2s,border-color .2s;animation:vpop .35s both}'
+    +'#gg-ver-card .vcard:hover{transform:translateY(-3px);border-color:var(--c)}'
+    +'#gg-ver-card .vcard.wide{grid-column:1/-1}'
+    +'#gg-ver-card .vic{flex:0 0 38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--c);box-shadow:inset 0 0 0 1px var(--ln),0 0 18px -6px var(--c)}'
+    +'#gg-ver-card .vcard h4{margin:0 0 3px;font-size:13px}#gg-ver-card .vcard p{margin:0;font-size:11.5px;line-height:1.5;color:var(--mu)}'
+    +'#gg-ver-card .vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center}'
+    +'#gg-ver-card .vstats div{padding:10px 4px;border-radius:11px;border:1px dashed var(--ln)}#gg-ver-card .vstats b{display:block;font:700 18px "JetBrains Mono",monospace}#gg-ver-card .vstats span{font-size:10px;color:var(--mu)}'
+    +'#gg-ver-card .vfoot{text-align:center;padding:16px 20px 20px;font:500 10px "JetBrains Mono",monospace;color:var(--mu);line-height:1.8}#gg-ver-card .vfoot strong{display:block;font:300 22px "Space Grotesk",sans-serif;color:var(--gold);margin:2px 0 6px}'
+    +'@media(max-width:520px){#gg-ver-modal{padding:8px}#gg-ver-card .vgrid{grid-template-columns:1fr}#gg-ver-card .vhead{left:18px;bottom:14px}#gg-ver-card .vtitle{font-size:25px}#gg-ver-card .vsub{max-width:250px}#gg-ver-card .vbody{padding:12px 14px 4px}#gg-ver-card .vpath{padding-left:4px;padding-right:4px}#gg-ver-card .vstop b{font-size:10px}#gg-ver-card .vorb{width:40px;height:40px}#gg-ver-card .vpath:before{top:38px}}'
+    +'</style>'
+    +'<div id="gg-ver-card" role="dialog" aria-modal="true" aria-label="Mission log">'
+    +  '<div class="vhero">'+hero+'<div class="vhead"><div class="vkick">MISSION LOG</div><div class="vtitle">GGWALL '+_VER+'</div><div class="vsub">'+L('From a single pixel of an idea to here.','Από μια μικρή ιδέα μέχρι εδώ.')+'</div></div>'
+    +  '<button class="vx" type="button" aria-label="Κλείσιμο" onclick="_closeVersionModal()">✕</button></div>'
+    +  '<div class="vpath">'+REL.map(function(r,i){return '<button type="button" class="vstop" data-i="'+i+'" style="--p:'+META[r.ver].c+'" title="'+_esc(r.title)+'"><i class="vorb'+(r.bh?' hole':'')+'"></i><b>'+r.ver+'</b></button>';}).join('')+'</div>'
+    +  '<div class="vbody"><div id="vrel"></div>'
+    +  '<div class="vstats"><div><b>'+changelog.length+'</b><span>'+L('releases','εκδόσεις')+'</span></div><div><b>'+total+'</b><span>'+L('changes','αλλαγές')+'</span></div><div><b>12</b><span>'+L('months','μήνες')+'</span></div></div></div>'
+    +  '<div class="vfoot">CREATED BY<strong>Askaar</strong>Made with curiosity, caffeine, and a lot of git push --force</div>'
+    +'</div>';
   document.body.appendChild(modal);
 
-  // Esc closes
+  function show(i){
+    var r=REL[i], m=META[r.ver], card=modal.querySelector('#gg-ver-card');
+    card.style.setProperty('--c',m.c);
+    modal.querySelectorAll('.vstop').forEach(function(b,k){b.classList.toggle('on',k===i);});
+    modal.querySelector('#vrel').innerHTML=
+      '<div class="vrow"><h3>'+_esc(r.title)+'</h3><span class="vchip">'+_esc(r.date)+'</span>'+(i===here?'<span class="vchip here">'+L('You are here','Είσαι εδώ')+'</span>':'')+'</div>'
+      +'<div class="vline">'+_esc(r.tagline)+'</div>'
+      +(r.context?'<div class="vctx">'+_esc(r.context)+'</div>':'')
+      +'<div class="vgrid">'
+      +r.entries.map(function(e,k){return '<div class="vcard'+(e.wide?' wide':'')+'" style="animation-delay:'+(k*.04)+'s"><div class="vic">'+ico(m.k[k])+'</div><div><h4>'+_esc(e.title)+'</h4><p>'+_esc(e.body)+'</p></div></div>';}).join('')
+      +'</div>';
+  }
+  modal.querySelectorAll('.vstop').forEach(function(b){b.onclick=function(){show(+b.dataset.i);};});
+  show(here);
   document.addEventListener('keydown', _versionModalEscHandler);
 }
 
