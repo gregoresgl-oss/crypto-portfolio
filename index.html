@@ -3618,7 +3618,7 @@ function _buildStakingRows(){
 function _renderMarkets(main,right){
   if(!main)return;
   if(_cmpChart&&typeof _cmpChart.destroy==="function"){_cmpChart.destroy();}_cmpChart=null;
-  var coins=_mkCoins(),all=_mkOthers();
+  var coins=_mkCoins();
   var price=function(t,cls){return '<span class="as-price '+(cls||"")+'">'+t+'</span>';};
   var tile=function(label,value,sub){return '<div class="card mk-tile"><small>'+label+'</small><b class="mono">'+value+'</b><em>'+sub+'</em></div>';};
 
@@ -3654,28 +3654,7 @@ function _renderMarkets(main,right){
     +[1,7,30,365].map(function(d){return '<button class="ptab'+(d===_cmpRange?" active":"")+'" onclick="_setCmpRange('+d+')">'+(d===1?"1D":d===7?"7D":d===30?"30D":"1Y")+'</button>';}).join("")
     +'</div></div><div class="cmp-legend" id="cmp-legend"></div><div class="mk-chart"><canvas id="cmp-chart"></canvas></div><div class="mk-note" id="cmp-note">Φόρτωση…</div></div>';
 
-  // ── other tokens ──
-  var oRow=function(g,uid){
-    var w=g.wallets.map(function(x){return '<div><span>'+_esc((x.addr||"").slice(0,12))+'…'+(x.chain?' · '+_esc(x.chain):'')+'</span><span class="gg-auto">'+_num(x.amount,x.amount<1?4:2)+' '+_esc(g.symbol)+'</span></div>';}).join("");
-    var n=g.wallets.length;
-    return '<div class="mk-other" onclick="_togDisc(\''+uid+'\')">'+_mkLogo(g.logo_url,g.symbol,"#4b5263")
-      +'<div class="mk-oname"><b>'+_esc(g.symbol)+'</b><small>'+_esc(g.name)+' · '+n+(n===1?" πορτοφόλι":" πορτοφόλια")+'</small></div>'
-      +(g.value>0?'<span class="mono gg-auto">'+_num(g.value,g.value<100?2:0)+'€</span>':'<span class="mk-hint">χωρίς τιμή</span>')+'</div>'
-      +'<div class="mk-wallets mono" id="'+uid+'">'+w+'</div>';
-  };
-  var shown=all.filter(function(g){return g.value>=1;}),hidden=all.filter(function(g){return g.value<1;});
-  var others="";
-  if(all.length){
-    var sum=shown.reduce(function(s,g){return s+g.value;},0);
-    others='<div class="card"><div class="card-head"><span class="card-title">ΑΛΛΑ TOKENS</span>'+(sum?'<span class="mk-hint">αξία <span class="gg-auto">'+_num(sum,sum<100?2:0)+'€</span></span>':'')+'</div>'
-      +shown.map(function(g,i){return oRow(g,"disc-"+i);}).join("")
-      +(hidden.length?'<div class="mk-more as-price" onclick="_togUnk()"><span id="unk-arr">▼</span> '+hidden.length+' χωρίς τιμή, κάτω από 1€ ή άγνωστα</div><div id="unk-list" style="display:none">'+hidden.map(function(g,i){return oRow(g,"unk-"+i);}).join("")+'</div>':'')
-      +'</div>';
-  }
-  // keep opened lists open when prices refresh and the page is drawn again
-  var open=[].map.call(main.querySelectorAll('.mk-wallets,#unk-list'),function(e){return e.style.display==="block"?e.id:null;}).filter(Boolean);
-  main.innerHTML=tiles+'<div class="mk-cols"><div>'+table+others+'</div><div>'+cmp+'</div></div>';
-  open.forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="block";if(id==="unk-list")document.getElementById("unk-arr").textContent="▲";});
+  main.innerHTML=tiles+'<div class="mk-cols"><div>'+table+'</div><div>'+cmp+'</div></div>';
   if(right)right.innerHTML="";
   _mkSparks(coins);
   loadHistoricalData(_cmpRange);
@@ -3694,21 +3673,6 @@ function _mkCoins(){
   var val=function(id){var u=userdata[id]||{};return ((u.liquid||0)+(u.staked||0))*(prices[id]||0);};
   return activeCoinIds.filter(function(id){return coinReg[id]&&!coinReg[id].watchOnly&&_shouldShow(id);}).sort(function(a,b){return val(b)-val(a);});
 }
-// every other discovered token, one line per coin
-function _mkOthers(){
-  var g={};
-  _discoveredTokens.forEach(function(t){
-    if(t.cg_id&&coinReg[t.cg_id])return;
-    var key=t.cg_id||t.denom,amt=parseFloat(t.amount||0);
-    if(!g[key]){
-      var sym=t.symbol&&!/^ibc\//i.test(t.symbol)?t.symbol:String(t.denom||"").slice(0,12)+"…";
-      g[key]={cg_id:t.cg_id,symbol:sym.slice(0,16),name:String(t.name||"Άγνωστο").slice(0,40),logo_url:t.logo_url,amount:0,wallets:[]};
-    }
-    g[key].amount+=amt;g[key].wallets.push({addr:t.address,amount:amt,chain:t.chain_id});
-  });
-  return Object.values(g).map(function(x){x.value=x.amount*((x.cg_id&&prices[x.cg_id])||0);return x;}).sort(function(a,b){return b.value-a.value;});
-}
-
 // ─── Price history for Markets ────────────────────────────────────
 var _mkCache={};
 function _mkSeries(ids,days){
@@ -4480,19 +4444,6 @@ async function _saveWallet(){
   closeUserOverlay();
 }
 
-// ── Discovered tokens toggle ─────────────────────────────────────
-function _togDisc(uid){
-  var el=document.getElementById(uid);
-  if(el)el.style.display=el.style.display==='block'?'none':'block';
-}
-function _togUnk(){
-  var el=document.getElementById('unk-list');
-  var arr=document.getElementById('unk-arr');
-  if(!el)return;
-  var open=el.style.display==='block';
-  el.style.display=open?'none':'block';
-  if(arr)arr.textContent=open?'▼':'▲';
-}
 
 // ── Auto-derive IBC chain addresses from cosmos1 ──────────────────
 // Cosmos chains all share the same pubkey, just different bech32 prefix.

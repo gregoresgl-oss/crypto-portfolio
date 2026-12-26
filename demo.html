@@ -169,7 +169,7 @@
   document.addEventListener('DOMContentLoaded',function(){
     var go=window.navTo,first=true;
     if(go)window.navTo=function(sec){
-      if(/^(markets|cosmos)$/.test(sec)){toast('Disabled in demo');return;}
+      if(/^(markets|staking|cosmos)$/.test(sec)){toast('Disabled in demo');return;}
       if(first&&sec==='portfolio'&&location.hash==='#cardano')sec='cardano';
       first=false;return go.call(this,sec);
     };
@@ -178,7 +178,7 @@
     st.textContent+='.nav-item.gg-off,.nav-item.gg-off svg,.bnav-item.gg-off,.bnav-item.gg-off svg{color:rgba(255,128,136,.66)!important;opacity:1!important}.nav-item.gg-on,.bnav-item.gg-on{color:#fcd87a!important;font-weight:700!important}.nav-item.gg-on svg,.bnav-item.gg-on svg{color:#fcd87a!important;opacity:1!important}.nav-item.gg-on.active,.bnav-item.gg-on.active{font-weight:800!important;animation:ggnav 2.4s ease-in-out infinite}.nav-item.gg-on.active svg{stroke-width:2.6}@keyframes ggnav{0%,100%{box-shadow:0 0 0 1px rgba(245,194,74,.35),0 0 4px rgba(245,194,74,.10)}50%{box-shadow:0 0 0 1px rgba(245,194,74,.85),0 0 16px rgba(245,194,74,.40)}}[data-theme="light"] .nav-item.gg-off,[data-theme="light"] .nav-item.gg-off svg,[data-theme="light"] .bnav-item.gg-off,[data-theme="light"] .bnav-item.gg-off svg{color:#a8545c!important}[data-theme="light"] .nav-item.gg-on,[data-theme="light"] .nav-item.gg-on svg,[data-theme="light"] .bnav-item.gg-on,[data-theme="light"] .bnav-item.gg-on svg{color:#7a591b!important}@media(prefers-reduced-motion:reduce){.nav-item.gg-on.active,.bnav-item.gg-on.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}';
     document.querySelectorAll('.nav-item,.bnav-item').forEach(function(e){
       var k=(e.id||'')+' '+(e.getAttribute('href')||'')+' '+(e.getAttribute('onclick')||'');
-      e.classList.add(/markets|news|watchtower|pulse|cosmos/i.test(k)?'gg-off':'gg-on');
+      e.classList.add(/markets|staking|news|watchtower|pulse|cosmos/i.test(k)?'gg-off':'gg-on');
     });
     document.head.appendChild(st);
     var b=document.createElement('div');b.id='gg-demo';b.innerHTML='DEMO · sample data <a href="login.html">Exit demo</a>';document.body.appendChild(b);
