@@ -610,6 +610,7 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
 }
 </style>
 <style id="gg-early-css">#pin-user-row{display:none !important;}@media (max-width:760px){#screen-returning .ggi-side .auth-hero,#screen-set-pin .ggi-side .auth-hero,#screen-inv-pin .ggi-side .auth-hero,#screen-forgot-pin .ggi-side .auth-hero{visibility:hidden;}}</style>
+<style id="gg-msg-css">#login-err:not(:empty),#inv-code-hint:not(:empty){display:block !important;}</style>
 </head>
 <body>
 
@@ -1217,7 +1218,7 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
           <input class="auth-input" id="inv-cosmos" placeholder="cosmos1..." autocomplete="off" style="font-family:'JetBrains Mono',monospace;font-size:11px;"/>
         </div>
         <button class="auth-btn-ghost" id="inv-derive-btn" onclick="_invDeriveChains()" style="border-color:rgba(245,194,74,0.25);color:var(--gold);margin-top:8px;">
-          ✨ Auto-derive 8 IBC chains
+          ✨ Auto-derive 4 IBC chains
         </button>
         <div id="inv-derive-status" style="font-size:10px;color:var(--muted);min-height:12px;margin-top:6px;"></div>
 
@@ -1454,8 +1455,10 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
         <div class="att" id="att0"></div>
         <div class="att" id="att1"></div>
         <div class="att" id="att2"></div>
+        <div class="att" id="att3"></div>
+        <div class="att" id="att4"></div>
       </div>
-      <div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:12px;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;" id="att-label">3 attempts before lockout</div>
+      <div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:12px;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;" id="att-label">5 attempts before lockout</div>
 
       <!-- PIN dots -->
       <div id="pin-dots" style="display:flex;gap:14px;justify-content:center;margin-bottom:16px;">
@@ -2157,10 +2160,18 @@ function _showScreen(id){
   // Reset logo + attempts when showing returning screen
   if(id==='returning'){
     _failCount=0;
-    for(var _i=0;_i<3;_i++){var _a=document.getElementById('att'+_i);if(_a)_a.classList.remove('warn','used');}
-    var _lbl=document.getElementById('att-label');if(_lbl)_lbl.textContent='3 attempts before lockout';
+    for(var _i=0;_i<5;_i++){var _a=document.getElementById('att'+_i);if(_a)_a.classList.remove('warn','used');}
+    var _lbl=document.getElementById('att-label');if(_lbl){_lbl.textContent='5 attempts before lockout';_lbl.style.color='';}
     var _logo=document.getElementById('topLogo');if(_logo){_logo.classList.remove('success','fail');_logo.classList.add('idle');}
   }
+}
+function _ggNotice(msg){
+  _showScreen('auth');
+  var el=document.getElementById('login-err');if(el)el.textContent=msg;
+}
+function _regFailed(){
+  _showScreen('inv-code');
+  var h=document.getElementById('inv-code-hint');if(h)h.textContent=window._ggRegError||'⚠ Registration could not be completed.';
 }
 function _showAuthCard(){_showScreen('returning');}
 function _authSetMode(){}  // no-op legacy
@@ -2225,25 +2236,25 @@ async function _getAuthHdr(){
   }catch(e){return null;}
 }
 
+var _INV_MSG={invalid:'⚠ Invalid code',used:'⚠ This code has already been used',expired:'⚠ This code has expired',name_taken:'⚠ This username is taken. Choose another one.'};
+async function _checkInvite(code,name){
+  var r=await fetch(_SB_URL+'/rest/v1/rpc/gg_check_invite',{method:'POST',headers:_SB_HDR,body:JSON.stringify({p_code:code,p_name:name||null}),signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return await r.json();
+}
 async function _validateInvCode(){
   var code=(document.getElementById('inv-code-input')?.value||'').trim().toUpperCase();
   var hint=document.getElementById('inv-code-hint');
   if(!code){if(hint)hint.textContent='⚠ Enter the code';return;}
   if(hint)hint.textContent='⏳ Checking...';
   try{
-    var r=await fetch(_SB_URL+'/rest/v1/invitations?code=eq.'+encodeURIComponent(code)+'&active=eq.true&select=code,uses_count,uses_max,expires_at',{headers:_SB_HDR,signal:AbortSignal.timeout(6000)});
-    var d=await r.json();
-    if(!d||!d.length){if(hint)hint.textContent='⚠ Invalid code';return;}
-    var inv=d[0];
-    if(inv.uses_count>=inv.uses_max){if(hint)hint.textContent='⚠ This code has already been used';return;}
-    if(inv.expires_at&&new Date(inv.expires_at)<new Date()){if(hint)hint.textContent='⚠ This code has expired';return;}
+    var res=await _checkInvite(code);
+    if(res!=='ok'){if(hint)hint.textContent=_INV_MSG[res]||_INV_MSG.invalid;return;}
     if(hint)hint.textContent='';
     window._invCode=code;
     _showScreen('inv-account');
   }catch(e){
-    // For demo/dev: allow any code that starts with GGWALL-
-    if(code.startsWith('GGWALL-')){window._invCode=code;if(hint)hint.textContent='';_showScreen('inv-account');}
-    else{if(hint)hint.textContent='⚠ Connection error';}
+    if(hint)hint.textContent='⚠ Connection error. Try again.';
   }
 }
 
@@ -2262,6 +2273,8 @@ async function _submitInvAccount(){
   if(pass!==pass2){_showErr('⚠ Passwords do not match');return;}
   _showErr('⏳ Creating account...');
   try{
+    var chk=await _checkInvite(window._invCode||'',username);
+    if(chk!=='ok'){_showErr(_INV_MSG[chk]||_INV_MSG.invalid);return;}
     // ── Step 1: Supabase Auth signUp ──
     // With "Confirm email" = ON, signUp does NOT return an active session.
     // Session becomes available ONLY after user clicks email confirmation link.
@@ -2269,7 +2282,7 @@ async function _submitInvAccount(){
       email,
       password:pass,
       options:{
-        data:{username},
+        data:{username, invite: window._invCode || null},
         emailRedirectTo: window.location.origin + window.location.pathname
       }
     });
@@ -2284,7 +2297,6 @@ async function _submitInvAccount(){
         username: username,
         email: email,
         invCode: window._invCode || null,
-        password: pass, // needed only for transient cloud_users insert
         ts: Date.now()
       }));
     }catch(e){console.warn('[localStorage] err:',e);}
@@ -2293,7 +2305,6 @@ async function _submitInvAccount(){
     window._invUserId=userId;
     window._invUsername=username;
     window._invEmail=email;
-    window._invPassword=pass;  // kept in memory only
 
     _clearErr();
 
@@ -2342,7 +2353,11 @@ async function _finalizeAccountAfterConfirmation(){
       }
     }
   }catch(e){console.warn('[finalize] read pending err:',e);}
-  if(!pending){console.warn('[finalize] no pending data');return false;}
+  if(!pending){
+    var s0=(await _sb.auth.getSession())?.data?.session;
+    if(!s0){return false;}
+    pending={userId:s0.user.id,invCode:null};
+  }
 
   // Get JWT (must be ready now)
   var authHdr = await _getAuthHdr();
@@ -2373,46 +2388,20 @@ async function _finalizeAccountAfterConfirmation(){
     }
   }catch(e){console.warn('[finalize] existence check err:',e);}
 
-  // Create cloud_users record
+  // Create cloud_users record (η βάση ελέγχει και καίει τον κωδικό)
   try{
-    var insertRes = await fetch(_SB_URL+'/rest/v1/cloud_users',{
+    var regRes = await fetch(_SB_URL+'/rest/v1/rpc/gg_register',{
       method:'POST',
-      headers:Object.assign({},authHdr,{'Prefer':'resolution=merge-duplicates,return=representation'}),
-      body:JSON.stringify({
-        id:pending.userId,
-        name:pending.username,
-        email:pending.email,
-        role:'viewer',
-        avatar:'🧑‍💻',
-        color:'#a5b4fc',
-        app_id:'ggwall',
-        auth_id:pending.userId,
-        onboarding_step:'profile',
-        updated_at:new Date().toISOString()
-      })
+      headers:authHdr,
+      body:JSON.stringify({p_code:pending.invCode||null,p_name:pending.username||null})
     });
-    if(!insertRes.ok){
-      var errText = await insertRes.text();
-      console.error('[finalize] cloud_users insert failed:',insertRes.status,errText);
+    var reg = regRes.ok ? await regRes.json() : null;
+    if(reg!=='ok'){
+      console.error('[finalize] register failed:',regRes.status,reg);
+      window._ggRegError=_INV_MSG[reg]||'⚠ Registration could not be completed. Try again.';
       return false;
     }
-  }catch(e){console.error('[finalize] insert err:',e);return false;}
-
-  // Mark invitation as used
-  if(pending.invCode){
-    try{
-      var invRes = await fetch(_SB_URL+'/rest/v1/invitations?code=eq.'+encodeURIComponent(pending.invCode)+'&select=uses_count',{
-        headers:authHdr
-      });
-      var invData = invRes.ok ? await invRes.json() : null;
-      var currentUses = (invData && invData[0] && invData[0].uses_count) || 0;
-      await fetch(_SB_URL+'/rest/v1/invitations?code=eq.'+encodeURIComponent(pending.invCode),{
-        method:'PATCH',
-        headers:Object.assign({},authHdr,{'Prefer':'return=minimal'}),
-        body:JSON.stringify({uses_count: currentUses + 1})
-      }).catch(function(e){console.warn('invitation update failed:',e);});
-    }catch(e){console.warn('[finalize] inv mark err:',e);}
-  }
+  }catch(e){console.error('[finalize] register err:',e);return false;}
 
   // Seed dashboard
   try{
@@ -2453,7 +2442,7 @@ async function _checkEmailConfirmation(){
     _stopEmailPolling();
     _stopResendCooldown();
     // ── Now we have JWT — create cloud_users + mark invitation ──
-    await _finalizeAccountAfterConfirmation();
+    if(!(await _finalizeAccountAfterConfirmation())){_regFailed();return false;}
     _showScreen('inv-email-success');
     setTimeout(function(){ _showScreen('inv-profile'); }, 1800);
     return true;
@@ -2477,7 +2466,7 @@ function _startEmailPolling(){
         _emailPollInterval = null;
         _stopResendCooldown();
         // Finalize account now that we have JWT
-        await _finalizeAccountAfterConfirmation();
+        if(!(await _finalizeAccountAfterConfirmation())){_regFailed();return;}
         _showScreen('inv-email-success');
         setTimeout(function(){ _showScreen('inv-profile'); }, 1800);
       }
@@ -2982,20 +2971,20 @@ async function _welcomeGo(){
 }
 
 // ── Lockout system ────────────────────────────────────────────────
-var _failCount=0,_lockoutInt=null,_lockoutUntil=0,_MAX_ATTEMPTS=3;
+var _failCount=0,_lockoutInt=null,_lockoutUntil=0,_MAX_ATTEMPTS=5;
 function _registerFailedAttempt(){
-  // Client-side UI feedback ONLY — actual lockout is server-side (5 attempts via RPC).
-  // We just track up to 3 to update the visual dots above the keypad.
-  _failCount++;
+  // Μόνο εμφάνιση· το κλείδωμα το κάνει η βάση. Ο αριθμός έρχεται από εκεί.
+  var srv=window._ggRemaining; window._ggRemaining=undefined;
+  _failCount = srv!==undefined ? _MAX_ATTEMPTS-srv : _failCount+1;
+  var left=Math.max(0,_MAX_ATTEMPTS-_failCount);
   for(var i=0;i<_MAX_ATTEMPTS;i++){
     var a=document.getElementById('att'+i);
     if(!a)continue;
     a.classList.remove('warn','used');
     if(i<_failCount)a.classList.add('warn');
   }
-  // Update label (cosmetic only — server enforces real lock)
   var lbl=document.getElementById('att-label');
-  if(lbl)lbl.textContent=_failCount>=_MAX_ATTEMPTS?'⚠ Warning — close to lockout':(3-_failCount)+' attempt'+(3-_failCount===1?'':'s')+' (warning)';
+  if(lbl){lbl.textContent='✕ Wrong PIN · '+left+' attempt'+(left===1?'':'s')+' left';lbl.style.color='#fb7185';}
 }
 function _startLockoutTimer(){
   // Lockout screen no longer has client-side timer.
@@ -3173,7 +3162,6 @@ function _loginSuccess(user){
   }
   sessionStorage.setItem('pin_ok','1');
   sessionStorage.setItem('active_user',JSON.stringify(user));
-  sessionStorage.setItem('login_pin', _pinInput||'0000');
   sessionStorage.setItem('login_ts', String(Date.now()));
   _eyeSuccess(function(){window.location.replace(APP_URL);});
 }
@@ -3190,7 +3178,10 @@ async function _doLogin(){
     if(error)throw error;
     // Load cloud_users record (pass JWT for RLS)
     var cu = await _loadCloudUser(data.user.id, data.session?.access_token);
-    if(!cu){if(errEl)errEl.textContent='⚠ Account not found in the database';return;}
+    if(!cu && data.user.user_metadata?.invite && await _finalizeAccountAfterConfirmation()){
+      cu = await _loadCloudUser(data.user.id, data.session?.access_token);
+    }
+    if(!cu){if(errEl)errEl.textContent=window._ggRegError||'⚠ Account not found in the database';return;}
     if(errEl)errEl.textContent='';
     // Check if user has PIN set
     if(!cu.pin_hash){
@@ -3252,6 +3243,7 @@ async function _loadCloudUser(authId, jwtToken){
   try{
     // Build headers with JWT (for RLS) instead of just anon key
     var hdr = Object.assign({}, _SB_HDR);
+    if(!jwtToken){ jwtToken=(await _sb.auth.getSession())?.data?.session?.access_token; }
     if(jwtToken){
       hdr = {'apikey': _SB_ANON, 'Authorization': 'Bearer ' + jwtToken, 'Content-Type': 'application/json'};
     }
@@ -3304,10 +3296,10 @@ function _showPinCard(cloudUser){
   var purl=cloudUser.photo_url||old.photo_url||null;
   if(!ph)ph=cloudUser.photo||purl||old.photo||null;
   var merged={photo_url:purl,id:cloudUser.id,name:cloudUser.name,role:cloudUser.role||'viewer',color:cloudUser.color||'#a5b4fc',avatar:av,photo:ph,email:cloudUser.email||'',initials:(cloudUser.name||'??').slice(0,2).toUpperCase(),pin:idx>=0?users[idx].pin:DEFAULT_PIN,_fromCloud:true,device_verified:true};
-  if(idx>=0)users[idx]=merged; else users.push(merged);
+  users=[merged];
   saveUsers(users);
   _selectedUserId=merged.id;
-  _lockUserIndex=users.indexOf(merged);
+  _lockUserIndex=0;
   // Show returning screen with PIN card
   _showScreen('returning');
   var pc=document.getElementById('pin-card');
@@ -3364,21 +3356,11 @@ async function _checkPin(){
   try{
     var sess=await _sb.auth.getSession();
     var token=sess?.data?.session?.access_token;
-    if(!token){
-      // Session εκπνεύσε ή χάθηκε → δεν μπορούμε να επαληθεύσουμε PIN χωρίς JWT.
-      // Ζητάμε από τον user να ξαναμπεί με email+password.
-      var hint=document.getElementById('pinHint');
-      if(hint){
-        hint.textContent='⚠ Your session expired. Sign in with email again.';
-        hint.style.color='#fb7185';
-      }
-      _eyeFail();
-      // Καθάρισε state και γύρνα στο auth screen (email+password) μετά από λίγο
-      setTimeout(function(){
-        sessionStorage.removeItem('pin_ok');
-        sessionStorage.removeItem('login_pin');
-        _showScreen('auth');
-      }, 1500);
+    if(!token || (sess.data.session.user && sess.data.session.user.id!==u.id)){
+      // Χωρίς σύνδεση δεν ελέγχεται το PIN: πάμε στο email + password με εξήγηση
+      _pinInput='';_updatePinDots('pin-dots');
+      sessionStorage.removeItem('pin_ok');
+      _ggNotice('⚠ Your session expired. Sign in with your email again.');
       return;
     }
     var r=await fetch(_SB_URL+'/rest/v1/rpc/verify_user_pin',{
@@ -3390,7 +3372,7 @@ async function _checkPin(){
     if(data?.ok){
       // Success — reset failed attempts UI + login
       _failCount=0;
-      for(var _i=0;_i<3;_i++){var _a=document.getElementById('att'+_i);if(_a)_a.classList.remove('warn','used');}
+      for(var _i=0;_i<5;_i++){var _a=document.getElementById('att'+_i);if(_a)_a.classList.remove('warn','used');}
       _loginSuccess(u);
     }else if(data?.error==='locked'){
       // Account locked
@@ -3414,12 +3396,6 @@ async function _checkPin(){
       if(!stillExists){
         // Ghost session — user deleted but session cached
         console.warn('[auth] Ghost session detected — clearing all state');
-        var hint=document.getElementById('pinHint');
-        if(hint){
-          hint.textContent='⚠ This account no longer exists. Returning to sign-in.';
-          hint.style.color='#fb7185';
-        }
-        _eyeFail();
         // Full cleanup
         try{await _sb.auth.signOut();}catch(e){}
         try{
@@ -3431,7 +3407,7 @@ async function _checkPin(){
         sessionStorage.removeItem('login_pin');
         sessionStorage.removeItem('active_user');
         sessionStorage.removeItem('login_ts');
-        setTimeout(function(){_showScreen('auth');}, 1800);
+        _ggNotice('⚠ This account no longer exists.');
         return;
       }
 
@@ -3445,14 +3421,11 @@ async function _checkPin(){
     }else{
       // Wrong PIN — register attempt
       document.querySelectorAll('#pin-dots .pin-dot').forEach(function(d){d.classList.add('error');});
-      _eyeFail();
       var attemptsRemaining=data?.remaining;
+      window._ggRemaining=attemptsRemaining;
+      _eyeFail();
       if(attemptsRemaining!==undefined && attemptsRemaining<=0){
         setTimeout(function(){_showScreen('lockout');},800);
-      }else if(attemptsRemaining!==undefined && attemptsRemaining<=2){
-        // Show warning animation
-        var hint=document.getElementById('pinHint');
-        if(hint){hint.textContent='⚠ '+attemptsRemaining+' attempt'+(attemptsRemaining===1?'':'s')+' left before lockout';hint.style.color='#fb7185';}
       }
     }
   }catch(e){
@@ -3549,9 +3522,10 @@ document.addEventListener('keydown',function(e){
 // ── Pending registration helpers (DB-based) ──────────────────────
 async function _updatePendingStep(step){
   if(!window._invUserId)return;
+  var h=await _getAuthHdr(); if(!h)return;
   await fetch(_SB_URL+'/rest/v1/cloud_users?id=eq.'+window._invUserId,{
     method:'PATCH',
-    headers:Object.assign({},_SB_HDR,{'Prefer':'return=minimal'}),
+    headers:Object.assign({},h,{'Prefer':'return=minimal'}),
     body:JSON.stringify({onboarding_step:step})
   }).catch(function(){});
 }
@@ -3561,12 +3535,12 @@ async function _checkPendingRegistration(){
   try{
     const {data:{session}}=await _sb.auth.getSession();
     if(!session)return false;
-    var r=await fetch(_SB_URL+'/rest/v1/cloud_users?auth_id=eq.'+session.user.id+'&app_id=eq.ggwall&select=id,name,email,onboarding_step&limit=1',{headers:_SB_HDR,signal:AbortSignal.timeout(5000)});
+    var r=await fetch(_SB_URL+'/rest/v1/cloud_users?auth_id=eq.'+session.user.id+'&app_id=eq.ggwall&select=id,name,email,onboarding_step,pin_hash&limit=1',{headers:await _getAuthHdr()||_SB_HDR,signal:AbortSignal.timeout(5000)});
     if(!r.ok)return false;
     var d=await r.json();
     if(!d||!d[0])return false;
     var u=d[0];
-    if(!u.onboarding_step||u.onboarding_step==='complete')return false;
+    if(!u.onboarding_step||u.onboarding_step==='complete'||u.pin_hash)return false;
     // Has incomplete onboarding!
     window._invUserId=u.id;
     window._invUsername=u.name;
@@ -3607,17 +3581,11 @@ function _resumeReg(){
   _showScreen(screen);
 }
 
-function _cancelPendingReg(){
-  // Clear DB onboarding step
-  if(window._invUserId){
-    fetch(_SB_URL+'/rest/v1/cloud_users?id=eq.'+window._invUserId,{
-      method:'PATCH',
-      headers:Object.assign({},_SB_HDR,{'Prefer':'return=minimal'}),
-      body:JSON.stringify({onboarding_step:'complete'})
-    }).catch(function(){});
-  }
+async function _cancelPendingReg(){
+  var id=window._invUserId;
   var banner=document.getElementById('resume-banner');
   if(banner)banner.remove();
+  if(id){ await _updatePendingStep('complete'); }
   window._invUserId=null;window._invUsername=null;window._invEmail=null;
 }
 
@@ -3628,10 +3596,10 @@ async function _checkExistingSession(){
   try{
     const {data:{session}} = await _sb.auth.getSession();
     if(session){
+      // μισή εγγραφή πρώτα
+      if(await _checkPendingRegistration())return;
       var cu=await _loadCloudUser(session.user.id);
       if(cu){_showPinCard(cu);return;}
-      // Check incomplete onboarding
-      if(await _checkPendingRegistration())return;
     }
   }catch(e){}
   // Try sync from cloud
@@ -3654,9 +3622,8 @@ async function _validateCachedUsersAgainstDB(){
     var ids=realUsers.map(function(u){return u.id;}).join(',');
     var sess=await _sb.auth.getSession();
     var token=sess?.data?.session?.access_token;
-    var headers=token
-      ? {'apikey':_SB_ANON,'Authorization':'Bearer '+token}
-      : {'apikey':_SB_ANON,'Authorization':'Bearer '+_SB_ANON};
+    if(!token || !realUsers.some(function(u){return u.id===sess.data.session.user?.id;}))return;
+    var headers={'apikey':_SB_ANON,'Authorization':'Bearer '+token};
     var r=await fetch(_SB_URL+'/rest/v1/cloud_users?id=in.('+ids+')&select=id',{
       headers:headers,
       signal:AbortSignal.timeout(5000)
@@ -3682,12 +3649,7 @@ async function _validateCachedUsersAgainstDB(){
       if(shownUser&&shownUser.id&&!existingIds.has(shownUser.id)&&!shownUser.id.startsWith('__')){
         try{await _sb.auth.signOut();}catch(e){}
         sessionStorage.clear();
-        var hint=document.getElementById('pinHint');
-        if(hint){
-          hint.textContent='⚠ This account no longer exists.';
-          hint.style.color='#fb7185';
-        }
-        setTimeout(function(){_showScreen('auth');},1500);
+        _ggNotice('⚠ This account no longer exists.');
       }
     }
   }catch(e){
@@ -3695,8 +3657,13 @@ async function _validateCachedUsersAgainstDB(){
   }
 }
 
+var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use “Forgot your password?” for a new one.';
 (function(){
   document.body.style.visibility='visible';
+  // καθάρισε κωδικό που τυχόν έμεινε αποθηκευμένος από παλιά μισή εγγραφή
+  try{var p0=JSON.parse(localStorage.getItem('ggwall_pending_invite')||'null');
+    if(p0&&p0.password){delete p0.password;localStorage.setItem('ggwall_pending_invite',JSON.stringify(p0));}}catch(e){}
+  try{sessionStorage.removeItem('login_pin');}catch(e){}
 
   // ── FAST PATH: cached users → show PIN immediately, no network ──
   if(sessionStorage.getItem('pin_ok')==='1'){
@@ -3713,6 +3680,13 @@ async function _validateCachedUsersAgainstDB(){
   var _type=_params.get('type');
   var _token=_params.get('access_token');
   var _refresh=_params.get('refresh_token')||'';
+
+  if(_params.get('error')||_params.get('error_description')){
+    try{history.replaceState(null,'',window.location.pathname);}catch(e){}
+    _ggNotice(_LINK_MSG);
+    fetchAppSettings();
+    return;
+  }
 
   // Also check Supabase new PKCE flow (token_hash)
   var _tokenHash=_params.get('token_hash');
@@ -3785,7 +3759,7 @@ async function _validateCachedUsersAgainstDB(){
       });
     } else if(_tokenHash){
       _sb.auth.verifyOtp({token_hash:_tokenHash,type:'recovery'}).then(function(res){
-        if(res.data&&res.data.session) _showScreen('reset-password');
+        if(res.data&&res.data.session) _showScreen('reset-password'); else _ggNotice(_LINK_MSG);
       });
     } else {
       _sb.auth.getSession().then(function(res){
@@ -4430,28 +4404,7 @@ body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) 
 </script>
 <style id="gg-nouser-css">
 #pin-user-row{display:none !important;}
-#gg-switch{display:none;margin:0 auto 10px;background:none;border:0;cursor:pointer;font:500 11px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.5px;}
-#gg-switch:hover{color:var(--gold);}
 </style>
-<script id="gg-nouser-js">
-(function(){
-  var att=document.querySelector('#screen-returning #ret-attempts'), scr=document.getElementById('screen-returning');
-  if(!att||!scr) return;
-  var b=document.createElement('button'); b.type='button'; b.id='gg-switch';
-  b.onclick=function(){ _pinSwitchUser(); label(); };
-  att.parentNode.insertBefore(b,att);
-  function label(){
-    var n=0; try{ n=getUsers().filter(function(u){return !u.name||u.name.indexOf('__')!==0}).length; }catch(e){}
-    b.style.display=n>1?'block':'none';
-    var name=(document.querySelector('#screen-returning #pin-username')||{}).textContent||'';
-    b.textContent='⇄ Switch user'+(name?' · '+name:'');
-  }
-  var mo=new MutationObserver(label);
-  mo.observe(scr,{attributes:true,attributeFilter:['class']});
-  var nm=scr.querySelector('#pin-username'); if(nm) mo.observe(nm,{childList:true,characterData:true,subtree:true});
-  label();
-})();
-</script>
 <style id="gg-tx-css">
 .ggti{font-style:normal;width:19px;height:19px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
 .ggsx{margin:0 14px 9px;border-radius:12px;overflow:hidden;background:rgba(255,95,109,.08);border:1px solid rgba(255,95,109,.35);border-left:3px solid #ff5f6d;}

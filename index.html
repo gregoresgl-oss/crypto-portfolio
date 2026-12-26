@@ -5364,7 +5364,7 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   // Load widget layout from Supabase
   await loadWidgetLayout();
   // Load addresses FIRST (sync part), then render
-  decryptAndLoadAddrs(sessionStorage.getItem("login_pin"),au.id);
+  decryptAndLoadAddrs(null,au.id);
   // Render portfolio (addresses are parsed, prices loading async)
   var _start=(location.hash||"").slice(1);
   if(["markets","staking","cosmos","cardano"].indexOf(_start)<0)_start="portfolio";
