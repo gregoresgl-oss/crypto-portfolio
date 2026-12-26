@@ -2663,7 +2663,7 @@ function _rdrFresh(){
   var seen=0;try{seen=+localStorage.getItem(_rdrSeenKey())||0;}catch(e){}
   if(!seen)seen=Date.now()-7*86400000;            // πρώτη φορά: μόνο της τελευταίας εβδομάδας
   if(_RDR_DEMO)seen=_rdrDemoSeen?Infinity:Date.now()-7*86400000;
-  return _rdr.rows.filter(function(t){return !t.is_spam&&new Date(t.first_seen).getTime()>seen;});
+  return _rdrMerge(_rdr.rows).filter(function(t){return !t.is_spam&&new Date(t.first_seen).getTime()>seen;});
 }
 function _rdrSeen(){
   if(!_user||_rdr.uid!==_user.id||!_rdr.rows||document.hidden)return;
@@ -2684,6 +2684,23 @@ function _rdrBadge(){
   });
 }
 setInterval(function(){if(!document.hidden)_rdrLoad();},300000);
+// Ένα coin, μία γραμμή: ίδιο denom στην ίδια αλυσίδα από πολλά wallets
+function _rdrMerge(rows){
+  var by={},out=[];
+  (rows||[]).forEach(function(t){
+    var k=t.chain_id+'|'+(t.denom||t.symbol)+'|'+(t.is_spam?1:0);
+    var m=by[k];
+    if(!m){m=by[k]=Object.assign({},t,{amount:parseFloat(t.amount)||0,value_eur:parseFloat(t.value_eur)||0,_w:{}});out.push(m);}
+    else{
+      m.amount+=parseFloat(t.amount)||0;m.value_eur+=parseFloat(t.value_eur)||0;
+      if(new Date(t.first_seen)<new Date(m.first_seen))m.first_seen=t.first_seen;
+      if(new Date(t.updated_at)>new Date(m.updated_at))m.updated_at=t.updated_at;
+      ['cg_id','logo_url'].forEach(function(f){if(!m[f])m[f]=t[f];});
+    }
+    m._w[t.address||'']=1;
+  });
+  return out;
+}
 function _rdrValue(t){
   if(t.is_spam)return 0;
   var p=t.cg_id&&prices[t.cg_id];
@@ -2722,12 +2739,13 @@ function _rdrRow(t){
   var isNew=!spam&&Date.now()-new Date(t.first_seen).getTime()<7*86400000;
   var chip=spam?'<span class="rd-chip">SPAM</span>':isNew?'<span class="rd-chip">NEW</span>':'';
   var sub=_rdrChain(t.chain_id)+' · '+(spam?_rdrWhy(t.spam_reasons):_rdrAgo(t.first_seen));
+  var nw=t._w?Object.keys(t._w).length:1;if(nw>1)sub+=' · '+nw+' wallets';
   var right=spam?'<div class="rd-v">0€<div>'+_rdrL('ignored','αγνοείται')+'</div></div>'
     :val>0?'<div class="rd-v big">'+_rdrEur(val)+'<div>'+(_privacyMode||!amt?'':_rdrNum(val/amt,val/amt<1?4:2)+'€ '+_rdrL('each','το ένα'))+'</div></div>'
     :'<div class="rd-v">—<div>'+_rdrL('no price','χωρίς τιμή')+'</div></div>';
   return '<div class="rd-r'+(spam?' spam':'')+'" style="--c:'+col+'"><span class="rd-av">'+(spam?'!':_esc(sym.charAt(0).toUpperCase()))+(u?'<img src="'+u+'" alt="" onerror="this.remove()">':'')+'</span>'
     +'<div style="min-width:0;"><div class="rd-n"><span>'+_esc(sym)+'</span>'+chip+'</div><div class="rd-s">'+_esc(sub)+'</div></div>'
-    +'<div class="rd-v rd-amt">'+(_privacyMode?'••••':_rdrNum(amt,4))+'<div>'+_rdrL('amount','ποσότητα')+'</div></div>'+right+'</div>';
+    +'<div class="rd-v rd-amt">'+(_privacyMode?'••••':amt>0&&amt<0.0001?'<0'+_rdrL('.',',')+'0001':_rdrNum(amt,4))+'<div>'+_rdrL('amount','ποσότητα')+'</div></div>'+right+'</div>';
 }
 function _rdrSet(f){_rdrF=f;_renderSection('radar');}
 function _rdrHeroArt(){
@@ -2764,7 +2782,7 @@ function _rdrSide(list){
 function _renderRadar(main,right){
   _rdrLoad();
   var all=_rdr.uid===(_user&&_user.id)?_rdr.rows:null;
-  var list=all||[];
+  var list=_rdrMerge(all);
   var G={val:list.filter(function(t){return !t.is_spam&&_rdrValue(t)>0;}).sort(function(a,b){return _rdrValue(b)-_rdrValue(a);}),
          unk:list.filter(function(t){return !t.is_spam&&!(_rdrValue(t)>0);}),
          spam:list.filter(function(t){return t.is_spam;})};
