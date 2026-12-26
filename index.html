@@ -2931,6 +2931,7 @@ function _sideApply(){
 function _applyDeco(card){
   _footerApply();
   _sideApply();
+  if(window._ggHat) window._ggHat();
   card = card || document.getElementById('hero-card');
   if(!card) return;
   var old = card.querySelector('#hero-xmas');
@@ -5458,5 +5459,34 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
 })();
 </script>
 <script src="gg-sub.js?v=2"></script>
+<style id="gg-hat-css">
+#user-btn{position:relative;overflow:visible;}
+#gg-av-hat{position:absolute;width:46px;height:46px;transform-origin:0 0;pointer-events:none;z-index:2;}
+#gg-av-hat svg{position:absolute;overflow:visible;}
+</style>
+<script id="gg-hat-js">
+/* εποχικό καπελάκι στο avatar της μπάρας, ίδια εποχή και ρύθμιση με τα υπόλοιπα γραφικά */
+(function(){
+  var HATS={"xmas": [["-6 -22 68 48", "left:-6px;top:-22px;width:68px;height:48px", "<path d=\"M4 15C5 2 14-11 28-12C42-13 53-2 55 15L49 16C48 9 46 5 43 3C45 7 45 11 45 15Q24 3 4 15Z\" fill=\"#d23b46\"/><path d=\"M43 3C38-2 31-4 24-3\" stroke=\"#a82a35\" stroke-width=\"1.8\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M4 15.5Q24 2 44 15.5\" stroke=\"#f4f6fb\" stroke-width=\"8.5\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"52\" cy=\"17\" r=\"5.5\" fill=\"#f4f6fb\"/>"]], "summer": [["0 0 60 40", "left:-8px;top:-20px;width:60px;height:40px", "<ellipse cx=\"30\" cy=\"28\" rx=\"30\" ry=\"8\" fill=\"#e3bd6c\"/><path d=\"M15 27Q16 6 30 6T45 27Z\" fill=\"#f0d08a\"/><path d=\"M15 22q15 5 30 0l0 5q-15 5-30 0Z\" fill=\"#c9553f\"/>"], ["0 0 40 14", "left:7px;top:13px;width:28px;height:10px", "<rect x=\"1\" y=\"1\" width=\"16\" height=\"12\" rx=\"6\" fill=\"#111\"/><rect x=\"23\" y=\"1\" width=\"16\" height=\"12\" rx=\"6\" fill=\"#111\"/><path d=\"M17 5h6\" stroke=\"#111\" stroke-width=\"3\"/>"]], "autumn": [["0 0 60 46", "left:-4px;top:-30px;width:54px;height:42px", "<path d=\"M4 24Q8 3 30 3T56 24Q49 18 43 24Q36 18 30 24Q24 18 17 24Q11 18 4 24Z\" fill=\"#e0a12f\"/><path d=\"M30 22v20q0 5-6 2\" stroke=\"#e7e4d8\" stroke-width=\"2.5\" fill=\"none\"/>"]], "winter": [["0 0 60 34", "left:-4px;top:-17px;width:50px;height:29px", "<path d=\"M8 28Q8 4 30 4T52 28Z\" fill=\"#35577f\"/><path d=\"M15 26Q16 8 30 5M30 26V5M45 26Q44 8 30 5\" stroke=\"#5a7ea8\" stroke-width=\"1.5\" fill=\"none\"/><rect x=\"6\" y=\"23\" width=\"48\" height=\"10\" rx=\"5\" fill=\"#27425f\"/><circle cx=\"30\" cy=\"5\" r=\"5\" fill=\"#cdd9e8\"/>"]], "easter": [["0 0 16 44", "left:36px;top:2px;width:14px;height:40px", "<circle cx=\"8\" cy=\"10\" r=\"8\" fill=\"#ffb347\" opacity=\".25\"/><rect x=\"6\" y=\"18\" width=\"4\" height=\"26\" fill=\"#f3e9cf\"/><path d=\"M8 2Q14 12 8 18Q2 12 8 2Z\" fill=\"#ffd35c\"/>"]], "halloween": [["0 0 60 44", "left:-7px;top:-27px;width:56px;height:42px", "<ellipse cx=\"30\" cy=\"36\" rx=\"28\" ry=\"5.5\" fill=\"#221430\"/><path d=\"M15 36Q24 24 28 8Q34 0 46 8Q36 8 36 14Q40 26 46 36Z\" fill=\"#33204a\"/><path d=\"M19 30Q31 34 42 30L45 35Q31 39 16 35Z\" fill=\"#a85a1c\"/>"]], "spring": [["0 0 60 26", "left:-6px;top:-10px;width:54px;height:23px", "<path d=\"M4 22Q30-2 56 22\" stroke=\"#566b45\" stroke-width=\"2\" fill=\"none\"/><ellipse cx=\"8\" cy=\"18\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(-60 8 18)\"/><ellipse cx=\"13\" cy=\"13\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(-20 13 13)\"/><ellipse cx=\"18\" cy=\"11\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(-45 18 11)\"/><ellipse cx=\"24\" cy=\"8\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(5 24 8)\"/><ellipse cx=\"30\" cy=\"9\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(-30 30 9)\"/><ellipse cx=\"36\" cy=\"8\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(25 36 8)\"/><ellipse cx=\"42\" cy=\"11\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(0 42 11)\"/><ellipse cx=\"47\" cy=\"13\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(45 47 13)\"/><ellipse cx=\"52\" cy=\"18\" rx=\"5.5\" ry=\"2\" fill=\"#6f8a63\" transform=\"rotate(60 52 18)\"/>"]]};
+  function paint(){
+    var btn=document.getElementById('user-btn'), tb=document.getElementById('tb-avatar'); if(!btn||!tb) return;
+    var box=document.getElementById('gg-av-hat');
+    if(!box){box=document.createElement('span');box.id='gg-av-hat';box.setAttribute('aria-hidden','true');btn.appendChild(box);}
+    var key=_isXmas()?'xmas':_seasonName(), list=(key&&HATS[key])||[];
+    box.innerHTML=list.map(function(h){return '<svg viewBox="'+h[0]+'" style="'+h[1]+'">'+h[2]+'</svg>'}).join('');
+    var img=tb.querySelector('img'), a=img||tb, size=img?22:18;
+    if(!a.offsetWidth) return;
+    var x=a.offsetLeft+(a.offsetWidth-size)/2, y=a.offsetTop+(a.offsetHeight-size)/2;
+    box.style.left=x+'px'; box.style.top=y+'px'; box.style.transform='scale('+(size/46)+')';
+  }
+  window._ggHat=paint;
+  var tb=document.getElementById('tb-avatar');
+  if(tb&&window.MutationObserver) new MutationObserver(function(){requestAnimationFrame(paint)}).observe(tb,{childList:true,subtree:true,characterData:true});
+  if(tb) tb.addEventListener('load',paint,true);
+  addEventListener('resize',paint);
+  addEventListener('storage',function(e){if(e.key==='ggwall_deco_v2')paint()});
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',paint); else paint();
+})();
+</script>
 </body>
 </html>
