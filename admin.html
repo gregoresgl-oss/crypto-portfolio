@@ -9,71 +9,395 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#07080c;--card:#0d0f16;--line:rgba(255,255,255,.09);--text:#e9e7de;--muted:#8b8f9e;--gold:#f5c24a;--green:#3ecf6b;--red:#ff5f6d;--mono:'JetBrains Mono',monospace}
+:root{--bg:#07080c;--card:rgba(17,16,24,.88);--line:rgba(255,255,255,.09);--text:#e9e7de;--muted:#8b8f9e;--gold:#f5c24a;--green:#3ecf6b;--red:#ff5f6d;--mono:'JetBrains Mono',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:14px}
-.wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
-h1{font:700 15px var(--mono);letter-spacing:3px;color:var(--gold)}
-a{color:var(--muted);text-decoration:none;font-size:12px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:14px;min-height:100vh}
+.gg-page{position:relative;z-index:1;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:28px 16px 150px}
+.gg-scene{opacity:.8}
+a{color:var(--muted);text-decoration:none;font-size:13px} a:hover{color:var(--gold)}
 button,input,textarea,select{font:inherit;color:inherit}
-button{background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+button{background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+button:hover:not(:disabled){border-color:rgba(245,194,74,.45)}
 button:disabled{opacity:.45;cursor:default}
-.tabs button{font-size:12px;padding:10px 4px;color:var(--muted)}
-.tabs button.on{border-color:rgba(245,194,74,.5);background:rgba(245,194,74,.1);color:var(--gold)}
-.gold{background:var(--gold);border-color:var(--gold);color:#1b1406;font-weight:700}
+.shell{width:min(1180px,100%);display:grid;grid-template-columns:232px minmax(0,1fr);border:1px solid rgba(245,194,74,.22);border-radius:22px;background:rgba(12,12,18,.9);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;min-height:620px}
+body:not(.in) .shell{display:block;width:min(400px,100%);min-height:0;margin-top:8vh}
+body:not(.in) aside{border:0;padding-bottom:0;background:none} body:not(.in) .tabs{display:none}
+aside{display:flex;flex-direction:column;gap:22px;padding:24px 14px;background:radial-gradient(ellipse at 50% 0%,rgba(245,194,74,.16),transparent 55%),linear-gradient(#0b0a14,#1a1422);border-right:1px solid var(--line)}
+.brand{text-align:center}
+.brand h1{font:700 15px var(--mono);letter-spacing:6px;padding-left:6px;color:var(--gold);margin-top:12px}
+.brand small{display:block;font:600 9px var(--mono);letter-spacing:4px;color:var(--muted);margin-top:5px}
+.logo{width:62px;height:62px;margin:0 auto;position:relative}
+.logo i{position:absolute;inset:0;border:1px solid rgba(245,194,74,.3);border-radius:50%;animation:spin 9s linear infinite}
+.logo i::after{content:'';position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.logo i+i{inset:13px;animation-duration:5s;animation-direction:reverse}
+.logo b{position:absolute;inset:24px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px var(--gold)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tabs button{display:flex;align-items:center;gap:11px;text-align:left;border-color:transparent;color:var(--muted);padding:11px 13px}
+.tabs button svg{width:18px;height:18px;flex-shrink:0}
+.tabs button.on{border-color:rgba(245,194,74,.45);background:rgba(245,194,74,.11);color:var(--gold)}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:9px;padding:0 13px}
+.content{padding:26px 28px 30px;min-width:0}
+h2{font-size:24px;font-weight:700}
+#subtitle{color:var(--muted);font-size:13px;margin:3px 0 18px}
+.gold{background:linear-gradient(135deg,#f7c752,#e8a434);border-color:var(--gold);color:#1b1406;font-weight:700;border-radius:30px;padding:12px}
 .red{color:var(--red);border-color:rgba(255,95,109,.4)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:10px;align-items:start;margin-bottom:10px}
+.grid>.card{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px} .kpis>.card{margin:0} .kpis .sub{margin:0} .kpis .big{font-size:28px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px} .tools input{flex:1;min-width:220px;margin:0;border-radius:30px;padding:10px 16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap} .chips button{font:600 11px var(--mono);border-radius:30px;color:var(--muted)} .chips button.on{background:var(--gold);border-color:var(--gold);color:#1b1406}
+.uhead{display:flex;align-items:center;gap:12px} .who{flex:1;min-width:0} .who b{font-size:15px} .who em{font:600 9px var(--mono);font-style:normal;color:var(--gold);border:1px solid rgba(245,194,74,.4);border-radius:20px;padding:1px 7px;margin-left:4px;vertical-align:2px} .who .sub{margin-top:2px}
+.av{width:42px;height:42px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font:700 13px var(--mono);background:hsl(var(--h) 45% 22%);color:hsl(var(--h) 80% 80%);border:1px solid hsl(var(--h) 55% 45%)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:400 11px var(--mono);color:var(--muted);margin-top:13px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.btns button{font:600 11px var(--mono);padding:7px 10px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.btns button{font:600 11px var(--mono);padding:7px 9px}
 .btns .last{margin-left:auto}
 .sub{font:400 11px var(--mono);color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
 .badge{font:700 10px var(--mono);border:1px solid;border-radius:20px;padding:3px 9px;white-space:nowrap}
 .g{color:var(--green)}.y{color:var(--gold)}.r{color:var(--red)}.m{color:var(--muted)}
-.label{font:600 10px var(--mono);letter-spacing:2px;color:var(--muted);margin:16px 2px 8px;text-transform:uppercase}
-input,textarea,select{width:100%;background:#07080c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:5px}
+.label{font:600 10px var(--mono);letter-spacing:2px;color:var(--muted);margin:18px 2px 9px;text-transform:uppercase}
+input,textarea,select{width:100%;background:#0a0a11;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:5px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:rgba(245,194,74,.5)}
 label{display:block;font-size:12px;color:var(--muted);margin-top:10px}
-.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .big{font:700 22px var(--mono);margin-top:6px}
-.bar{height:6px;background:#1b1e28;border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
-#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#161926;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13px;display:none;max-width:92vw;z-index:5}
-#login{max-width:340px;margin:12vh auto 0}
+.bar{height:5px;background:#22212d;border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.three .bar i,.bar.warn i{background:var(--gold)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#161926;border:1px solid var(--gold);border-radius:30px;padding:11px 18px;font-size:13px;display:none;max-width:92vw;z-index:5}
+#login{background:none;border:0;padding:8px 24px 26px}
+.annpv{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--gold);background:linear-gradient(100deg,rgba(245,194,74,.11),transparent 70%)} .annpv>span{font-size:22px} .annpv>div{flex:1;min-width:0} .annpv small{font:700 10px var(--mono);letter-spacing:2px;color:var(--gold)} .annpv p{font-size:14px;margin-top:3px;white-space:pre-line;overflow-wrap:anywhere} .annpv i{font-style:normal;color:var(--muted)}
 [hidden]{display:none!important}
+@media (max-width:820px){
+  .gg-page{padding:10px 8px 90px}
+  .shell{display:block;min-height:0}
+  aside{border-right:0;border-bottom:1px solid var(--line);padding:14px 10px;gap:12px}
+  .brand .logo{display:none} .brand h1{margin:0}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr)} .tabs button{flex-direction:column;gap:4px;font-size:11px;padding:9px 2px;align-items:center}
+  .foot{flex-direction:row;justify-content:space-between}
+  .content{padding:18px 12px}
+  .grid{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.logo i{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header><h1>GGWALL · ADMIN</h1><div><a href="index.html">← Site</a> &nbsp; <a href="#" id="out" hidden>Αποσύνδεση</a></div></header>
-
-  <form id="login" class="card" hidden>
-    <b>Σύνδεση διαχειριστή</b>
-    <label>Email<input type="email" id="email" autocomplete="username" required></label>
-    <label>Κωδικός<input type="password" id="pass" autocomplete="current-password" required></label>
-    <div class="sub r" id="lerr"></div>
-    <button class="gold" style="width:100%;margin-top:14px">Είσοδος</button>
-  </form>
-
-  <main id="app" hidden>
-    <nav class="tabs">
-      <button type="button" data-t="users">👥 Χρήστες</button>
-      <button type="button" data-t="inv">✉️ Προσκλήσεις</button>
-      <button type="button" data-t="health">❤️ Υγεία</button>
-      <button type="button" data-t="maint">🔧 Συντήρηση</button>
-    </nav>
-    <section id="view"></section>
-  </main>
+<div class="gg-page">
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><b></b></div><h1>GGWALL</h1><small>ADMIN</small></div>
+      <nav class="tabs"><button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2 .8 3.2 2.7 3.5 5.6"/></svg><span>Χρήστες</span></button><button type="button" data-t="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>Προσκλήσεις</span></button><button type="button" data-t="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg><span>Υγεία</span></button><button type="button" data-t="maint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 005 5l-8 8a2.1 2.1 0 01-3-3l8-8zM14.5 6.5L17 4a4 4 0 00-2.5 2.5z"/></svg><span>Συντήρηση</span></button><button type="button" data-t="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.5-6.5"/></svg>Νέα coins</button><button type="button" data-t="notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Ειδοποιήσεις</button><button type="button" data-t="ann"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l9 5V5L7 10zM19 9a4 4 0 010 6"/></svg>Ανακοίνωση</button></nav>
+      <div class="foot"><a href="index.html">← Στο site</a><a href="#" id="out" hidden>Αποσύνδεση</a></div>
+    </aside>
+    <div>
+      <form id="login" class="card" hidden>
+        <b>Σύνδεση διαχειριστή</b>
+        <label>Email<input type="email" id="email" autocomplete="username" required></label>
+        <label>Κωδικός<input type="password" id="pass" autocomplete="current-password" required></label>
+        <div class="sub r" id="lerr"></div>
+        <button class="gold" style="width:100%;margin-top:14px">Είσοδος</button>
+      </form>
+      <main id="app" class="content" hidden>
+        <h2 id="title"></h2><div id="subtitle"></div>
+        <section id="view"></section>
+      </main>
+    </div>
+  </div>
 </div>
 <div id="msg"></div>
 
+<style id="gg-xmas-css">
+.gg-xm{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.gg-xm .snow{position:absolute;inset:0;background-repeat:repeat;background-size:420px 420px;animation:ggxSnow 24s linear infinite;}
+.gg-xm .snow.near{background-size:560px 560px;animation:ggxSnowNear 17s linear infinite;}
+@keyframes ggxSnow{to{background-position:0 420px;}}
+@keyframes ggxSnowNear{to{background-position:0 560px;}}
+.gg-xm .hills{position:absolute;left:0;bottom:0;width:100%;height:11vh;}
+.gg-xm .trees{position:absolute;bottom:14px;height:clamp(90px,20vh,280px);fill:#2f7a50;opacity:.95;}
+.gg-xm .trees.l{left:1.5vw;}
+.gg-xm .trees.r{right:1.5vw;transform:scaleX(-1);}
+.gg-xm .sleigh{position:absolute;top:8vh;left:-320px;width:clamp(150px,15vw,300px);color:#f5c24a;opacity:.85;animation:ggxSleigh 30s linear infinite;}
+@keyframes ggxSleigh{0%{left:-320px;transform:translateY(18px);}20%{transform:translateY(-6px);}42%{left:100%;transform:translateY(12px);}100%{left:100%;}}
+.gg-hat{position:absolute;pointer-events:none;z-index:2;}
+@media (max-width:700px){.gg-xm .trees{height:78px;bottom:6px;}.gg-xm .trees.l{left:-12px;}.gg-xm .trees.r{right:-12px;}}
+@media (prefers-reduced-motion:reduce){.gg-xm .snow{animation:none;}.gg-xm .sleigh{display:none;}}
+</style>
+<script>
+(function(){
+  try{
+    var mode='auto';
+    try{ mode=localStorage.getItem('ggwall_deco_v2')||'auto'; }catch(e){}
+    var d=new Date();
+    var season=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+    var test=(location.search.match(/[?&]deco=([a-z]+)/)||[])[1];
+    var on=test ? test==='xmas' : (mode==='xmas'||(mode==='auto'&&season));
+
+    function flakes(n,size,rMin,rMax){
+      var c='';
+      for(var i=0;i<n;i++){
+        var r=rMin+Math.random()*(rMax-rMin);
+        c+='<circle cx="'+(r+Math.random()*(size-2*r)).toFixed(0)+'" cy="'+(r+Math.random()*(size-2*r)).toFixed(0)+'" r="'+r.toFixed(1)+'" fill="white" opacity="'+(0.25+Math.random()*0.5).toFixed(2)+'"/>';
+      }
+      return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'">'+c+'</svg>')+'")';
+    }
+    var trees='<path d="M130 10 164 70H96ZM130 52 180 130H80ZM130 100 198 200H62Z"/><rect x="123" y="200" width="14" height="16" fill="#6b4f24"/>'
+      +'<path d="M45 80 66 120H24ZM45 108 76 160H14ZM45 140 86 208H4Z" opacity=".65"/>'
+      +'<path d="M212 98 231 132H193ZM212 122 240 170H184ZM212 150 250 212H174Z" opacity=".75"/>';
+    function deer(x,y){
+      return '<g transform="translate('+x+' '+y+')"><ellipse rx="9" ry="4"/><path d="M6 -2 13 -9 17 -7 11 1Z"/>'
+        +'<path d="M13 -9 11 -15M15 -9 18 -15M-6 2 -11 10M5 3 11 10" stroke="currentColor" stroke-width="1.3" fill="none"/></g>';
+    }
+    function make(){
+    var el=document.createElement('div');
+    el.className='gg-xm';
+    el.setAttribute('aria-hidden','true');
+    el.innerHTML='<div class="snow"></div><div class="snow near"></div>'
+      +'<svg class="hills" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0 100V35Q160-5 330 45T670 38T1000 25V100Z" fill="rgba(223,232,245,.18)"/><path d="M0 100V70Q230 35 500 75T1000 62V100Z" fill="rgba(238,243,251,.22)"/></svg>'
+      +'<svg class="trees l" viewBox="0 0 254 216">'+trees+'</svg><svg class="trees r" viewBox="0 0 254 216">'+trees+'</svg>'
+      +'<svg class="sleigh" viewBox="0 0 135 40" fill="currentColor"><path d="M4 14q0 16 16 16h12v-9H20q-6 0-8-9Z"/><circle cx="24" cy="14" r="5"/><path d="M0 34h38" stroke="currentColor" stroke-width="1.6"/><path d="M32 22 108 17" stroke="currentColor" stroke-width=".8"/>'
+      +deer(55,24)+deer(84,21)+deer(113,18)+'</svg>';
+    el.querySelector('.snow').style.backgroundImage=flakes(34,420,0.8,1.8);
+    el.querySelector('.snow.near').style.backgroundImage=flakes(20,560,1.6,3);
+    return el;
+    }
+    window.ggXmas=function(){var e=make(),pg=document.querySelector('.gg-page');pg.parentNode.insertBefore(e,pg);return e;};
+    if(!on) return;
+    var el=make(); el.id='gg-xmas';
+    var page=document.querySelector('.gg-page');
+    page.parentNode.insertBefore(el,page);
+
+    // Santa hat on the avatar
+    var row=document.getElementById('pin-user-row');
+    if(row){
+      row.style.position='relative';
+      var av=document.getElementById('pin-avatar');
+      row.insertAdjacentHTML('beforeend','<svg class="gg-hat" aria-hidden="true" viewBox="-6 -22 68 48"><path d="M4 15C5 2 14-11 28-12C42-13 53-2 55 15L49 16C48 9 46 5 43 3C45 7 45 11 45 15Q24 3 4 15Z" fill="#d23b46"/><path d="M43 3C38-2 31-4 24-3" stroke="#a82a35" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M4 15.5Q24 2 44 15.5" stroke="#f4f6fb" stroke-width="8.5" stroke-linecap="round" fill="none"/><circle cx="52" cy="17" r="5.5" fill="#f4f6fb"/></svg>');
+      var hat=row.querySelector('.gg-hat');
+      var place=function(){
+        if(!av.offsetWidth) return;
+        var k=av.offsetWidth/48;   // the hat is drawn in avatar pixels
+        hat.style.width=(68*k)+'px'; hat.style.height=(48*k)+'px';
+        hat.style.left=(av.offsetLeft-6*k)+'px';
+        hat.style.top=(av.offsetTop-22*k)+'px';
+      };
+      if(window.ResizeObserver) new ResizeObserver(place).observe(row);
+      place();
+    }
+  }catch(e){ console.warn('[xmas]',e); }
+})();
+</script>
+<style id="gg-season-css">
+.gg-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.gg-scene svg{position:absolute;display:block;}
+.gg-scene .gs-p{position:absolute;top:-8%;animation:gsFall linear infinite;}
+.gg-scene .gs-p>span{display:block;animation:gsSway ease-in-out infinite alternate;}
+@keyframes gsFall{to{top:104%;}}
+@keyframes gsSway{from{transform:translateX(-22px) rotate(-40deg);}to{transform:translateX(22px) rotate(60deg);}}
+.gg-scene .gs-cross{animation:gsCross linear infinite;left:-180px;}
+@keyframes gsCross{to{left:calc(100% + 40px);}}
+.gg-scene .gs-bob{animation:gsBob 2.4s ease-in-out infinite alternate;}
+@keyframes gsBob{from{transform:translateY(-6px) rotate(-3deg);}to{transform:translateY(6px) rotate(3deg);}}
+.gg-scene .gs-fly{position:absolute;width:5px;height:5px;border-radius:50%;background:#e9ff8a;box-shadow:0 0 10px 3px rgba(220,255,110,.6);animation:gsFly ease-in-out infinite alternate;}
+@keyframes gsFly{0%{transform:translate(0,0);opacity:.1;}50%{opacity:1;}100%{transform:translate(40px,-50px);opacity:.2;}}
+.gg-scene .gs-wave{animation:gsWave linear infinite;}
+@keyframes gsWave{to{transform:translateX(-50%);}}
+.gs-hat{position:absolute;width:46px;height:46px;transform-origin:0 0;pointer-events:none;z-index:2;}
+.gs-hat svg{position:absolute;overflow:visible;}
+@media (max-width:700px){.gg-scene .gs-side{transform:scale(.55);}}
+@media (prefers-reduced-motion:reduce){.gg-scene .gs-p,.gg-scene .gs-cross,.gg-scene .gs-fly{display:none;}.gg-scene .gs-wave,.gg-scene .gs-bob{animation:none;}}
+</style>
+<script>
+(function(){
+  try{
+    var mode='auto';
+    try{ mode=localStorage.getItem('ggwall_deco_v2')||'auto'; }catch(e){}
+    var test=(location.search.match(/[?&]deco=([a-z]+)/)||[])[1];
+
+    // Ορθόδοξο Πάσχα (Meeus), σε γρηγοριανή ημερομηνία (ισχύει 1900–2099)
+    function easterDate(y){
+      var d=(19*(y%19)+15)%30, e=(2*(y%4)+4*(y%7)-d+34)%7, n=d+e+114;
+      return new Date(y, Math.floor(n/31)-1, (n%31)+1+13);
+    }
+    function seasonFor(now){
+      var day=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      var diff=Math.round((day-easterDate(day.getFullYear()))/86400000);
+      if(diff>=-6 && diff<=1) return 'easter';      // Μ. Δευτέρα → Δευτέρα του Πάσχα
+      var md=(day.getMonth()+1)*100+day.getDate();
+      if(md>=1201 || md<=106) return 'xmas';
+      if(md>=1025 && md<=1031) return 'halloween';
+      if(md<320) return 'winter';
+      if(md<621) return 'spring';
+      if(md<922) return 'summer';
+      return 'autumn';
+    }
+    var name=test||(mode==='auto'?seasonFor(new Date()):(/^(winter|spring|summer|autumn|easter|halloween)$/.test(mode)?mode:null));
+    var S=document.createElement('div'); S.id='gg-season'; S.className='gg-scene'; S.setAttribute('aria-hidden','true');
+    var page=document.querySelector('.gg-page');
+    var ST=S, AV=document.createElement('div'); AV.className='gs-hat';
+
+    function R(a,b){return a+Math.random()*(b-a)}
+    function add(h){S.insertAdjacentHTML('beforeend',h)}
+    function svg(vb,style,inner,cls,par){return '<svg class="'+(cls||'')+'" viewBox="'+vb+'" style="'+style+'"'+(par?' preserveAspectRatio="'+par+'"':'')+'>'+inner+'</svg>'}
+    function fall(n,shape,min,max,d1,d2){for(var i=0;i<n;i++){var s=R(min,max),d=R(d1,d2);add('<div class="gs-p" style="left:'+R(0,100)+'%;animation-duration:'+d+'s;animation-delay:-'+R(0,d)+'s"><span style="animation-duration:'+R(2,4)+'s">'+shape(s)+'</span></div>')}}
+    function ground(back,front){add(svg('0 0 1000 100','left:0;bottom:0;width:100%;height:110px','<path d="M0 100V35Q160-5 330 45T670 38T1000 25V100Z" fill="'+back+'"/><path d="M0 100V70Q230 35 500 75T1000 62V100Z" fill="'+front+'"/>','','none'))}
+    function side(l,vb,w,inner,b){add(svg(vb,(l?'left:2%':'right:2%')+';bottom:'+(b===undefined?14:b)+'px;width:'+w+'px;transform-origin:bottom '+(l?'left':'right'),inner,'gs-side'))}
+    function cross(vb,w,top,dur,inner,delay){add('<div class="gs-cross" style="position:absolute;top:'+top+';animation-duration:'+dur+'s;animation-delay:-'+(delay===undefined?dur*.3:delay)+'s">'+svg(vb,'position:static;width:'+w+'px;overflow:visible',inner,'gs-bob')+'</div>')}
+    function hat(vb,css,inner){AV.insertAdjacentHTML('beforeend',svg(vb,css,inner))}
+    var flake=function(s){return '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:#fff;opacity:'+R(.3,.8)+'"></div>'};
+    var leafC=['#d9822b','#b5482f','#c9a227','#8f5a2a'];
+    var T={
+    summer:{n:'🌊 Summer',d:'21 Jun – 21 Sep',bg:'linear-gradient(#0b1030,#1a1f45 55%,#4a2a3c 85%,#8a4a35)',f:function(){
+     for(var i=0;i<45;i++)add('<div style="position:absolute;left:'+R(0,100)+'%;top:'+R(0,55)+'%;width:2px;height:2px;background:#fff;opacity:'+R(.2,.8)+'"></div>');
+     add(svg('0 0 100 100','right:9%;top:6%;width:80px','<circle cx="50" cy="50" r="34" fill="#ffe9ad"/><circle cx="50" cy="50" r="46" fill="#ffe9ad" opacity=".14"/>'));
+     cross('0 0 90 70',96,'calc(100% - 150px)',48,'<path d="M8 50h74l-14 16H22Z" fill="#c9553f"/><path d="M44 4v46" stroke="#e7e4d8" stroke-width="3"/><path d="M47 6 78 46H47Z" fill="#f4f6fb"/><path d="M41 12 16 46H41Z" fill="#f5c24a"/>',18);
+     function wave(c,b,h,dur){var p='M0 30';for(var i=0;i<16;i++)p+='q31.25 '+(i%2?18:-18)+' 62.5 0';add(svg('0 0 1000 80','left:0;bottom:'+b+'px;width:200%;height:'+h+'px;animation-duration:'+dur+'s','<path d="'+p+'V80H0Z" fill="'+c+'"/>','gs-wave','none'))}
+     wave('rgba(40,120,170,.55)',14,86,14);wave('rgba(30,95,150,.7)',-6,82,9);
+     for(var j=0;j<16;j++)add('<div class="gs-fly" style="left:'+(j%2?R(0,28):R(70,98))+'%;top:'+R(50,84)+'%;animation-duration:'+R(3,7)+'s;animation-delay:-'+R(0,6)+'s"></div>');
+     side(1,'0 0 120 160',120,'<path d="M52 158Q62 100 50 46" stroke="#8a6436" stroke-width="9" fill="none"/><g fill="#2f8f5b"><path d="M50 46Q20 20 2 46Q30 36 50 50Z"/><path d="M50 46Q30 2 4 12Q34 18 48 50Z"/><path d="M50 46Q62 0 96 10Q68 18 54 50Z"/><path d="M50 46Q90 22 112 52Q80 38 50 52Z"/></g><circle cx="46" cy="52" r="6" fill="#6b4a25"/><circle cx="58" cy="53" r="6" fill="#6b4a25"/>',40);
+     hat('0 0 60 40','left:-8px;top:-20px;width:60px;height:40px','<ellipse cx="30" cy="28" rx="30" ry="8" fill="#e3bd6c"/><path d="M15 27Q16 6 30 6T45 27Z" fill="#f0d08a"/><path d="M15 22q15 5 30 0l0 5q-15 5-30 0Z" fill="#c9553f"/>');
+     hat('0 0 40 14','left:7px;top:13px;width:28px;height:10px','<rect x="1" y="1" width="16" height="12" rx="6" fill="#111"/><rect x="23" y="1" width="16" height="12" rx="6" fill="#111"/><path d="M17 5h6" stroke="#111" stroke-width="3"/>');
+    }},
+    autumn:{n:'🍂 Autumn',d:'22 Sep – 30 Nov',bg:'radial-gradient(ellipse at 50% 30%,#2b1b10,#0b0807 70%)',f:function(){
+     fall(24,function(s){return svg('0 0 24 24','position:static;width:'+s+'px;opacity:.9','<path d="M12 1 15 8 22 7 18 13 21 17 14 16 12 23 10 16 3 17 6 13 2 7 9 8Z" fill="'+leafC[s*3%4|0]+'"/>')},12,22,10,19);
+     for(var i=0;i<45;i++){var d=R(.9,1.5);add('<div class="gs-p" style="left:'+R(0,100)+'%;animation-duration:'+d+'s;animation-delay:-'+R(0,d)+'s;width:1px;height:14px;background:rgba(170,200,230,.25)"></div>')}
+     ground('rgba(150,90,40,.35)','rgba(175,105,45,.40)');
+     var sh=function(x,y,s,c){return '<g transform="translate('+x+' '+y+') scale('+s+')"><rect x="-6" y="-20" width="12" height="22" rx="5" fill="#eadfc8"/><path d="M-22-18Q-18-42 0-42T22-18Z" fill="'+c+'"/><circle cx="-8" cy="-30" r="3.5" fill="#fff"/><circle cx="7" cy="-34" r="2.5" fill="#fff"/><circle cx="11" cy="-25" r="3" fill="#fff"/></g>'};
+     side(1,'0 0 110 70',120,sh(35,66,1.3,'#c73f33')+sh(82,68,.85,'#d9822b'));
+     side(0,'0 0 120 170',130,'<path d="M60 168V80M60 110 30 82M60 98 92 66" stroke="#5a3d25" stroke-width="10" fill="none" stroke-linecap="round"/><g opacity=".92"><circle cx="30" cy="70" r="28" fill="#b5482f"/><circle cx="68" cy="48" r="36" fill="#d9822b"/><circle cx="94" cy="72" r="24" fill="#c9a227"/></g>');
+     hat('0 0 60 46','left:-4px;top:-30px;width:54px;height:42px','<path d="M4 24Q8 3 30 3T56 24Q49 18 43 24Q36 18 30 24Q24 18 17 24Q11 18 4 24Z" fill="#e0a12f"/><path d="M30 22v20q0 5-6 2" stroke="#e7e4d8" stroke-width="2.5" fill="none"/>');
+    }}
+    };
+    T.winter={};T.spring={};T.easter={};T.halloween={};
+    function canvas(){var c=document.createElement('canvas'),w=S.clientWidth,h=S.clientHeight,q=Math.min(2,window.devicePixelRatio||1);c.width=w*q;c.height=h*q;c.style.cssText='position:absolute;left:0;top:0;width:'+w+'px;height:'+h+'px';S.appendChild(c);var cx=c.getContext('2d');cx.scale(q,q);return {c:c,x:cx,w:w,h:h,k:Math.min(1,Math.max(.55,w/1100))}}
+    function seeded(s){return function(a,b){s=(s*16807)%2147483647;var r=(s-1)/2147483646;return a===undefined?r:a+r*(b-a)}}
+    function glow(x,cx,cy,r,rgb,a){var g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba('+rgb+','+a+')');g.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r)}
+    function stars(x,w,h,n,r){for(var i=0;i<n;i++){x.fillStyle='rgba(255,255,255,'+r(.15,.8)+')';var s=r()<.93?1:2;x.fillRect(r(0,w),r(0,h),s,s)}}
+    function ridge(x,w,h,base,amp,r,top,bot){var pts=[[0,base+r(-amp,amp)],[w,base+r(-amp,amp)]],d=amp;for(var it=0;it<7;it++){var n=[pts[0]];for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i];n.push([(a[0]+b[0])/2,(a[1]+b[1])/2+r(-d,d)],b)}pts=n;d*=.55}
+     var g=x.createLinearGradient(0,base-amp*1.6,0,h);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.beginPath();x.moveTo(0,h);pts.forEach(function(p){x.lineTo(p[0],p[1])});x.lineTo(w,h);x.fill();return pts}
+    function pine(x,cx,by,ht,col,snow,r){x.fillStyle=col;x.fillRect(cx-ht*.025,by-ht*.12,ht*.05,ht*.14);var n=11;for(var i=0;i<n;i++){var y=by-ht*.1-i*(ht*.9/n),wd=ht*.24*(1-i/n)+ht*.02;
+     function tier(c,off,sc){x.fillStyle=c;x.beginPath();x.moveTo(cx,y-ht*.13-off);for(var j=0;j<=8;j++){var f=j/8;x.lineTo(cx-wd*sc+2*wd*sc*f,y+(j%2?-ht*.028:0)+Math.abs(f-.5)*ht*.045-off)}x.fill()}
+     tier(col,0,1);if(snow)tier(snow,ht*.022,.62)}}
+    function branch(x,px,py,ang,len,wd,depth,r,tips){var ex=px+Math.cos(ang)*len,ey=py+Math.sin(ang)*len,mx=(px+ex)/2+r(-len,len)*.12,my=(py+ey)/2+r(-len,len)*.12;
+     x.strokeStyle=x.strokeStyle;x.lineCap='round';x.lineWidth=wd;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.stroke();tips.push([mx,my,depth]);
+     if(depth<=0){tips.push([ex,ey,0]);return}
+     branch(x,ex,ey,ang+r(-.25,.25),len*r(.72,.85),wd*.68,depth-1,r,tips);branch(x,mx,my,ang+(r()<.5?-1:1)*r(.45,.95),len*r(.55,.72),wd*.5,depth-1,r,tips);if(r()<.55)branch(x,ex,ey,ang+(r()<.5?-1:1)*r(.35,.8),len*r(.5,.65),wd*.45,depth-1,r,tips)}
+    function blossom(x,cx,cy,s,rot,light){x.save();x.translate(cx,cy);x.rotate(rot);for(var i=0;i<5;i++){x.rotate(6.283/5);var g=x.createLinearGradient(0,0,0,-s);g.addColorStop(0,'#d9628a');g.addColorStop(1,light);x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-s*.75,-s*.35,-s*.5,-s*1.05,-s*.1,-s*.92);x.lineTo(0,-s*.8);x.lineTo(s*.1,-s*.92);x.bezierCurveTo(s*.5,-s*1.05,s*.75,-s*.35,0,0);x.fill()}
+     x.fillStyle='#ffd985';for(var j=0;j<5;j++)x.fillRect(Math.cos(j*1.25)*s*.2,Math.sin(j*1.25)*s*.2,1.4,1.4);x.restore()}
+    function grass(x,w,h,r,n,hmin,hmax,cols){x.lineCap='round';for(var i=0;i<n;i++){var px=r(0,w),ht=r(hmin,hmax),b=h-r(-4,18);x.strokeStyle=cols[i%cols.length];x.lineWidth=r(.8,2.2);x.beginPath();x.moveTo(px,b);x.quadraticCurveTo(px+r(-5,5),b-ht*.6,px+r(-16,16),b-ht);x.stroke()}}
+    function hatW(vb,css,inner){hat(vb,css,inner)}
+
+    T.winter.bg='linear-gradient(#030916,#0c2036 60%,#27405c)';
+    T.winter.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(11);
+     stars(x,w,h*.55,190,r);
+     x.globalCompositeOperation='lighter';[[.30,'60,255,170',0],[.19,'90,150,255',2.1]].forEach(function(a){for(var px=0;px<w;px+=3){var t=px/w,y=h*a[0]+Math.sin(t*7+a[2])*h*.07+Math.sin(t*17+a[2])*h*.025,len=h*(.17+.08*Math.sin(t*23+a[2]*3)),al=.17*Math.max(0,Math.sin(t*3.6+a[2]*.7))*(.6+r(0,.8));var g=x.createLinearGradient(0,y-len,0,y+14);g.addColorStop(0,'rgba('+a[1]+',0)');g.addColorStop(.85,'rgba('+a[1]+','+al+')');g.addColorStop(1,'rgba('+a[1]+',0)');x.fillStyle=g;x.fillRect(px,y-len,3,len+14)}});x.globalCompositeOperation='source-over';
+     ridge(x,w,h,h*.70,70*k,r,'#6e87a6','#1c2c42');ridge(x,w,h,h*.77,45*k,r,'#3e5874','#15243a');
+     for(var i=0;i<w/14;i++)pine(x,r(0,w),h*.86+r(-12,8),r(30,62)*k,'#0e2132',null,r);
+     ridge(x,w,h,h*.89,14,r,'#aebfd6','#566a88');
+     var cx=w*.14,cy=h*.875,s=k*1.15;glow(x,cx,cy,110*s,'255,170,70',.30);x.fillStyle='#22170f';x.fillRect(cx-34*s,cy-28*s,68*s,34*s);x.fillStyle='#e7eef8';x.beginPath();x.moveTo(cx-44*s,cy-25*s);x.lineTo(cx,cy-60*s);x.lineTo(cx+44*s,cy-25*s);x.lineTo(cx+36*s,cy-25*s);x.lineTo(cx,cy-49*s);x.lineTo(cx-36*s,cy-25*s);x.fill();x.fillStyle='#22170f';x.beginPath();x.moveTo(cx-36*s,cy-25*s);x.lineTo(cx,cy-49*s);x.lineTo(cx+36*s,cy-25*s);x.fill();x.fillRect(cx+15*s,cy-58*s,8*s,18*s);x.fillStyle='#ffc562';[-24,11].forEach(function(o){x.fillRect(cx+o*s,cy-18*s,13*s,12*s);x.fillStyle='#22170f';x.fillRect(cx+(o+6)*s,cy-18*s,1.5,12*s);x.fillStyle='#ffc562'});
+     [[.04,150],[.82,120],[.88,190],[.95,140],[.99,105]].forEach(function(p){pine(x,w*p[0],h*.975,p[1]*k,'#07131f','rgba(205,222,242,.75)',r)});
+     ridge(x,w,h,h*.975,9,r,'#dbe6f5','#93a8c6');
+     fall(45,flake,1,3,14,26);fall(10,flake,4,6,9,14);
+     hatW('0 0 60 34','left:-4px;top:-17px;width:50px;height:29px','<path d="M8 28Q8 4 30 4T52 28Z" fill="#35577f"/><path d="M15 26Q16 8 30 5M30 26V5M45 26Q44 8 30 5" stroke="#5a7ea8" stroke-width="1.5" fill="none"/><rect x="6" y="23" width="48" height="10" rx="5" fill="#27425f"/><circle cx="30" cy="5" r="5" fill="#cdd9e8"/>')};
+
+    T.spring.bg='linear-gradient(#050b12,#0c1a22 60%,#17302e)';
+    T.spring.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(17);
+     stars(x,w,h*.5,120,r);
+     var mx=w*.80,my=h*.17,mr=30*k;glow(x,mx,my,mr*5,'190,215,230',.16);x.save();x.beginPath();x.rect(mx-mr-2,my-mr-2,2*mr+4,2*mr+4);x.moveTo(mx+mr*.40,my-mr*.25);x.arc(mx-mr*.55,my-mr*.25,mr*.95,0,6.3,true);x.clip('evenodd');x.fillStyle='#d9e2e4';x.beginPath();x.arc(mx,my,mr,0,6.3);x.fill();x.restore();
+     ridge(x,w,h,h*.75,45*k,r,'#1d3440','#0d1a22');ridge(x,w,h,h*.84,30*k,r,'#14292a','#0a1516');ridge(x,w,h,h*.92,15,r,'#0e1f19','#050c0a');
+     function olive(px,py,s){x.strokeStyle='#070e0c';x.lineCap='round';
+      function limb(a,b,c,d,e,f,wd){x.lineWidth=wd*s;x.beginPath();x.moveTo(px+a*s,py+b*s);x.quadraticCurveTo(px+c*s,py+d*s,px+e*s,py+f*s);x.stroke()}
+      limb(0,0,-18,-40,4,-78,22);limb(4,-70,-20,-100,-62,-112,10);limb(4,-74,14,-112,6,-150,9);limb(2,-68,36,-92,68,-108,10);
+      [[-62,-118,46],[-22,-142,52],[20,-160,48],[58,-128,50],[82,-102,32],[-90,-100,30],[8,-120,46]].forEach(function(c){for(var i=0;i<230;i++){var a=r(0,6.3),d=Math.sqrt(r()),lx=px+(c[0]+Math.cos(a)*d*c[2])*s,ly=py+(c[1]+Math.sin(a)*d*c[2]*.62)*s;x.fillStyle=['#10241d','#17302a','#0b1a15','#24403a'][i%4];x.beginPath();x.ellipse(lx,ly,7*s,2.2*s,r(0,3.14),0,6.3);x.fill()}})}
+     olive(w*.09,h*.93,1.25*k);olive(w*.92,h*.91,1.0*k);
+     grass(x,w,h,r,w*.8,10,40,['#122a1e','#1a3626','#0b1b13','#244230']);
+     for(var i=0;i<w/24;i++){var px=r(0,w),ht=r(16,48)*k,b=h-r(0,16),tx=px+r(-7,7),ty=b-ht,s=r(4,7.5)*k;x.strokeStyle='#1f3a28';x.lineWidth=1.2;x.beginPath();x.moveTo(px,b);x.quadraticCurveTo(px+r(-6,6),b-ht*.5,tx,ty);x.stroke();
+      var g=x.createRadialGradient(tx,ty,1,tx,ty,s*1.4);g.addColorStop(0,'#3a070c');g.addColorStop(.35,'#8e1c22');g.addColorStop(1,'#5c1016');x.fillStyle=g;x.beginPath();x.moveTo(tx-s*1.3,ty-s*.4);x.quadraticCurveTo(tx-s*.6,ty-s*1.3,tx,ty-s*.6);x.quadraticCurveTo(tx+s*.7,ty-s*1.3,tx+s*1.3,ty-s*.4);x.quadraticCurveTo(tx+s,ty+s*.8,tx,ty+s*.7);x.quadraticCurveTo(tx-s,ty+s*.8,tx-s*1.3,ty-s*.4);x.fill()}
+     fall(9,function(s){return '<div style="width:'+s+'px;height:'+s*.7+'px;border-radius:100% 0;background:#8e2a32;opacity:.6"></div>'},5,8,16,28);
+     var sw='<path d="M2 6Q18 4 27 12Q31 9 36 11Q44 2 62 1Q48 8 41 16L52 27 36 19Q30 20 26 17Q18 9 2 6Z" fill="#05090d" stroke="#7d9aa6" stroke-width="1.2"/>';
+     cross('0 0 64 28',34,'20%',21,sw,7);cross('0 0 64 28',24,'29%',27,sw,17);
+     hatW('0 0 60 26','left:-6px;top:-10px;width:54px;height:23px','<path d="M4 22Q30-2 56 22" stroke="#566b45" stroke-width="2" fill="none"/>'+[[8,18,-60],[13,13,-20],[18,11,-45],[24,8,5],[30,9,-30],[36,8,25],[42,11,0],[47,13,45],[52,18,60]].map(function(p){return '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="5.5" ry="2" fill="#6f8a63" transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"/>'}).join(''))};
+
+    T.easter.d='Holy Week and Easter (2027: 2 May)';T.easter.bg='linear-gradient(#050714,#141936 60%,#3a2a45)';
+    T.easter.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(9);
+     stars(x,w,h*.6,160,r);ridge(x,w,h,h*.80,34*k,r,'#232443','#10101f');
+     var cx=w*.83,cy=h*.82,s=k*1.25;glow(x,cx,cy-30*s,150*s,'255,190,100',.28);
+     x.fillStyle='#0b0b16';x.fillRect(cx-52*s,cy-40*s,104*s,56*s);x.beginPath();x.arc(cx,cy-52*s,27*s,Math.PI,0);x.fill();x.fillRect(cx-27*s,cy-53*s,54*s,16*s);x.fillRect(cx+52*s,cy-92*s,24*s,108*s);x.beginPath();x.arc(cx+64*s,cy-92*s,12*s,Math.PI,0);x.fill();
+     x.fillRect(cx-1.5,cy-96*s,3,20*s);x.fillRect(cx-7*s,cy-90*s,14*s,3);
+     function arch(px,py,a,b){x.fillStyle='#ffc56a';x.beginPath();x.moveTo(px-a,py+b);x.lineTo(px-a,py);x.arc(px,py,a,Math.PI,0);x.lineTo(px+a,py+b);x.fill()}
+     [-36,-18,18,36].forEach(function(o){arch(cx+o*s,cy-24*s,4*s,12*s)});arch(cx,cy-4*s,9*s,20*s);arch(cx+64*s,cy-76*s,4*s,11*s);
+     ridge(x,w,h,h*.92,13,r,'#141522','#07070d');
+     function candle(px,py,ht){glow(x,px,py-ht-9,48*k,'255,180,80',.42);var g=x.createLinearGradient(px-3,0,px+3,0);g.addColorStop(0,'#c9bda0');g.addColorStop(.5,'#fff6dd');g.addColorStop(1,'#a89c80');x.fillStyle=g;x.fillRect(px-2.5,py-ht,5,ht);var f=x.createRadialGradient(px,py-ht-6,0,px,py-ht-7,9);f.addColorStop(0,'#fff');f.addColorStop(.45,'#ffd35c');f.addColorStop(1,'rgba(255,110,20,0)');x.fillStyle=f;x.beginPath();x.moveTo(px,py-ht-20);x.quadraticCurveTo(px+7,py-ht-5,px,py-ht);x.quadraticCurveTo(px-7,py-ht-5,px,py-ht-20);x.fill()}
+     for(var i=0;i<14;i++)candle(w*(i<7?r(.02,.30):r(.66,.98)),h-r(8,34),r(16,40)*k);
+     function egg(px,py,s,rot){x.save();x.translate(px,py);x.rotate(rot);x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(0,s*1.05,s*.95,s*.2,0,0,6.3);x.fill();var g=x.createRadialGradient(-s*.3,-s*.5,s*.05,0,0,s*1.35);g.addColorStop(0,'#ff8b7a');g.addColorStop(.28,'#c01e26');g.addColorStop(1,'#4d060c');x.fillStyle=g;x.beginPath();x.moveTo(0,-s*1.25);x.bezierCurveTo(s*.62,-s*1.25,s*.95,-s*.3,s*.95,s*.2);x.bezierCurveTo(s*.95,s*.8,s*.5,s*1.1,0,s*1.1);x.bezierCurveTo(-s*.5,s*1.1,-s*.95,s*.8,-s*.95,s*.2);x.bezierCurveTo(-s*.95,-s*.3,-s*.62,-s*1.25,0,-s*1.25);x.fill();x.restore()}
+     egg(w*.10,h-30*k,25*k,-.25);egg(w*.10+44*k,h-24*k,24*k,.35);egg(w*.10+22*k,h-20*k,27*k,.04);
+     hatW('0 0 16 44','left:36px;top:2px;width:14px;height:40px','<circle cx="8" cy="10" r="8" fill="#ffb347" opacity=".25"/><rect x="6" y="18" width="4" height="26" fill="#f3e9cf"/><path d="M8 2Q14 12 8 18Q2 12 8 2Z" fill="#ffd35c"/>')};
+
+    T.halloween.bg='linear-gradient(#0a0616,#24123a 55%,#5a2c3c 88%,#8a4a2c)';
+    T.halloween.f=function(){var C=canvas(),x=C.x,w=C.w,h=C.h,k=C.k,r=seeded(21);
+     stars(x,w,h*.45,80,r);var mx=w*.19,my=h*.22,mr=58*k;glow(x,mx,my,mr*3.2,'255,220,150',.28);var g=x.createRadialGradient(mx-mr*.3,my-mr*.3,mr*.1,mx,my,mr);g.addColorStop(0,'#fff6d8');g.addColorStop(1,'#d9bd7c');x.fillStyle=g;x.beginPath();x.arc(mx,my,mr,0,6.3);x.fill();
+     x.save();x.clip();for(var i=0;i<26;i++){x.fillStyle='rgba(120,90,50,'+r(.06,.18)+')';x.beginPath();x.arc(mx+r(-mr,mr),my+r(-mr,mr),r(3,14)*k,0,6.3);x.fill()}x.restore();
+     ridge(x,w,h,h*.79,40*k,r,'#241530','#100a18');ridge(x,w,h,h*.89,18,r,'#140c1c','#060408');
+     var tips=[];x.strokeStyle='#050307';branch(x,w*.91,h+10,-1.62,150*k,26*k,6,r,tips);
+     for(var f=0;f<4;f++)glow(x,r(0,w),h*r(.84,.93),r(160,300)*k,'170,150,200',.11);
+     grass(x,w,h,r,w*.35,8,28,['#0d0912','#171020']);
+     function pumpkin(px,py,s){glow(x,px,py,s*3.2,'255,140,30',.24);[[-.62,.62],[.62,.62],[-.33,.66],[.33,.66],[0,.62]].forEach(function(l){var g=x.createRadialGradient(px+l[0]*s,py-s*.35,2,px+l[0]*s,py,s*1.1);g.addColorStop(0,'#e98a2b');g.addColorStop(1,'#6b2c08');x.fillStyle=g;x.beginPath();x.ellipse(px+l[0]*s,py,l[1]*s,s*.86,0,0,6.3);x.fill()});
+      x.strokeStyle='#3d4a22';x.lineWidth=s*.16;x.beginPath();x.moveTo(px,py-s*.8);x.quadraticCurveTo(px+s*.05,py-s*1.2,px+s*.3,py-s*1.22);x.stroke();
+      x.shadowColor='#ffb52e';x.shadowBlur=14;x.fillStyle='#ffd45a';[[-.45,1],[.45,-1]].forEach(function(e){x.beginPath();x.moveTo(px+e[0]*s-s*.22,py-s*.12);x.lineTo(px+e[0]*s,py-s*.45);x.lineTo(px+e[0]*s+s*.22,py-s*.12);x.fill()});
+      x.beginPath();x.moveTo(px-s*.68,py+s*.14);[[-.45,.3],[-.3,.2],[-.1,.42],[.05,.28],[.25,.4],[.42,.24],[.68,.14],[.4,.55],[0,.66],[-.4,.55]].forEach(function(p){x.lineTo(px+p[0]*s,py+p[1]*s)});x.fill();x.shadowBlur=0}
+     pumpkin(w*.09,h-38*k,34*k);pumpkin(w*.09+62*k,h-26*k,21*k);pumpkin(w*.81,h-24*k,19*k);
+     var bat='<path d="M0 14Q12 0 27 10Q29 5 31 8L32 4L33 8Q35 5 37 10Q52 0 64 14Q54 11 51 19Q45 13 40 21Q36 17 32 24Q28 17 24 21Q19 13 13 19Q10 11 0 14Z" fill="#08050d"/>';
+     cross('0 0 64 28',52,'17%',19,bat,6);cross('0 0 64 28',34,'25%',24,bat,15);cross('0 0 64 28',24,'12%',31,bat,3);
+     hatW('0 0 60 44','left:-7px;top:-27px;width:56px;height:42px','<ellipse cx="30" cy="36" rx="28" ry="5.5" fill="#221430"/><path d="M15 36Q24 24 28 8Q34 0 46 8Q36 8 36 14Q40 26 46 36Z" fill="#33204a"/><path d="M19 30Q31 34 42 30L45 35Q31 39 16 35Z" fill="#a85a1c"/>')};
+
+
+    window.ggScene=function(n){
+      if(!T[n]||!T[n].f) return null;
+      var keepS=S, keepAV=AV, el=document.createElement('div'); el.className='gg-scene'; el.style.background=T[n].bg;
+      page.parentNode.insertBefore(el,page);
+      S=el; AV=document.createElement('div'); T[n].f(); S=keepS; AV=keepAV;
+      return el;
+    };
+    if(!name || !T[name] || !T[name].f) return;
+    S.dataset.season=name;
+    page.parentNode.insertBefore(S,page);
+    function draw(){
+      S.innerHTML=''; AV.innerHTML='';
+      S.style.background=T[name].bg;
+      T[name].f();
+    }
+    draw();
+    var timer, last=S.clientWidth+'x'+S.clientHeight;
+    window.addEventListener('resize',function(){
+      clearTimeout(timer);
+      timer=setTimeout(function(){ var now=S.clientWidth+'x'+S.clientHeight; if(now!==last){ last=now; draw(); } },300);
+    });
+
+    // Αξεσουάρ στο avatar της οθόνης PIN
+    var row=document.getElementById('pin-user-row'), av=document.getElementById('pin-avatar');
+    if(row && av){
+      row.style.position='relative';
+      row.appendChild(AV);
+      var place=function(){
+        if(!av.offsetWidth) return;
+        AV.style.left=av.offsetLeft+'px'; AV.style.top=av.offsetTop+'px';
+        AV.style.transform='scale('+(av.offsetWidth/46)+')';
+      };
+      if(window.ResizeObserver) new ResizeObserver(place).observe(row);
+      place();
+    }
+  }catch(e){ console.warn('[season]',e); }
+})();
+</script>
 <script>
 var SB_URL='https://rzrxulubttnjtxziodib.supabase.co';
 var SB_KEY='sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';   // δημόσιο κλειδί, το ίδιο με το site
 var ADMIN='9474f255-3aeb-43e1-a90d-9e62fc39010b';
 var SITE='https://gregoresgl-oss.github.io/crypto-portfolio/';
 var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-var tab='users', seq=0;
+var tab='users', seq=0, flt={q:'',f:'all'};
+function kpis(list){var d=document.createElement('div');d.className='kpis';list.forEach(function(k){d.appendChild(card('<div class="sub">'+k[0]+'</div><div class="big '+k[2]+'">'+k[1]+'</div>'));});return d;}
 
 function $(id){return document.getElementById(id);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -93,12 +417,14 @@ function copy(t){navigator.clipboard.writeText(t).then(function(){toast('Αντ�
 function userCard(u){
   var me=u.uid===ADMIN||u.id===ADMIN, left=u._on?Math.ceil((new Date(u.expires_at)-Date.now())/86400000):0;
   var st=u._on?(left<7?badge('ΛΗΓΕΙ ΣΕ '+left+' ΗΜ.','y'):badge('ΕΝΕΡΓΗ','g')):(u.expires_at?badge('ΕΛΗΞΕ','r'):badge('ΧΩΡΙΣ','m'));
+  var pct=u._on?Math.max(3,Math.min(100,left/3.65)):0, hue=0; String(u.name||'?').split('').forEach(function(ch){hue=(hue*31+ch.charCodeAt(0))%360;});
   var info=u._on?'Λήγει '+date(u.expires_at)+' · '+left+' μέρες':(u.expires_at?'Έληξε '+date(u.expires_at):'Δεν είχε ποτέ συνδρομή');
-  var c=card('<div class="row"><b>'+esc(u.name)+(me?' (εσύ)':'')+'</b>'+st+'</div>'
-    +'<div class="sub">'+esc(u.email||'χωρίς email')+(u.last_sign_in?' · σύνδεση '+ago(u.last_sign_in):'')+(u.pin_locked?' · <span class="r">PIN κλειδωμένο</span>':'')+'</div>'
-    +'<div class="sub">'+info+'</div>'
+  var c=card('<div class="uhead"><div class="av" style="--h:'+hue+'">'+esc(String(u.name||'?').slice(0,2).toUpperCase())+'</div>'
+    +'<div class="who"><b>'+esc(u.name)+(me?' <em>εσύ</em>':'')+'</b><div class="sub">'+esc(u.email||'χωρίς email')+'</div></div>'+st+'</div>'
+    +'<div class="meta"><span>'+info+'</span><span>'+(u.last_sign_in?'σύνδεση '+ago(u.last_sign_in):'')+(u.pin_locked?' · <span class="r">PIN κλειδωμένο</span>':'')+'</span></div>'
+    +'<div class="bar'+(u._on&&left<30?' warn':'')+'"><i style="width:'+pct+'%"></i></div>'
     +'<div class="btns"><button data-m="1">+1 μήνας</button><button data-m="3">+3 μήνες</button><button data-m="12">+1 έτος</button>'
-    +(u._on?'<button data-stop class="red">Διακοπή</button>':'')+'<button data-more class="last">Περισσότερα ▾</button></div>'
+    +(u._on?'<button data-stop class="red">Διακοπή</button>':'')+'<button data-more class="last">Άλλα ▾</button></div>'
     +'<div data-box hidden><div class="btns">'
     +(u.has_login?'<button data-email>Αλλαγή email</button><button data-pass>Email για νέο κωδικό</button>':'')
     +(u.pin_set?'<button data-pin>Reset PIN</button>':'')+(u.pin_locked?'<button data-unlock>Ξεκλείδωμα PIN</button>':'')
@@ -144,10 +470,26 @@ function userCard(u){
 var VIEWS={
   users:function(){
     return rpc('gg_admin_users').then(function(rows){
-      var f=document.createDocumentFragment(), act=0;
-      rows.forEach(function(u){u._on=!!(u.expires_at&&new Date(u.expires_at)>new Date());if(u._on)act++;});
-      f.appendChild(label(act+' ενεργοί από '+rows.length+' χρήστες'));
-      rows.forEach(function(u){f.appendChild(userCard(u));});
+      var f=document.createDocumentFragment(), act=0, soon=0, locked=0;
+      rows.forEach(function(u){u._on=!!(u.expires_at&&new Date(u.expires_at)>new Date());if(u._on){act++;if(new Date(u.expires_at)-Date.now()<30*86400000)soon++;}if(u.pin_locked)locked++;});
+      f.appendChild(kpis([['Χρήστες',rows.length,''],['Ενεργοί',act,'g'],['Λήγουν σε 30 μέρες',soon,soon?'y':''],['Κλειδωμένο PIN',locked,locked?'r':'']]));
+      var tools=document.createElement('div');tools.className='tools';
+      tools.innerHTML='<input type="search" placeholder="Αναζήτηση με όνομα ή email" value="'+esc(flt.q)+'"><div class="chips">'
+        +[['all','Όλοι'],['on','Ενεργοί'],['off','Χωρίς συνδρομή'],['lock','Κλειδωμένοι']].map(function(x){return '<button type="button" data-f="'+x[0]+'"'+(flt.f===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';
+      f.appendChild(tools);
+      var grid=document.createElement('div');grid.className='grid';f.appendChild(grid);
+      var cards=rows.map(function(u){var c=userCard(u);grid.appendChild(c);return [u,c];});
+      var none=card('<div class="sub" style="margin:0">Κανένας χρήστης με αυτό το φίλτρο.</div>');f.appendChild(none);
+      function apply(){
+        var q=flt.q.trim().toLowerCase(), n=0;
+        cards.forEach(function(p){var u=p[0];
+          var ok=(!q||(String(u.name)+' '+String(u.email||'')).toLowerCase().indexOf(q)>=0)&&(flt.f==='all'||(flt.f==='on'&&u._on)||(flt.f==='off'&&!u._on)||(flt.f==='lock'&&u.pin_locked));
+          p[1].hidden=!ok;if(ok)n++;});
+        none.hidden=n>0;
+      }
+      tools.querySelector('input').oninput=function(e){flt.q=e.target.value;apply();};
+      on(tools,'[data-f]',function(b){flt.f=b.dataset.f;tools.querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});apply();});
+      apply();
       return f;
     });
   },
@@ -166,6 +508,7 @@ var VIEWS={
       });
       f.appendChild(form);
       f.appendChild(label('Κωδικοί ('+rows.length+')'));
+      var grid=document.createElement('div');grid.className='grid';
       rows.forEach(function(i){
         var expired=i.expires_at&&new Date(i.expires_at)<new Date(), used=i.uses_count>=i.uses_max;
         var st=!i.active?badge('ΚΛΕΙΣΤΗ','m'):expired?badge('ΕΛΗΞΕ','r'):used?badge('ΧΡΗΣΙΜΟΠΟΙΗΘΗΚΕ','m'):badge('ΕΝΕΡΓΗ','g');
@@ -175,10 +518,98 @@ var VIEWS={
         on(c,'[data-copy]',function(){copy('Πρόσκληση για το GGWALL:\n1. Άνοιξε '+SITE+'login.html\n2. Πάτα "I have an invitation code"\n3. Βάλε τον κωδικό: '+i.code);});
         on(c,'[data-tog]',function(b){run(b,rpc('admin_invite_set',{p_code:i.code,p_active:!i.active}),'Έγινε');});
         on(c,'[data-del]',function(b){if(confirm('Διαγραφή του '+i.code+';'))run(b,rpc('admin_invite_delete',{p_code:i.code}),'Διαγράφηκε');});
-        f.appendChild(c);
+        grid.appendChild(c);
       });
+      f.appendChild(grid);
       var n=card('<div class="sub" style="margin:0">Ο νέος χρήστης, αφού γραφτεί, θέλει και συνδρομή από την καρτέλα «Χρήστες».</div>');
       f.appendChild(n);
+      return f;
+    });
+  },
+
+  radar:function(){
+    return rpc('gg_admin_tokens').then(function(rows){
+      var f=document.createDocumentFragment(), week=Date.now()-7*86400000;
+      var hid=rows.filter(function(t){return t.blocked;}).length;
+      f.appendChild(kpis([['Coins που βρέθηκαν',rows.length,''],['Νέα 7 ημερών',rows.filter(function(t){return new Date(t.first_seen)>week;}).length,'g'],['Ύποπτα',rows.filter(function(t){return t.is_spam&&!t.blocked;}).length,'y'],['Κρυμμένα',hid,hid?'r':'']]));
+      var tools=document.createElement('div');tools.className='tools';
+      tools.innerHTML='<input type="search" placeholder="Αναζήτηση coin ή χρήστη"><div class="chips">'+[['all','Όλα'],['sus','Ύποπτα'],['hid','Κρυμμένα']].map(function(x,i){return '<button type="button" data-f="'+x[0]+'"'+(i?'':' class="on"')+'>'+x[1]+'</button>';}).join('')+'</div>';
+      f.appendChild(tools);
+      var grid=document.createElement('div');grid.className='grid';f.appendChild(grid);
+      var q='', flt2='all';
+      var cards=rows.map(function(t){
+        var name=t.symbol||t.base_denom||t.denom, short=String(name).length>18?String(name).slice(0,16)+'…':name;
+        var st=t.blocked?badge('ΚΡΥΜΜΕΝΟ','r'):t.is_spam?badge('ΥΠΟΠΤΟ','y'):badge('ΟΡΑΤΟ','g');
+        var c=card('<div class="uhead"><div class="av" style="--h:'+(String(name).charCodeAt(0)*47%360)+'">'+esc(String(name).slice(0,3).toUpperCase())+'</div><div class="who"><b>'+esc(short)+'</b><div class="sub">'+esc(t.chain_id)+(t.name?' · '+esc(t.name):'')+'</div></div>'+st+'</div>'
+          +'<div class="meta"><span>'+esc(t.who||'')+'</span><span>'+(t.value_eur>0?'≈ '+Number(t.value_eur).toFixed(2)+' € · ':'')+(t.first_seen?ago(t.first_seen):'')+'</span></div>'
+          +'<div class="btns"><button type="button" data-cp>Αντιγραφή denom</button><button type="button" data-sp class="last'+(t.blocked?'':' red')+'">'+(t.blocked?'Επαναφορά':'Spam · κρύψε το')+'</button></div>');
+        var img=t.logo_url&&/^https:\/\//.test(t.logo_url);
+        if(img){var a=c.querySelector('.av'), im=new Image();im.alt='';im.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';im.onload=function(){a.textContent='';a.appendChild(im);};im.src=t.logo_url;}
+        on(c,'[data-cp]',function(){copy(t.denom);});
+        on(c,'[data-sp]',function(b){if(t.blocked||confirm('Να κρυφτεί το '+short+' από όλους;'))run(b,rpc('gg_admin_token_spam',{p_chain:t.chain_id,p_denom:t.denom,p_spam:!t.blocked}),t.blocked?'Εμφανίζεται ξανά':'Κρύφτηκε');});
+        grid.appendChild(c);return [t,c,(name+' '+(t.name||'')+' '+t.chain_id+' '+(t.who||'')).toLowerCase()];
+      });
+      var none=card('<div class="sub" style="margin:0">Δεν υπάρχει κάτι εδώ.</div>');f.appendChild(none);
+      function apply(){var n=0;cards.forEach(function(p){var t=p[0],ok=(!q||p[2].indexOf(q)>=0)&&(flt2==='all'||(flt2==='sus'&&t.is_spam&&!t.blocked)||(flt2==='hid'&&t.blocked));p[1].hidden=!ok;if(ok)n++;});none.hidden=n>0;}
+      tools.querySelector('input').oninput=function(e){q=e.target.value.trim().toLowerCase();apply();};
+      on(tools,'[data-f]',function(b){flt2=b.dataset.f;tools.querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});apply();});
+      apply();
+      return f;
+    });
+  },
+
+  notif:function(){
+    return rpc('gg_admin_notifications').then(function(d){
+      var f=document.createDocumentFragment(), rows=d.rows||[];
+      f.appendChild(kpis([['Ειδοποιήσεις (30 μέρες)',d.total,''],['Email που στάλθηκαν',d.email,'g'],['Push που στάλθηκαν',d.push,'g'],['Απέτυχαν',d.failed,d.failed?'r':'']]));
+      var t=card('<div class="row"><div><b>Δοκιμαστική ειδοποίηση</b><div class="sub">Στέλνει ένα push και ένα email μόνο σε σένα.</div></div><button type="button" class="gold" data-test style="padding:11px 22px">Στείλε δοκιμή</button></div><div class="sub" data-out></div>');
+      on(t,'[data-test]',function(b){
+        var out=t.querySelector('[data-out]');b.disabled=true;out.className='sub';out.textContent='Στέλνεται…';
+        sb.functions.invoke('gg-admin',{body:{action:'test'}}).then(function(r){
+          if(r.error)return (r.error.context&&r.error.context.json?r.error.context.json():Promise.resolve({})).then(function(j){throw new Error(j.error||r.error.message);});
+          var x=r.data||{}, p=x.push||{}, m=x.email||{};
+          out.className='sub '+(p.sent||m.sent?'g':'y');
+          out.textContent='Push: '+(p.sent||0)+' στάλθηκαν'+(p.total===0?' (δεν έχεις ενεργοποιήσει push σε συσκευή)':'')+' · Email: '+(m.sent?'στάλθηκε':'δεν στάλθηκε'+(m.error?' ('+m.error+')':''));
+        }).catch(function(e){out.className='sub r';out.textContent='Δεν έγινε: '+e.message;}).then(function(){b.disabled=false;});
+      });
+      f.appendChild(t);
+      f.appendChild(card('<div class="sub" style="margin:0">⏳ Υπενθύμιση λήξης: κάθε πρωί στέλνεται αυτόματα email και push σε όποιον η συνδρομή λήγει μέσα σε 7 μέρες (μία φορά).</div>'));
+      f.appendChild(label('Τελευταίες αποστολές'));
+      var NAMES={price_alert:'Τιμή',new_token:'Νέο coin',validator_jailed:'Validator jailed',validator_unjailed:'Validator unjailed',unbonding_started:'Unbonding ξεκίνησε',unbonding_completed:'Unbonding τελείωσε',unbonding_cancelled:'Unbonding ακυρώθηκε',sub_expiring:'Λήξη συνδρομής',test:'Δοκιμή'};
+      var grid=document.createElement('div');grid.className='grid';
+      rows.forEach(function(r){
+        var err=r.error_msg||r.email_error;
+        grid.appendChild(card('<div class="row"><b>'+esc(NAMES[r.trigger]||r.trigger||'—')+' · '+esc(r.who)+'</b>'+(r.success?badge('OK','g'):badge('ΑΠΕΤΥΧΕ','r'))+'</div>'
+          +'<div class="sub">'+(r.at?time(r.at):'')+' · push '+esc(r.push||0)+' · email '+esc(r.email||0)+'</div>'
+          +(r.message?'<div class="sub">'+esc(r.message)+'</div>':'')+(err?'<div class="sub y">'+esc(err)+'</div>':'')));
+      });
+      f.appendChild(rows.length?grid:card('<div class="sub" style="margin:0">Καμία αποστολή τις τελευταίες 30 μέρες.</div>'));
+      return f;
+    });
+  },
+
+  ann:function(){
+    return rpc('gg_announcement').then(function(a){
+      var f=document.createDocumentFragment();
+      if(a){
+        var cur=card('<div class="row"><b>Τώρα στο site</b>'+badge('ΕΝΕΡΓΗ','g')+'</div><div class="sub">'+(a.expires_at?'μέχρι '+time(a.expires_at):'χωρίς λήξη')+'</div><div class="btns"><button type="button" class="red" data-off>Κατέβασέ την</button></div>');
+        on(cur,'[data-off]',function(b){run(b,rpc('gg_admin_announce_off'),'Η ανακοίνωση κατέβηκε');});
+        f.appendChild(cur);
+      }
+      var c=card('<b>'+(a?'Νέα / αλλαγή':'Νέα ανακοίνωση')+'</b><label>Μήνυμα στα Ελληνικά<textarea id="ae" rows="3" maxlength="300"></textarea></label>'
+        +'<label>Στα Αγγλικά (προαιρετικό, για όσους έχουν το site στα αγγλικά)<textarea id="an" rows="3" maxlength="300"></textarea></label>'
+        +'<label>Για πόσες μέρες<select id="ad"><option value="1">1 μέρα</option><option value="3">3 μέρες</option><option value="7" selected>7 μέρες</option><option value="30">30 μέρες</option><option value="0">Μέχρι να την κατεβάσω</option></select></label>'
+        +'<div class="label">Έτσι θα φαίνεται</div><div class="annpv"><span>📢</span><div><small>ΑΝΑΚΟΙΝΩΣΗ</small><p data-pv></p></div><i>×</i></div>'
+        +'<button type="button" class="gold" data-pub style="width:100%;margin-top:14px">Δημοσίευση σε όλους</button>');
+      var el=c.querySelector('#ae'), en=c.querySelector('#an'), pv=c.querySelector('[data-pv]');
+      function draw(){pv.textContent=el.value.trim()||'Το μήνυμά σου…';}
+      if(a){el.value=a.msg_el;en.value=a.msg_en||'';}
+      el.oninput=draw;draw();
+      on(c,'[data-pub]',function(b){
+        if(!el.value.trim()){toast('Γράψε πρώτα το μήνυμα');return;}
+        if(confirm('Να εμφανιστεί σε όλα τα μέλη;'))run(b,rpc('gg_admin_announce',{p_el:el.value.trim(),p_en:en.value.trim(),p_days:+c.querySelector('#ad').value}),'Δημοσιεύτηκε');
+      });
+      f.appendChild(c);
       return f;
     });
   },
@@ -188,7 +619,7 @@ var VIEWS={
       var f=document.createDocumentFragment(), crons=h.crons||[];
       var mb=h.db_bytes/1048576, stale=!h.last_price||(Date.now()-new Date(h.last_price))>30*60000;
       var bad=crons.filter(function(c){return c.active&&(c.status==='failed'||c.fails>0);}).length;
-      var g=document.createElement('div');g.className='three';
+      var g=document.createElement('div');g.className='three';var jobs=document.createElement('div');jobs.className='grid';
       g.appendChild(card('<div class="sub">Τελευταία τιμή</div><div class="big '+(stale?'r':'g')+'">'+(h.last_price?ago(h.last_price):'—')+'</div>'));
       g.appendChild(card('<div class="sub">Βάση (όριο 500 MB)</div><div class="big '+(mb>400?'r':'')+'">'+mb.toFixed(0)+' MB</div><div class="bar"><i style="width:'+Math.min(100,mb/5)+'%"></i></div>'));
       g.appendChild(card('<div class="sub">Αυτόματες εργασίες</div><div class="big '+(bad?'r':'g')+'">'+(bad?bad+' με σφάλμα':'όλα καλά')+'</div>'));
@@ -196,8 +627,9 @@ var VIEWS={
       f.appendChild(label('Αυτόματες εργασίες · σφάλματα 24ώρου'));
       crons.forEach(function(c){
         var st=!c.active?badge('ΑΝΕΝΕΡΓΗ','m'):c.status==='failed'?badge('ΑΠΕΤΥΧΕ','r'):c.fails>0?badge(c.fails+' ΣΦΑΛΜ.','y'):c.status?badge('OK','g'):badge('ΔΕΝ ΕΤΡΕΞΕ','m');
-        f.appendChild(card('<div class="row"><b>'+esc(c.name||'(χωρίς όνομα)')+'</b>'+st+'</div><div class="sub">'+esc(c.schedule)+(c.last_run?' · τελευταία '+time(c.last_run):'')+'</div>'));
+        jobs.appendChild(card('<div class="row"><b>'+esc(c.name||'(χωρίς όνομα)')+'</b>'+st+'</div><div class="sub">'+esc(c.schedule)+(c.last_run?' · τελευταία '+time(c.last_run):'')+'</div>'));
       });
+      f.appendChild(jobs);
       var note=card('<div class="sub" style="margin:0">Το OK σημαίνει ότι η βάση έστειλε την εντολή. Αν μια function αποτύχει μετά, φαίνεται στα Logs του Supabase.</div>');
       f.appendChild(note);
       return f;
@@ -223,8 +655,10 @@ var VIEWS={
   }
 };
 
+var TITLES={radar:['Νέα coins','Τι βρήκε το radar στα πορτοφόλια'],notif:['Ειδοποιήσεις','Email και push που στάλθηκαν'],ann:['Ανακοίνωση','Μήνυμα που βλέπουν όλα τα μέλη στο site'],users:['Χρήστες','Συνδρομές, PIN και λογαριασμοί'],inv:['Προσκλήσεις','Κωδικοί για νέους χρήστες'],health:['Υγεία','Τιμές, βάση και αυτόματες εργασίες'],maint:['Συντήρηση','Άνοιγμα και κλείσιμο του site']};
 function show(t){
   tab=t; var my=++seq, view=$('view');
+  $('title').textContent=TITLES[t][0]; $('subtitle').textContent=TITLES[t][1];
   document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
   view.innerHTML='<div class="sub">Φόρτωση…</div>';
   VIEWS[t]().then(function(node){if(my!==seq)return;view.innerHTML='';view.appendChild(node);})
@@ -233,7 +667,7 @@ function show(t){
 
 function screen(session){
   var ok=!!session&&session.user.id===ADMIN;
-  $('app').hidden=!ok; $('login').hidden=ok; $('out').hidden=!session;
+  $('app').hidden=!ok; $('login').hidden=ok; $('out').hidden=!session; document.body.classList.toggle('in',ok);
   $('lerr').textContent=session&&!ok?'Αυτός ο λογαριασμός δεν είναι διαχειριστής.':'';
   if(ok)show(tab); else $('view').innerHTML='';
 }
@@ -248,6 +682,7 @@ $('login').onsubmit=function(e){
 };
 // η αποσύνδεση εδώ αφορά μόνο αυτή τη συσκευή (είναι η ίδια σύνδεση με το site)
 $('out').onclick=function(e){e.preventDefault();sb.auth.signOut({scope:'local'}).then(function(){screen(null);});};
+if(TITLES[location.hash.slice(1)])tab=location.hash.slice(1);
 sb.auth.getSession().then(function(r){screen(r.data.session);});
 </script>
 </body>

@@ -3941,7 +3941,8 @@ async function _loadDiscoveredTokens(userId){
     });
     if(!r.ok)return;
     var rows=await r.json();
-    if(!rows||!rows.length)return;
+    rows=(rows||[]).filter(function(t){return !t.admin_hidden;}); // κρυμμένα από τον admin (spam)
+    if(!rows.length)return;
     _discoveredTokens=rows;
     // Group by cg_id for userdata (sum amounts)
     var cgTotals={};
@@ -5488,6 +5489,51 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   addEventListener('resize',paint);
   addEventListener('storage',function(e){if(e.key==='ggwall_deco_v2')paint()});
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',paint); else paint();
+})();
+</script>
+<style id="gg-ann-css">
+#gg-ann{position:relative;display:flex;gap:14px;align-items:flex-start;margin:0 0 14px;padding:14px 44px 14px 16px;border-radius:14px;border:1px solid var(--border);border-left:3px solid var(--gold);background:linear-gradient(100deg,var(--gold-soft),transparent 70%),var(--surface);color:var(--text);animation:ggAnnIn .45s ease both}
+@keyframes ggAnnIn{from{opacity:0;transform:translateY(-8px)}}
+#gg-ann .ic{font-size:22px;line-height:1.2}
+#gg-ann .lb{font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+#gg-ann .tx{font-size:14px;line-height:1.55;margin-top:3px;white-space:pre-line;overflow-wrap:anywhere}
+#gg-ann .ad{margin-top:8px;font-size:11px;color:var(--gold);opacity:.85}
+#gg-ann .ad a{color:inherit;font-weight:700;margin-left:8px}
+#gg-ann button{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--text);opacity:.55;font-size:18px;cursor:pointer}
+#gg-ann button:hover{opacity:1;background:var(--gold-soft)}
+</style>
+<script id="gg-ann-js">
+(function(){
+  var ADMIN="9474f255-3aeb-43e1-a90d-9e62fc39010b";
+  function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function isAdmin(){
+    try{var t=JSON.parse(get("sb-rzrxulubttnjtxziodib-auth-token")||"null");if(t&&t.user&&t.user.id===ADMIN)return true;}catch(e){}
+    try{var u=JSON.parse(sessionStorage.getItem("active_user")||"null");return !!u&&(u.id===ADMIN||u.auth_id===ADMIN);}catch(e){return false;}
+  }
+  function draw(a){
+    var old=document.getElementById("gg-ann"); if(old)old.remove();
+    var main=document.getElementById("main-col");
+    if(!a||!main||get("gg_ann_closed")===String(a.id))return;
+    var el=get("gg-lang")==="el";
+    var box=document.createElement("div");box.id="gg-ann";box.setAttribute("role","status");
+    box.innerHTML='<span class="ic">📢</span><div><div class="lb"></div><div class="tx"></div></div><button type="button">×</button>';
+    var d=new Date(a.created_at).toLocaleDateString(el?"el-GR":"en-GB",{day:"numeric",month:"long"});
+    box.querySelector(".lb").textContent=(el?"ΑΝΑΚΟΙΝΩΣΗ":"ANNOUNCEMENT")+" · "+d;
+    box.querySelector(".tx").textContent=el?a.msg_el:(a.msg_en||a.msg_el);
+    var b=box.querySelector("button");b.title=el?"Κλείσιμο":"Close";
+    b.onclick=function(){try{localStorage.setItem("gg_ann_closed",String(a.id));}catch(e){}box.remove();};
+    if(isAdmin()){
+      var ad=document.createElement("div");ad.className="ad";
+      ad.innerHTML=(el?"Τη βλέπουν όλα τα μέλη":"All members see this")+'<a href="admin.html#ann">✎ '+(el?"Αλλαγή":"Edit")+'</a>';
+      box.children[1].appendChild(ad);
+    }
+    main.insertBefore(box,main.firstChild);
+  }
+  function load(){
+    fetch(_SB_URL+"/rest/v1/rpc/gg_announcement",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},_SB_H),body:"{}",signal:AbortSignal.timeout(6000)})
+      .then(function(r){return r.ok?r.json():null;}).then(draw).catch(function(){});
+  }
+  load(); setInterval(load,300000);
 })();
 </script>
 </body>
