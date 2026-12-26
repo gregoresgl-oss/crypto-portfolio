@@ -182,6 +182,7 @@
     };
     if(go&&location.hash==='#cardano')window.addEventListener('load',function(){setTimeout(function(){window.navTo('cardano');},900);});
     var st=document.createElement('style');st.textContent='#pwa-banner{display:none!important}#gg-demo{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:99999;display:flex;gap:12px;align-items:center;white-space:nowrap;background:#1b1708ee;border:1px solid #f5c24a88;color:#f5ecd0;border-radius:30px;padding:7px 8px 7px 16px;font:600 12px sans-serif}#gg-demo a{background:#f5c24a;color:#0b0d12;border-radius:20px;padding:5px 12px;text-decoration:none}@media(max-width:860px){#gg-demo{bottom:74px;font-size:11px}}';
+    st.textContent+='.nav-item.gg-off,.bnav-item.gg-off{position:relative}.nav-item.gg-off::after,.bnav-item.gg-off::after{content:""!important;display:block!important;width:13px;height:13px;flex:none;background:#ff5f6d!important;opacity:1!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%2711%27%20width%3D%2714%27%20height%3D%2710%27%20rx%3D%272%27%20fill%3D%27black%27/%3E%3Cpath%20d%3D%27M8%2011V7a4%204%200%20018%200v4%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%2711%27%20width%3D%2714%27%20height%3D%2710%27%20rx%3D%272%27%20fill%3D%27black%27/%3E%3Cpath%20d%3D%27M8%2011V7a4%204%200%20018%200v4%27/%3E%3C/svg%3E") center/contain no-repeat}.nav-item.gg-off::after{margin-left:auto;position:static!important}.bnav-item.gg-off::after{position:absolute!important;top:4px;right:4px;width:10px;height:10px}@media(max-width:1023px) and (min-width:768px){.nav-item.gg-off::after{position:absolute!important;top:3px;right:3px;width:10px;height:10px;margin:0}}';
     st.textContent+='.nav-item.gg-off,.nav-item.gg-off svg,.bnav-item.gg-off,.bnav-item.gg-off svg{color:rgba(255,128,136,.66)!important;opacity:1!important}.nav-item.gg-on,.bnav-item.gg-on{color:#fcd87a!important;font-weight:700!important}.nav-item.gg-on svg,.bnav-item.gg-on svg{color:#fcd87a!important;opacity:1!important}.nav-item.gg-on.active,.bnav-item.gg-on.active{font-weight:800!important;animation:ggnav 2.4s ease-in-out infinite}.nav-item.gg-on.active svg{stroke-width:2.6}@keyframes ggnav{0%,100%{box-shadow:0 0 0 1px rgba(245,194,74,.35),0 0 4px rgba(245,194,74,.10)}50%{box-shadow:0 0 0 1px rgba(245,194,74,.85),0 0 16px rgba(245,194,74,.40)}}[data-theme="light"] .nav-item.gg-off,[data-theme="light"] .nav-item.gg-off svg,[data-theme="light"] .bnav-item.gg-off,[data-theme="light"] .bnav-item.gg-off svg{color:#a8545c!important}[data-theme="light"] .nav-item.gg-on,[data-theme="light"] .nav-item.gg-on svg,[data-theme="light"] .bnav-item.gg-on,[data-theme="light"] .bnav-item.gg-on svg{color:#7a591b!important}@media(prefers-reduced-motion:reduce){.nav-item.gg-on.active,.bnav-item.gg-on.active{animation:none;box-shadow:0 0 0 1px rgba(245,194,74,.7)}}';
     document.querySelectorAll('.nav-item,.bnav-item').forEach(function(e){
       var k=(e.id||'')+' '+(e.getAttribute('href')||'')+' '+(e.getAttribute('onclick')||'');
@@ -1453,6 +1454,22 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 @keyframes rdxping{0%{box-shadow:0 0 0 0 rgba(94,242,255,.75),0 0 0 0 rgba(139,92,246,.5)}70%{box-shadow:0 0 0 8px rgba(94,242,255,0),0 0 0 14px rgba(139,92,246,0)}100%{box-shadow:0 0 0 0 rgba(94,242,255,0),0 0 0 0 rgba(139,92,246,0)}}
 @media(max-width:1023px) and (min-width:768px){#nav-radar .rdx-badge{position:absolute;top:0;right:0;font-size:8px;padding:1px 4px}}
 @media(prefers-reduced-motion:reduce){.rdx-badge,#nav-radar.rdx-new::before,#nav-radar.rdx-new .nav-svg,#bn-radar.rdx-new .bnav-svg{animation:none}}
+/* Coin Radar: δύο στήλες σε φαρδιά οθόνη, πιο ευανάγνωστα γράμματα και φίλτρα */
+#rdr{container-type:inline-size}
+@container (min-width:1150px){
+  .rd-card.rd-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-content:start}
+  .rd-list>.rd-t,.rd-list>.rd-empty{grid-column:1/-1}
+  .rd-list .rd-r{grid-template-columns:42px minmax(0,1fr) minmax(80px,auto) minmax(95px,auto)}
+}
+.rd-s{font-size:12.5px;color:color-mix(in srgb,var(--text,#e8e6f0) 68%,transparent)}
+.rd-v div{font-size:11.5px;color:color-mix(in srgb,var(--text,#e8e6f0) 66%,transparent)}
+.rd-t{font-size:11px;color:color-mix(in srgb,var(--text,#e8e6f0) 66%,transparent)}
+.rd-n{font-size:14px}
+.rd-r.spam{opacity:.94}
+.rd-tabs{flex-wrap:wrap}
+.rd-tabs button{font-size:12px;border-color:color-mix(in srgb,var(--text,#e8e6f0) 28%,transparent);background:color-mix(in srgb,var(--text,#e8e6f0) 6%,transparent);color:color-mix(in srgb,var(--text,#e8e6f0) 82%,transparent)}
+.rd-tabs button:hover{border-color:#f5c24a}
+.rd-tabs button.on{background:#f5c24a;border-color:#f5c24a;color:#171008}
 </style>
 <style id="gg-foot-css">
 #gg-foot{margin-top:auto;flex-shrink:0;position:relative;height:84px;border:1px solid var(--border);border-radius:14px;overflow:hidden;font:500 11px "JetBrains Mono",monospace;color:var(--muted);}
@@ -1597,7 +1614,7 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
   <button id="tb-ver" onclick="_openVersionModal()" type="button" aria-label="Version & Changelog"
     style="display:inline-flex;align-items:center;gap:6px;margin-left:2px;padding:3px 4px 3px 8px;background:transparent;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:opacity .15s;"
     onmouseenter="this.style.opacity='.75';" onmouseleave="this.style.opacity='1';">
-    <span id="tb-ver-num" style="font-size:10px;color:var(--gold);opacity:.65;letter-spacing:.04em;">V1.0</span>
+    <span id="tb-ver-num" style="font-size:10px;color:var(--gold);opacity:.65;letter-spacing:.04em;">v3.0</span>
     <span id="tb-ver-tag" style="font-size:8px;font-weight:700;letter-spacing:.08em;padding:1px 5px 1px 5px;border-radius:3px;background:rgba(125,214,125,.10);color:#7dd67d;border:1px solid rgba(125,214,125,.22);">DEMO</span>
   </button>
   <div class="topbar-spacer"></div>
@@ -1951,7 +1968,7 @@ html:not([data-theme="light"]) #gg-side svg{-webkit-mask-image:linear-gradient(t
 
 <script>
 "use strict";
-const _VER     = "V1.0";
+const _VER     = "v3.0";
 
 function _showLoader(){
   var v=document.getElementById("gg-loader-ver");
@@ -2630,7 +2647,7 @@ function _renderRadar(main,right){
     .filter(function(x){return (_rdrF==='all'||_rdrF===x[0])&&G[x[0]].length;})
     .map(function(x){return '<div class="rd-t">'+x[1]+'</div>'+G[x[0]].map(_rdrRow).join('');}).join('');
   if(!body)body='<div class="rd-empty">'+(!all?(_rdr.err?_rdrL('Could not load. Try again in a moment.','Δεν φορτώθηκε. Δοκίμασε σε λίγο.'):_rdrL('Scanning…','Σάρωση…')):_rdrL('Nothing here yet.','Δεν υπάρχει κάτι εδώ ακόμα.'))+'</div>';
-  h+='<div class="rd-card">'+body+'</div>';
+  h+='<div class="rd-card rd-list">'+body+'</div>';
   if(all&&_nav==='radar'){_rdrSeen();_rdrBadge();}
   var side=_rdrSide(list);
   if(right)right.innerHTML=side;
