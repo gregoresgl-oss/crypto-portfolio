@@ -821,7 +821,7 @@ body::before {
   </div>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script id="gg-session">
 /* Πριν από κάθε αίτημα στη βάση: αν η σύνδεση έχει λήξει, ανανέωσέ την. */
 (function(){
@@ -1360,32 +1360,25 @@ async function load () {
   try {
     let releasesData, proposalsData;
     
-    if (SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== 'PASTE_HERE') {
-      /* Fetch releases + proposals in parallel for fastest first paint.
-         Use JWT-authenticated headers (not just anon) so RLS-protected
-         tables remain accessible if they get tightened later. */
-      const headers = getAuthHeaders();
-      const [resR, resP] = await Promise.all([
-        fetch(SUPABASE_URL + QUERY, { headers }),
-        fetch(SUPABASE_URL + PROPOSALS_QUERY, { headers })
-      ]);
-      
-      if (!resR.ok) throw new Error('Releases HTTP ' + resR.status);
-      releasesData = await resR.json();
-      
-      /* Proposals endpoint may fail independently — don't kill the page */
-      if (resP.ok) {
-        proposalsData = await resP.json();
-        console.log('[GGWALL/news] proposals loaded:', proposalsData.length);
-      } else {
-        const errBody = await resP.text().catch(() => '');
-        console.warn('[GGWALL/news] proposals fetch failed:', resP.status, errBody.slice(0, 300));
-        proposalsData = [];
-      }
+    /* Fetch releases + proposals in parallel for fastest first paint.
+       Use JWT-authenticated headers (not just anon) so RLS-protected
+       tables remain accessible if they get tightened later. */
+    const headers = getAuthHeaders();
+    const [resR, resP] = await Promise.all([
+      fetch(SUPABASE_URL + QUERY, { headers }),
+      fetch(SUPABASE_URL + PROPOSALS_QUERY, { headers })
+    ]);
+    
+    if (!resR.ok) throw new Error('Releases HTTP ' + resR.status);
+    releasesData = await resR.json();
+    
+    /* Proposals endpoint may fail independently — don't kill the page */
+    if (resP.ok) {
+      proposalsData = await resP.json();
+      console.log('[GGWALL/news] proposals loaded:', proposalsData.length);
     } else {
-      /* Demo data so the page renders before the key is pasted. */
-      await new Promise(r => setTimeout(r, 650));
-      releasesData = DEMO;
+      const errBody = await resP.text().catch(() => '');
+      console.warn('[GGWALL/news] proposals fetch failed:', resP.status, errBody.slice(0, 300));
       proposalsData = [];
     }
     
@@ -1469,42 +1462,11 @@ async function load () {
   });
 })();
 
-/* ── Demo dataset (Greek summaries, Cosmos Hub releases) ─────────── */
-const DEMO = [
-  {
-    id: 1, chain_id: 'cosmoshub', title: 'v27.3.0',
-    source_url: 'https://github.com/cosmos/gaia/releases',
-    ai_summary_el: 'Η συγκεκριμένη αναβάθμιση επικεντρώνεται στη βελτίωση της απόδοσης του δικτύου και στη μείωση του χρόνου επιβεβαίωσης των συναλλαγών. Εισάγει νέους μηχανισμούς διαχείρισης μνήμης για τους validators και βελτιστοποιεί το IBC relayer. Συνιστάται η άμεση ενημέρωση όλων των κόμβων πριν το ύψος μπλοκ της αναβάθμισης για την αποφυγή downtime.',
-    ai_importance: 5, ai_category: 'major_upgrade', ai_breaking_changes: true,
-    published_at: new Date(Date.now() - 5*3600000).toISOString(), ai_model: 'gemini'
-  },
-  {
-    id: 2, chain_id: 'cosmoshub', title: 'v27.2.1',
-    source_url: 'https://github.com/cosmos/gaia/releases',
-    ai_summary_el: 'Διόρθωση κρίσιμου ζητήματος ασφαλείας που αφορούσε την επικύρωση υπογραφών στο module του staking. Δεν απαιτούνται αλλαγές από τους χρήστες, αλλά οι operators πρέπει να αναβαθμίσουν.',
-    ai_importance: 4, ai_category: 'security', ai_breaking_changes: false,
-    published_at: new Date(Date.now() - 28*3600000).toISOString(), ai_model: 'gemini'
-  },
-  {
-    id: 3, chain_id: 'cosmoshub', title: 'v27.2.0',
-    source_url: 'https://github.com/cosmos/gaia/releases',
-    ai_summary_el: 'Προσθήκη νέου χαρακτηριστικού για liquid staking με βελτιωμένα όρια ασφαλείας και νέα παράμετρο governance για τον έλεγχο του ποσοστού.',
-    ai_importance: 3, ai_category: 'feature', ai_breaking_changes: false,
-    published_at: new Date(Date.now() - 3*86400000).toISOString(), ai_model: 'gemini'
-  },
-  {
-    id: 4, chain_id: 'cosmoshub', title: 'v27.1.4',
-    source_url: 'https://github.com/cosmos/gaia/releases',
-    ai_summary_el: 'Μικρές διορθώσεις σφαλμάτων στο CLI και βελτιώσεις στα μηνύματα καταγραφής. Καμία αλλαγή στη συμπεριφορά του δικτύου.',
-    ai_importance: 1, ai_category: 'patch', ai_breaking_changes: false,
-    published_at: new Date(Date.now() - 9*86400000).toISOString(), ai_model: 'gemini'
-  }
-];
 
 /* ── Go ──────────────────────────────────────────────────────────── */
 load();
 </script>
-<script src="gg-sub.js?v=1"></script>
+<script src="gg-sub.js?v=2"></script>
 <script src="gg-foot.js?v=2"></script>
 </body>
 </html>
