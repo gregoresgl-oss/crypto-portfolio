@@ -4259,7 +4259,7 @@ body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) 
   var PW=['Your email','Link in your inbox','New password','Done'];
   var P={
    'auth':['#f5c24a','🔑',list([['⏳','Unbonding alerts','Email and push, the moment it starts'],['📡','New coin radar','Airdrops and IBC tokens'],['📊','Your portfolio','All chains in one place']])],
-   'returning':['#f5c24a','👋',list([['⚡','Quick sign-in','Just your 4-digit PIN'],['🛡️','Protected','5 wrong tries lock the account']])],
+   'returning':['#f5c24a','👋',list([['⚡','Quick sign-in','Just your 4-digit PIN'],['🛡️','Protected','5 wrong tries lock it for 1 hour']])],
    'forgot-pass':['#f5c24a','✉️',steps(PW,0)],
    'forgot-sent':['#a78bfa','📬',steps(PW,1)],
    'reset-password':['#6fb1ff','🔐',steps(PW,2)],
@@ -4293,6 +4293,7 @@ body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) 
 </script>
 <style id="gg-panel-season-css">
 .screen.active > div:not(.card):not([class]):not([id]):has(.ssl,img){display:none !important;}
+#screen-returning > .pin-top-slot{display:none !important;}
 /* εποχικό αριστερό πλαίσιο */
 .gg-season-art{position:absolute;left:0;right:0;bottom:0;height:170px;background:no-repeat center bottom/100% auto;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 22%,#000 62%);mask-image:linear-gradient(transparent 22%,#000 62%);}
 .ggi-side.has-season{background:var(--sbg) !important;padding-bottom:128px;}
