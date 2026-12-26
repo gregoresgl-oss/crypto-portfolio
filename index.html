@@ -86,6 +86,14 @@
     }
     return orig(input,init);
   };
+  /* Η γλώσσα σώζεται στον λογαριασμό, ώστε emails και push να έρχονται στην ίδια. */
+  window.addEventListener('load',function(){ setTimeout(async function(){
+    try{
+      if(!window.ggLang) return;
+      var c=client(), s=(await c.auth.getSession()).data.session;
+      if(s&&(s.user.user_metadata||{}).lang!==window.ggLang) await c.auth.updateUser({data:{lang:window.ggLang}});
+    }catch(e){ console.warn('[lang]',e); }
+  },2000); });
 })();
 </script>
 <style>
