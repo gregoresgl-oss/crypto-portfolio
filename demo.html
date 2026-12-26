@@ -1441,6 +1441,18 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 @keyframes rdxslide{from{transform:translateX(0)}to{transform:translateX(-760px)}}
 @media(max-width:600px){.rdx-hc{padding:16px;background:linear-gradient(90deg,rgba(12,11,24,.8),rgba(12,11,24,.45))}.rdx-wall{opacity:.55}.rdx-hk div{padding:5px 10px}}
 @media(prefers-reduced-motion:reduce){.rdx-row{animation:none}}
+/* Coin Radar: νέο εύρημα */
+.rdx-badge{margin-left:auto;flex-shrink:0;font:800 9px "JetBrains Mono",monospace;letter-spacing:1px;color:#06121a;padding:3px 8px;border-radius:20px;background:linear-gradient(90deg,#5ef2ff,#b79cff,#5ef2ff);background-size:200% 100%;box-shadow:0 0 12px rgba(94,242,255,.65);animation:rdxflow 2s linear infinite}
+#nav-radar.rdx-new{position:relative;isolation:isolate;color:#dffcff!important}
+#nav-radar.rdx-new::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(90deg,#5ef2ff,#8b5cf6,#ff5fd2,#5ef2ff);background-size:300% 100%;animation:rdxflow 3s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#nav-radar.rdx-new::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(90deg,rgba(94,242,255,.18),rgba(139,92,246,.10) 60%,transparent);pointer-events:none}
+#nav-radar.rdx-new .nav-svg,#bn-radar.rdx-new .bnav-svg{color:#5ef2ff;stroke:#5ef2ff;border-radius:50%;filter:drop-shadow(0 0 4px #5ef2ff);animation:rdxping 1.8s ease-out infinite}
+#bn-radar.rdx-new{position:relative}
+#bn-radar .rdx-badge{position:absolute;top:2px;right:2px;margin:0;padding:1px 5px}
+@keyframes rdxflow{to{background-position:-300% 0}}
+@keyframes rdxping{0%{box-shadow:0 0 0 0 rgba(94,242,255,.75),0 0 0 0 rgba(139,92,246,.5)}70%{box-shadow:0 0 0 8px rgba(94,242,255,0),0 0 0 14px rgba(139,92,246,0)}100%{box-shadow:0 0 0 0 rgba(94,242,255,0),0 0 0 0 rgba(139,92,246,0)}}
+@media(max-width:1023px) and (min-width:768px){#nav-radar .rdx-badge{position:absolute;top:0;right:0;font-size:8px;padding:1px 4px}}
+@media(prefers-reduced-motion:reduce){.rdx-badge,#nav-radar.rdx-new::before,#nav-radar.rdx-new .nav-svg,#bn-radar.rdx-new .bnav-svg{animation:none}}
 </style>
 <style id="gg-foot-css">
 #gg-foot{margin-top:auto;flex-shrink:0;position:relative;height:84px;border:1px solid var(--border);border-radius:14px;overflow:hidden;font:500 11px "JetBrains Mono",monospace;color:var(--muted);}
@@ -2488,7 +2500,36 @@ async function _rdrLoad(){
   var keep=_rdr.uid===uid?_rdr.rows:null;
   _rdr={uid:uid,at:Date.now(),busy:false,rows:rows?rows.filter(function(t){return !t.admin_hidden;}):keep,err:!rows};
   if(_nav==='radar')_renderSection('radar');
+  _rdrBadge();
 }
+// ─── Coin Radar: ένδειξη στο μενού όταν βρεθεί κάτι νέο ───
+var _RDR_DEMO=true;
+function _rdrSeenKey(){return 'gg_radar_seen_'+(_user&&_user.id);}
+function _rdrFresh(){
+  if(!_user||_rdr.uid!==_user.id||!_rdr.rows)return [];
+  var seen=0;try{seen=+localStorage.getItem(_rdrSeenKey())||0;}catch(e){}
+  if(!seen)seen=Date.now()-7*86400000;            // πρώτη φορά: μόνο της τελευταίας εβδομάδας
+  if(_RDR_DEMO)seen=Date.now()-7*86400000;
+  return _rdr.rows.filter(function(t){return !t.is_spam&&new Date(t.first_seen).getTime()>seen;});
+}
+function _rdrSeen(){
+  if(_RDR_DEMO||!_user||_rdr.uid!==_user.id||!_rdr.rows||document.hidden)return;
+  var m=_rdr.rows.reduce(function(a,t){return Math.max(a,new Date(t.first_seen).getTime()||0);},0);
+  try{if(m)localStorage.setItem(_rdrSeenKey(),String(m));}catch(e){}
+}
+function _rdrBadge(){
+  var n=_rdrFresh().length;
+  ['nav-radar','bn-radar'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    el.classList.toggle('rdx-new',n>0);
+    var b=el.querySelector('.rdx-badge');
+    if(!n){if(b)b.remove();return;}
+    if(!b){b=document.createElement('span');b.className='rdx-badge';el.appendChild(b);}
+    var txt=id==='nav-radar'?n+' '+_rdrL('NEW',n===1?'ΝΕΟ':'ΝΕΑ'):String(n);
+    if(b.textContent!==txt)b.textContent=txt;
+  });
+}
+setInterval(function(){if(!document.hidden)_rdrLoad();},300000);
 function _rdrValue(t){
   if(t.is_spam)return 0;
   var p=t.cg_id&&prices[t.cg_id];
@@ -2589,6 +2630,7 @@ function _renderRadar(main,right){
     .map(function(x){return '<div class="rd-t">'+x[1]+'</div>'+G[x[0]].map(_rdrRow).join('');}).join('');
   if(!body)body='<div class="rd-empty">'+(!all?(_rdr.err?_rdrL('Could not load. Try again in a moment.','Δεν φορτώθηκε. Δοκίμασε σε λίγο.'):_rdrL('Scanning…','Σάρωση…')):_rdrL('Nothing here yet.','Δεν υπάρχει κάτι εδώ ακόμα.'))+'</div>';
   h+='<div class="rd-card">'+body+'</div>';
+  if(all&&_nav==='radar'){_rdrSeen();_rdrBadge();}
   var side=_rdrSide(list);
   if(right)right.innerHTML=side;
   main.innerHTML='<div id="rdr">'+h+'<div class="rd-side-m">'+side+'</div></div>';
