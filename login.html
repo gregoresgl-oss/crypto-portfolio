@@ -4153,5 +4153,71 @@ async function _validateCachedUsersAgainstDB(){
   go(0);play();
 })();
 </script>
+<style id="gg-invite-css">
+body:has(.screen[id^="screen-inv-"].active) #main-wrap{width:min(720px,calc(100vw - 24px)) !important;}
+.gg-page:has(.screen[id^="screen-inv-"].active){padding:24px 0 !important;align-items:flex-start;height:100vh;height:100dvh;overflow-y:auto;box-sizing:border-box;}
+body:has(.screen[id^="screen-inv-"].active) #main-wrap{margin-top:auto !important;margin-bottom:auto !important;}
+.screen[id^="screen-inv-"] > .gg-screen-logo{display:none !important;}
+.screen[id^="screen-inv-"] > .card.ggi{display:grid;grid-template-columns:270px minmax(0,1fr);padding:0;overflow:hidden;border-radius:24px;border:1px solid rgba(245,194,74,.22);background:rgba(17,15,22,.94);box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.ggi{--acc:#f5c24a;}
+.ggi-side{position:relative;display:flex;flex-direction:column;padding:22px 22px 24px;background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 58%),linear-gradient(#0b0a14,#1f1728);border-right:1px solid rgba(255,255,255,.06);}
+.ggi-side::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;background-image:radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#fff,transparent),radial-gradient(1.4px 1.4px at 150px 40px,#fff,transparent),radial-gradient(1px 1px at 60px 150px,#fff,transparent),radial-gradient(1px 1px at 180px 120px,#fff,transparent);background-size:200px 180px;}
+.ggi-brand{position:relative;text-align:center;font:700 14px 'JetBrains Mono',monospace;letter-spacing:7px;padding-left:7px;color:#e8a434;}
+.ggi-side .auth-hero{position:relative;margin:16px auto 14px !important;}
+.ggi-steps{position:relative;list-style:none;margin:18px 0 0;padding:0;}
+.ggi-steps li{position:relative;display:flex;align-items:center;gap:12px;padding:8px 0;font-size:13px;color:#77727f;}
+.ggi-steps li i{position:relative;z-index:1;width:22px;height:22px;border-radius:50%;border:1.5px solid #46414f;background:#15121d;display:flex;align-items:center;justify-content:center;font:700 10px 'JetBrains Mono',monospace;font-style:normal;flex-shrink:0;}
+.ggi-steps li:not(:last-child)::after{content:"";position:absolute;left:10.5px;top:30px;height:16px;width:1.5px;background:#38333f;}
+.ggi-steps li.done{color:#b9b4c2;} .ggi-steps li.done i{border-color:#3fbf8f;background:#123126;color:#4ce0ad;} .ggi-steps li.done::after{background:#2f7a5e;}
+.ggi-steps li.on{color:#fff;font-weight:700;} .ggi-steps li.on i{border-color:var(--acc);background:var(--acc);color:#14100a;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent);}
+.ggi-ro{position:relative;margin-top:auto;padding-top:16px;font-size:11px;line-height:1.6;color:#8b8692;text-align:center;}
+.ggi-mob{display:none;}
+.ggi-main{display:flex;flex-direction:column;justify-content:center;padding:34px 36px;min-width:0;min-height:560px;box-sizing:border-box;}
+.ggi .auth-hero-disk{background:var(--acc) !important;}
+.ggi .pbar-wrap,.ggi .pdots{display:none !important;}
+.ggi-main .auth-eyebrow{text-align:left;font-size:11px;letter-spacing:.24em;color:var(--acc);}
+.ggi-main .auth-title{text-align:left;font-size:28px;font-weight:700;}
+.ggi-main .auth-subtitle{text-align:left;max-width:none;margin:0 0 22px;}
+.ggi-main .auth-btn{border-radius:40px;padding:15px;}
+.ggi-main .auth-btn-ghost{background:none;border-color:transparent;border-radius:40px;margin-top:4px;}
+.ggi-main .auth-banner{border-radius:14px;}
+.ggi #av-grid,.ggi #c-row{justify-content:flex-start !important;}
+@media (max-width:760px){
+  .gg-page:has(.screen[id^="screen-inv-"].active){padding:10px 0 !important;}
+  .screen[id^="screen-inv-"] > .card.ggi{display:block;}
+  .ggi-side{padding:14px 18px 14px;border-right:0;border-bottom:1px solid rgba(255,255,255,.06);}
+  .ggi-side .auth-hero{transform:scale(.78);margin:0 auto -4px !important;}
+  .ggi-brand{font-size:12px;}
+  .ggi-steps,.ggi-ro{display:none;}
+  .ggi-mob{display:block;position:relative;text-align:center;font-size:12px;color:#a9a4b2;}
+  .ggi-mob .seg{display:flex;gap:4px;margin-top:8px;}
+  .ggi-mob .seg u{flex:1;height:4px;border-radius:4px;background:#38333f;} .ggi-mob .seg u.done{background:#3fbf8f;} .ggi-mob .seg u.on{background:var(--acc);}
+  .ggi-main{padding:22px 18px 20px;min-height:0;}
+  .ggi-main .auth-eyebrow,.ggi-main .auth-title,.ggi-main .auth-subtitle{text-align:center;}
+  .ggi-main .auth-title{font-size:23px;}
+  .ggi #av-grid,.ggi #c-row{justify-content:center !important;}
+}
+</style>
+<script id="gg-invite-js">
+(function(){
+  var STEPS=['Invitation code','Account','Email','Profile','Wallets','PIN','Ready'];
+  var MAP={'code':0,'account':1,'email-wait':2,'email-error':2,'email-success':2,'profile':3,'wallet':4,'pin':5,'welcome':6};
+  var ACC={'email-wait':'#a78bfa','email-error':'#ff6b78','email-success':'#4ce0ad','wallet':'#6fb1ff','welcome':'#4ce0ad'};
+  Object.keys(MAP).forEach(function(k){
+    var card=document.querySelector('#screen-inv-'+k+' > .card'); if(!card) return;
+    var n=MAP[k], main=document.createElement('div'), side=document.createElement('div');
+    main.className='ggi-main'; side.className='ggi-side';
+    while(card.firstChild) main.appendChild(card.firstChild);
+    side.innerHTML='<div class="ggi-brand">GGWALL</div>';
+    var hero=main.querySelector('.auth-hero'); if(hero) side.appendChild(hero);
+    side.insertAdjacentHTML('beforeend',
+      '<ol class="ggi-steps">'+STEPS.map(function(s,i){var c=i<n||(i===2&&k==='email-success')?'done':i===n?'on':'';return '<li class="'+c+'"><i>'+(c==='done'?'✓':i+1)+'</i>'+s+'</li>'}).join('')+'</ol>'+
+      '<div class="ggi-ro">🔒 Read-only. We never ask for<br>seed phrases or private keys.</div>'+
+      '<div class="ggi-mob">Step '+(n+1)+' of 7 · <b>'+STEPS[n]+'</b><div class="seg">'+STEPS.map(function(s,i){return '<u class="'+(i<n?'done':i===n?'on':'')+'"></u>'}).join('')+'</div></div>');
+    card.classList.add('ggi'); card.style.setProperty('--acc',ACC[k]||'#f5c24a');
+    card.appendChild(side); card.appendChild(main);
+  });
+})();
+</script>
 </body>
 </html>
