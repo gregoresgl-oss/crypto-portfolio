@@ -1611,7 +1611,10 @@ function renderStream() {
       html += '<div class="month-body" style="border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;margin-bottom:8px;overflow:hidden;">';
       groups.forEach(function(group){
         html += '<div class="group" style="padding:0 4px;">';
-        html += '<div class="day"><div class="day-dot live"></div><div class="day-lbl">' + group.label + '</div>';
+        // κουκκίδα μόνο στις ημέρες που έχουν συναλλαγή την οποία δεν έχεις ξαναδεί
+        var seen = Date.parse(state.lastSeenTxAt || '');
+        var unseen = !!seen && group.txs.some(function(t){ return Date.parse(t.created_at) > seen; });
+        html += '<div class="day"><div class="day-dot' + (unseen ? ' live" title="New' : '') + '"></div><div class="day-lbl">' + group.label + '</div>';
         html += '<div class="day-line"></div><div class="day-count">' + group.txs.length + ' TX</div></div>';
         html += '<div class="cards">';
         group.txs.forEach(function(tx){
