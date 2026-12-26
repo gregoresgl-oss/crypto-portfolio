@@ -177,8 +177,7 @@
     if(ev.target.closest&&ev.target.closest('.gg-off')){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');return;}
     var el=ev.target.closest&&ev.target.closest('[onclick]');if(!el)return;
     var f=el.getAttribute('onclick')||'';
-    if(/_openVersionModal/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');}
-    else if(/_doLogout/.test(f)){ev.stopPropagation();ev.preventDefault();location.href='login.html';}
+    if(/_doLogout/.test(f)){ev.stopPropagation();ev.preventDefault();location.href='login.html';}
     else if(/_saveProfile|_saveWallet|_toggleNotifMaster|_togglePricePulses|_toggleOpenNotify|saveWalletName|resetWalletName|_pwaInstall/.test(f)){ev.stopPropagation();ev.preventDefault();toast('Disabled in demo');}
   },true);
   document.addEventListener('click',function(ev){
@@ -1994,187 +1993,121 @@ function _hideLoader(){
 }
 
 function _openVersionModal(){
-  var existing=document.getElementById("gg-ver-modal");
-  if(existing){existing.style.display="flex";return;}
+  if(document.getElementById("gg-ver-modal"))return;
 
-  var changelog = [
-    {ver:"v2.0", tag:"STABLE", date:"June 2026", title:"Stable Release",
-     tagline:"From beta to stable. We can finally call it ready without crossing our fingers.",
-     entries:[
-       {icon:"☀",  title:"Light theme",             body:"A full dual-theme system. The app now knows how to live by day and by night."},
-       {icon:"🎨", title:"New portfolio banner",     body:"Terminal-grade with a ticker grid, state-aware accents (red when you lose, green when you gain) and orbital rings that echo the logo."},
-       {icon:"⚡", title:"Price pulses",              body:"Notifications at ±20/40/60/80/100%. With hysteresis, so it will not wake you every few minutes."},
-       {icon:"🔷", title:"Cardano integration",      body:"Native staking, rewards and a dedicated page. The Eternl family found a home."},
-       {icon:"📈", title:"Theme-aware charts",       body:"3 Chart.js charts that turn cream/charcoal automatically when you switch theme."},
-       {icon:"🔗", title:"Mintscan links fix",       body:"They would not open from iframes (browser security). Now they open like old friends."},
-       {icon:"🎯", title:"Adaptive transaction scan",body:"75 hidden transactions were found in the history and came back to light."},
-       {icon:"🏛", title:"Governance card",          body:"Top assets and proposals of the chains you stake. All of democracy in one column."}
-     ]},
-    {ver:"v1.95", date:"May 2026", title:"Pre-stable hardening",
-     tagline:"When “almost perfect” is not enough.",
-     context:"This version hunted dozens of edge cases hidden deep in the code: spam values that skewed balances, partial DB writes that made coins vanish from the dashboard, and a sneaky JavaScript bug that filled the numbers with NaN. The mobile UI was fully upgraded, from the F&G mini pill and smart number formatting to breathing room in every card.",
-     entries:[
-       {icon:"🛡", title:"Strict-mode edge functions", body:"Balance writes are now all-or-nothing. No more partial writes making OSMO coins disappear."},
-       {icon:"🧹", title:"Spam value cleanup",          body:"76 stale rows with phantom EUR values were found and fixed. Affected users got their real balance back."},
-       {icon:"📱", title:"Mobile UI overhaul",          body:"Hero card with LIQUID/REWARDS, F&G pill with 5 zones and a pulse at the extremes, smart k-notation on the Y-axis, breathing room in every card."},
-       {icon:"📅", title:"Smart date formatting",       body:"Compact day/month (8/6) and year/month (25/6) on the charts. No more overlapping labels on narrow screens."},
-       {icon:"🐛", title:"NaN string concat bug",       body:"Line comments inside JavaScript string chains that produced NaN. One of the sneakiest bugs ever hunted."},
-       {icon:"🗳", title:"Governance coverage",         body:"From 3 chains to 10 in the widget. New cleanup logic keeps the latest closed proposal per chain."},
-       {icon:"🎯", title:"S/R labels redesign",         body:"From loud pill tags to subtle text in the Y axis column. More zen, less visual noise."}
-     ]},
-    {ver:"v1.5", date:"April 2026", title:"Watchtower AI",
-     tagline:"When the dashboard started to talk.",
-     entries:[
-       {icon:"🤖", title:"AI explanation for validator flows", body:"When 200K ATOM leave a validator in one day, it now tells you why."},
-       {icon:"🛰", title:"Snapshots every hour",              body:"A pipeline that keeps voting power history. See who lost and who gained."},
-       {icon:"📊", title:"Top 20 movers",                   body:"A list of the validators with the biggest flow, in or out."}
-     ]},
-    {ver:"v1.0", date:"March 2026", title:"Connectivity & Notifications",
-     tagline:"When the app became reliable.",
-     context:"In the first months the Cosmos REST endpoints kept failing and the app lost data. This version fixed connectivity: multi-provider fallback (cosmos.directory → publicnode → lavenderfive), retry logic with exponential backoff and timeout handling in every edge function. A new notification system also brought push and email digests.",
-     entries:[
-       {icon:"🛡", title:"Multi-provider fallback",     body:"When cosmos.directory goes down, publicnode and lavenderfive are tried automatically. 99.5% uptime for queries."},
-       {icon:"🔄", title:"Smart retry logic",           body:"Exponential backoff with up to 3 retries. Network blips pass unnoticed."},
-       {icon:"🔔", title:"Web push notifications",      body:"Service worker + VAPID. You get alerts even with the tab closed."},
-       {icon:"📧", title:"Email digest fallback",       body:"If you miss the push within 30', an email arrives. A backup channel for peace of mind."}
-     ]},
-    {ver:"v0.5", date:"February 2026", title:"Cosmos ecosystem",
-     tagline:"From BTC/ETH to 10 chains. Stack overflow incoming.",
-     entries:[
-       {icon:"🌌", title:"Cosmos Hub, Osmosis, Juno",   body:"Validators, rewards, unbondings, proposals. The full package."},
-       {icon:"☁",  title:"Celestia",   body:"Extra chains for the whole ecosystem."},
-       {icon:"🗳", title:"Governance unified",          body:"All proposals from all chains in one view."},
-       {icon:"⚙",  title:"Supabase backend",            body:"Edge functions, postgres, RLS. Serious infrastructure at last."}
-     ]},
-    {ver:"v0.1", date:"January 2026", title:"Hello world",
-     tagline:"The beginning. BTC, ETH and a lot of caffeine.",
-     entries:[
-       {icon:"₿",  title:"Bitcoin & Ethereum tracking", body:"Price + portfolio value. The least you need."},
-       {icon:"📊", title:"Allocations bar",             body:"A quick look at which coin carries the portfolio."},
-       {icon:"💡", title:"The idea of GGWALL",            body:"A personal crypto wallet that shows everything, with no third parties."}
-     ]}
+  // Όλα εδώ μέσα είναι φανταστικά: καμία πραγματική έκδοση, ημερομηνία ή λειτουργία.
+  var I = {
+    rocket:'<path d="M12 3c3.5 2 5 5.500 4 10l-2 3h-4l-2-3c-1-4.500.500-8 4-10z"/><circle cx="12" cy="9.500" r="1.600"/><path d="M8 13l-3 3v3l4-2M16 13l3 3v3l-4-2M11 19l1 2 1-2"/>',
+    cup:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v3M12 3v3"/>',
+    hand:'<path d="M8 13V6a1.500 1.500 0 0 1 3 0v5-7a1.500 1.500 0 0 1 3 0v7-5a1.500 1.500 0 0 1 3 0v8c0 4-2.500 7-6 7-3 0-4-1.500-6-5l-1.500-3c1-1.500 2.500-1 4.500 2"/>',
+    atom:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+    moon:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
+    cheese:'<path d="M3 11l13-6c3 1 5 3 5 6v8H3zM3 11h18"/><circle cx="8" cy="15" r="1.400"/><circle cx="15" cy="16" r="1"/>',
+    cat:'<path d="M5 10V4l4 3h6l4-3v6c1 6-2 10-7 10s-8-4-7-10z"/><path d="M9 12h.01M15 12h.01M11 15l1 1 1-1"/>',
+    swirl:'<path d="M12 12a2 2 0 1 1 2 2c-3 1-6-1-6-4s3-5 6-5c4 0 7 3 7 7s-4 8-9 8-8-4-8-9"/>',
+    alien:'<path d="M12 3c5 0 8 3 8 7 0 5-5 11-8 11s-8-6-8-11c0-4 3-7 8-7z"/><path d="M7.500 11c2 0 3 1 3 3-2 0-3-1-3-3zM16.500 11c-2 0-3 1-3 3 2 0 3-1 3-3z"/>',
+    spark:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+    button:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="12" cy="12" r="1.500"/>',
+    sock:'<path d="M9 3h7v9l-6 7a3.500 3.500 0 0 1-5-5l4-4zM9 7h7"/>'
+  };
+  var REL = [
+    {ver:"v0.1", name:"Big Bang",    when:"Stardate 0001", c:"#ff8a65", line:"In the beginning there was one pixel. It was slightly off-center.",
+     items:[["spark","The first pixel","Gold, shiny and completely useless. We were so proud."],
+            ["button","A button","It did nothing. Users loved it. It is still our favourite."]]},
+    {ver:"v1.7", name:"Wormhole",    when:"Stardate 1704", c:"#b794ff", line:"We opened a shortcut through space and lost a sock in it.",
+     items:[["swirl","Time travel (beta)","Shows yesterday, but with great confidence."],
+            ["alien","Alien translator","Turns “to the moon” into 14 galactic languages."],
+            ["sock","Lost & found","One left sock recovered. The right one is still out there."],
+            ["button","Button, again","Now does nothing twice as fast."]]},
+    {ver:"v2.4", name:"Moon Cheese", when:"Stardate 2408", c:"#5fd0c8", line:"A small step for the dashboard, a giant wheel of cheese for mankind.",
+     items:[["moon","Lunar night mode","Darker than dark. Bring a flashlight."],
+            ["cheese","Cheese index","Tracks the moon’s dairy reserves in real time. Allegedly."],
+            ["cat","Cat-proof keyboard","Detects paws and politely ignores them."],
+            ["rocket","Rocket loading bar","Reaches 99% and stays there, for suspense."]]},
+    {ver:"v3.0", name:"Supernova",   when:"Stardate 3000", c:"#f5c24a", line:"The brightest release so far. Please wear sunglasses.",
+     items:[["atom","Anti-gravity switch","Flip it and every red number floats upwards. Purely cosmetic."],
+            ["cup","Espresso engine","The whole app now runs on 100% imaginary coffee."],
+            ["hand","Astronaut says hi","Wave at him. He is shy, but he waves back on Tuesdays."],
+            ["rocket","Hyper-scroll","Reach the bottom of the page before you even start."]]}
   ];
+  var sel = REL.length-1;
 
-  var planetSvg = ''
-   + '<svg viewBox="0 0 320 90" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:320px;height:auto;display:block;margin:0 auto;">'
-   +   '<defs>'
-   +     '<radialGradient id="cnst-glow" cx="50%" cy="50%" r="50%">'
-   +       '<stop offset="0%" stop-color="#f5c24a" stop-opacity=".9"/>'
-   +       '<stop offset="60%" stop-color="#f5c24a" stop-opacity=".15"/>'
-   +       '<stop offset="100%" stop-color="#f5c24a" stop-opacity="0"/>'
-   +     '</radialGradient>'
-   +     '<style>'
-   +       '@keyframes cnst-pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.18);opacity:.82;}}'
-   +       '@keyframes cnst-aura{0%,100%{opacity:.55;}50%{opacity:.9;}}'
-   +       '.cnst-current{transform-origin:center;transform-box:fill-box;animation:cnst-pulse 2.4s ease-in-out infinite;}'
-   +       '.cnst-aura{transform-origin:center;transform-box:fill-box;animation:cnst-aura 2.4s ease-in-out infinite;}'
-   +       '.cnst-star{transition:opacity .2s;cursor:default;}'
-   +       '.cnst-star:hover{opacity:1!important;}'
-   +     '</style>'
-   +   '</defs>'
-   +   '<g fill="currentColor" opacity=".35">'
-   +     '<circle cx="15"  cy="18" r=".7"/><circle cx="62"  cy="12" r=".5"/><circle cx="118" cy="20" r=".6"/>'
-   +     '<circle cx="178" cy="10" r=".4"/><circle cx="236" cy="16" r=".7"/><circle cx="296" cy="22" r=".5"/>'
-   +     '<circle cx="35"  cy="78" r=".6"/><circle cx="92"  cy="80" r=".5"/><circle cx="158" cy="75" r=".6"/>'
-   +     '<circle cx="218" cy="82" r=".7"/><circle cx="282" cy="76" r=".5"/>'
-   +   '</g>'
-   +   '<g stroke="#f5c24a" stroke-width=".6" fill="none" opacity=".28" stroke-linecap="round">'
-   +     '<line x1="32"  y1="55" x2="85"  y2="42"/>'
-   +     '<line x1="85"  y1="42" x2="145" y2="58"/>'
-   +     '<line x1="145" y1="58" x2="208" y2="38"/>'
-   +     '<line x1="208" y1="38" x2="272" y2="48"/>'
-   +   '</g>'
-   +   '<g class="cnst-star" opacity=".55">'
-   +     '<title>v0.1 · Hello world (Jan 2026)</title>'
-   +     '<circle cx="32" cy="55" r="2" fill="#f5c24a"/>'
-   +   '</g>'
-   +   '<g class="cnst-star" opacity=".7">'
-   +     '<title>v0.5 · Cosmos ecosystem (Feb 2026)</title>'
-   +     '<circle cx="85" cy="42" r="2.5" fill="#f5c24a"/>'
-   +   '</g>'
-   +   '<g class="cnst-star" opacity=".75">'
-   +     '<title>v1.0 · Connectivity & Notifications (Mar 2026)</title>'
-   +     '<circle cx="145" cy="58" r="2.8" fill="#f5c24a"/>'
-   +   '</g>'
-   +   '<g class="cnst-star" opacity=".85">'
-   +     '<title>v1.5 · Watchtower AI (Apr 2026)</title>'
-   +     '<circle cx="208" cy="38" r="3.2" fill="#f5c24a"/>'
-   +   '</g>'
-   +   '<g class="cnst-star">'
-   +     '<title>v2.0 · Stable Release (Jun 2026) — You are here</title>'
-   +     '<circle class="cnst-aura" cx="272" cy="48" r="18" fill="url(#cnst-glow)"/>'
-   +     '<circle class="cnst-current" cx="272" cy="48" r="5" fill="#f5c24a" filter="drop-shadow(0 0 3px rgba(245,194,74,.8))"/>'
-   +   '</g>'
-   + '</svg>';
+  function ico(k,s){return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg>';}
 
-  function _esc(s){
-    return String(s||'').replace(/[&<>"']/g,function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
+  var stars='';
+  for(var i=0;i<60;i++){
+    var x=(i*97+31)%640, y=(i*53+17)%190, r=(i%7===0)?1.5:(i%3===0?1:.6);
+    stars+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" class="vs" style="animation-delay:'+((i%9)*.35)+'s"/>';
   }
-  var releasesHtml = changelog.map(function(rel, idx){
-    var isLatest = idx === 0;
-    var tagPill = rel.tag ? ('<span style="font-size:8px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:3px;background:rgba(125,214,125,.12);color:#7dd67d;border:1px solid rgba(125,214,125,.28);margin-left:6px;vertical-align:middle;">'+_esc(rel.tag)+'</span>') : '';
-    var entriesHtml = rel.entries.map(function(e){
-      return '<div style="display:flex;gap:11px;padding:9px 0;align-items:flex-start;width:100%;box-sizing:border-box;">'
-        +    '<div style="flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;background:rgba(245,194,74,.06);border-radius:6px;border:1px solid rgba(245,194,74,.12);">'+_esc(e.icon)+'</div>'
-        +    '<div style="flex:1 1 0%;min-width:0;padding-top:2px;word-wrap:break-word;overflow-wrap:break-word;">'
-        +      '<div style="font-size:12px;font-weight:600;color:var(--text);line-height:1.35;">'+_esc(e.title)+'</div>'
-        +      '<div style="font-size:11px;color:var(--muted);line-height:1.55;margin-top:3px;">'+_esc(e.body)+'</div>'
-        +    '</div>'
-        + '</div>';
-    }).join('');
-    var contextHtml = rel.context
-      ? '<div style="font-size:11.5px;color:var(--text);line-height:1.6;margin:10px 0 4px;padding:11px 13px;background:rgba(245,194,74,.04);border-left:2px solid rgba(245,194,74,.35);border-radius:0 6px 6px 0;">'+_esc(rel.context)+'</div>'
-      : '';
-    return ''
-      + '<div style="position:relative;padding:'+(isLatest?'8':'14')+'px 0 20px 28px;border-left:1px solid var(--border2);'+(idx===changelog.length-1?'':'margin-bottom:2px;')+'">'
-      +   '<div style="position:absolute;left:-'+(isLatest?'7':'5')+'px;top:'+(isLatest?'12':'18')+'px;width:'+(isLatest?'13':'9')+'px;height:'+(isLatest?'13':'9')+'px;border-radius:50%;background:'+(isLatest?'var(--gold)':'var(--muted-soft)')+';box-shadow:'+(isLatest?'0 0 12px rgba(245,194,74,.55),0 0 0 4px rgba(245,194,74,.08)':'none')+';border:'+(isLatest?'2':'2')+'px solid var(--surface);"></div>'
-      +   '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:3px;">'
-      +     '<span style="font-family:\'JetBrains Mono\',monospace;font-size:'+(isLatest?'15':'13')+'px;font-weight:700;color:var(--gold);letter-spacing:.02em;">'+_esc(rel.ver)+'</span>'
-      +     tagPill
-      +     '<span style="font-size:10px;color:var(--muted-soft);font-family:\'JetBrains Mono\',monospace;letter-spacing:.04em;">· '+_esc(rel.date)+'</span>'
-      +   '</div>'
-      +   '<div style="font-size:'+(isLatest?'15':'13')+'px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.3;">'+_esc(rel.title)+'</div>'
-      +   '<div style="font-size:11px;color:var(--muted);font-style:italic;line-height:1.55;margin-bottom:10px;">'+_esc(rel.tagline)+'</div>'
-      +   contextHtml
-      +   '<div style="margin-top:6px;">'+entriesHtml+'</div>'
-      + '</div>';
-  }).join('');
+  var hero='<svg viewBox="0 0 640 190" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs><radialGradient id="vg1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#c9a6ff"/><stop offset=".55" stop-color="#6d4bc4"/><stop offset="1" stop-color="#241646"/></radialGradient>'
+    +'<radialGradient id="vg2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd978" stop-opacity=".9"/><stop offset=".35" stop-color="#f5a84a" stop-opacity=".35"/><stop offset="1" stop-color="#f5a84a" stop-opacity="0"/></radialGradient></defs>'
+    +stars
+    +'<circle class="vnova" cx="560" cy="40" r="60" fill="url(#vg2)"/><path d="M560 22l3.500 14.500L578 40l-14.500 3.500L560 58l-3.500-14.500L542 40l14.500-3.500z" fill="#fff3c9"/>'
+    +'<g transform="translate(505 138)"><path d="M-74 4C-74-12 74-32 74-16" fill="none" stroke="#e9d5ff" stroke-width="5" opacity=".35"/><circle r="40" fill="url(#vg1)"/><path d="M-37-12q37 12 72-4M-39 10q40 14 77-6" stroke="#fff" stroke-width="3" fill="none" opacity=".12"/><path d="M-74 4C-74 24 74 0 74-16" fill="none" stroke="#e9d5ff" stroke-width="5" opacity=".75" stroke-linecap="round"/></g>'
+    +'<g class="vship"><g transform="translate(392 62) rotate(62)"><path d="M0-22c9 7 11 18 8 30H-8c-3-12-1-23 8-30z" fill="#eef1fa"/><circle cy="-6" r="4.500" fill="#59b7ff" stroke="#2a3350" stroke-width="1.500"/><path d="M-8 2l-8 11 9-2zM8 2l8 11-9-2z" fill="#ff7a59"/><path class="vflame" d="M-5 9q5 20 5 22q0-2 5-22z" fill="#ffc24a"/></g></g>'
+    +'</svg>';
 
   var modal=document.createElement("div");
   modal.id="gg-ver-modal";
-  modal.style.cssText="position:fixed;inset:0;z-index:10000;background:var(--modal-overlay);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;animation:ggVerFadeIn .2s ease;";
   modal.onclick=function(e){if(e.target===modal)_closeVersionModal();};
-
-  modal.innerHTML = ''
-    + '<style>'
-    +   '@keyframes ggVerFadeIn{from{opacity:0}to{opacity:1}}'
-    +   '@keyframes ggVerPopIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}'
-    +   '#gg-ver-card{animation:ggVerPopIn .25s cubic-bezier(.34,1.56,.64,1);}'
-    +   '#gg-ver-card::-webkit-scrollbar{width:6px;}'
-    +   '#gg-ver-card::-webkit-scrollbar-track{background:transparent;}'
-    +   '#gg-ver-card::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}'
-    + '</style>'
-    + '<div id="gg-ver-card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 80px rgba(245,194,74,.05);">'
-    +   '<div style="position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border2);padding:18px 22px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;z-index:2;">'
-    +     '<div>'
-    +       '<div style="font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-family:\'JetBrains Mono\',monospace;margin-bottom:4px;">Release Timeline</div>'
-    +       '<div style="font-size:18px;font-weight:600;color:var(--text);line-height:1.2;">How we got to '+_VER+'</div>'
-    +     '</div>'
-    +     '<button onclick="_closeVersionModal()" type="button" aria-label="Close" style="flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--chip-bg);border:1px solid var(--border2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit;" onmouseenter="this.style.color=\'var(--text)\';this.style.borderColor=\'var(--border)\';" onmouseleave="this.style.color=\'var(--muted)\';this.style.borderColor=\'var(--border2)\';">×</button>'
-    +   '</div>'
-    +   '<div style="padding:14px 22px 4px;">'+releasesHtml+'</div>'
-    +   '<div style="padding:18px 22px 22px;border-top:1px solid var(--border2);text-align:center;color:var(--muted-soft);">'
-    +     '<div style="margin-bottom:14px;">'+planetSvg+'</div>'
-    +     '<div style="font-size:9px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-family:\'JetBrains Mono\',monospace;margin-bottom:6px;">Created by</div>'
-    +     '<div style="font-size:22px;font-weight:300;letter-spacing:.05em;color:var(--gold);font-family:\'Space Grotesk\',sans-serif;margin-bottom:8px;">Alex</div>'
-    +     '<div style="font-size:10px;color:var(--muted);font-family:\'JetBrains Mono\',monospace;line-height:1.5;">'+_VER+' · Stable Release · June 2026<br><span style="opacity:.6;">Made with curiosity, caffeine, and a lot of git push --force</span></div>'
-    +   '</div>'
-    + '</div>';
-
+  modal.innerHTML='<style>'
+    +'#gg-ver-modal{position:fixed;inset:0;z-index:2147483647;background:rgba(5,6,14,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;animation:vfade .2s ease}'
+    +'@keyframes vfade{from{opacity:0}}@keyframes vpop{from{opacity:0;transform:translateY(14px) scale(.97)}}'
+    +'@keyframes vtw{50%{opacity:.2}}@keyframes vfloat{50%{transform:translate(8px,-7px)}}@keyframes vfl{50%{opacity:.45}}@keyframes vnv{50%{opacity:.55}}'
+    +'#gg-ver-card{--c:#f5c24a;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px;background:#0e1020;color:#eef0fa;border:1px solid rgba(245,194,74,.25);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 90px rgba(120,90,220,.18);animation:vpop .3s cubic-bezier(.34,1.4,.64,1);font-family:"Space Grotesk",sans-serif;scrollbar-width:thin}'
+    +'#gg-ver-card *{box-sizing:border-box}'
+    +'.vhero{position:relative;height:190px;background:radial-gradient(120% 130% at 85% 10%,#2b1d55 0,#14142e 45%,#0e1020 100%);overflow:hidden}'
+    +'.vhero>svg{width:100%;height:100%;display:block}.vs{animation:vtw 3s ease-in-out infinite}.vship{animation:vfloat 4s ease-in-out infinite}.vflame{animation:vfl .25s linear infinite}.vnova{animation:vnv 3s ease-in-out infinite}'
+    +'.vhead{position:absolute;left:26px;bottom:20px;text-shadow:0 2px 12px rgba(0,0,0,.8)}'
+    +'.vkick{font:700 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:#f5c24a}'
+    +'.vtitle{font-size:30px;font-weight:700;line-height:1.1;margin-top:6px;background:linear-gradient(90deg,#fff,#ffe2a0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}'
+    +'.vsub{font-size:12px;color:#a9aecb;margin-top:5px}'
+    +'.vx{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(10,12,26,.6);color:#cfd3ea;cursor:pointer;font-size:14px}'
+    +'.vpath{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:18px 14px 6px}'
+    +'.vpath:before{content:"";position:absolute;left:12%;right:12%;top:41px;border-top:2px dashed rgba(255,255,255,.14)}'
+    +'.vstop{position:relative;background:none;border:0;color:#8b90ad;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}'
+    +'.vorb{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff8,var(--p) 40%,#14162c 105%);transform:scale(.68);transition:transform .25s,box-shadow .25s,filter .25s;filter:saturate(.55)}'
+    +'.vstop:hover .vorb{transform:scale(.82);filter:none}'
+    +'.vstop.on{color:#fff}.vstop.on .vorb{transform:scale(1);filter:none;box-shadow:0 0 0 4px #0e1020,0 0 0 5px var(--p),0 0 24px var(--p)}'
+    +'.vstop b{font:700 12px "JetBrains Mono",monospace}.vstop span{font-size:10px;letter-spacing:.04em;white-space:nowrap}'
+    +'.vbody{padding:12px 22px 4px}'
+    +'.vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vrow h3{margin:0;font-size:21px;color:var(--c)}'
+    +'.vchip{font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.14);color:#a9aecb}'
+    +'.vchip.here{color:#0e1020;background:var(--c);border-color:var(--c)}'
+    +'.vline{font-size:13px;color:#a9aecb;font-style:italic;margin:6px 0 14px}'
+    +'.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;min-height:194px}'
+    +'.vcard{display:flex;gap:12px;padding:13px;border-radius:13px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);transition:transform .2s,border-color .2s;animation:vpop .35s both}'
+    +'.vcard:hover{transform:translateY(-3px);border-color:var(--c)}'
+    +'.vic{flex:0 0 38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--c);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 0 18px -6px var(--c)}'
+    +'.vcard h4{margin:0 0 3px;font-size:13px}.vcard p{margin:0;font-size:11.5px;line-height:1.5;color:#989dbb}'
+    +'.vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center}'
+    +'.vstats div{padding:10px 4px;border-radius:11px;border:1px dashed rgba(255,255,255,.12)}.vstats b{display:block;font:700 18px "JetBrains Mono",monospace;color:#fff}.vstats span{font-size:10px;color:#8b90ad}'
+    +'.vfoot{text-align:center;padding:16px 20px 20px;font:500 10px "JetBrains Mono",monospace;color:#777c9a;line-height:1.8}.vfoot em{color:#f5c24a;font-style:normal}'
+    +'@media(max-width:520px){#gg-ver-modal{padding:8px}.vgrid{grid-template-columns:1fr}.vhead{left:18px;bottom:14px}.vtitle{font-size:24px}.vsub{max-width:250px}.vbody{padding:12px 14px 4px}.vstop span{font-size:9px}}'
+    +'</style>'
+    +'<div id="gg-ver-card" role="dialog" aria-modal="true" aria-label="Mission log">'
+    +  '<div class="vhero">'+hero+'<div class="vhead"><div class="vkick">MISSION LOG</div><div class="vtitle">Flight to '+_VER+'</div><div class="vsub">A very serious history. None of it ever happened.</div></div>'
+    +  '<button class="vx" type="button" aria-label="Close" onclick="_closeVersionModal()">✕</button></div>'
+    +  '<div class="vpath">'+REL.map(function(r,i){return '<button type="button" class="vstop" data-i="'+i+'" style="--p:'+r.c+'"><i class="vorb"></i><b>'+r.ver+'</b><span>'+r.name+'</span></button>';}).join('')+'</div>'
+    +  '<div class="vbody"><div id="vrel"></div>'
+    +  '<div class="vstats"><div><b>4,812</b><span>space coffees</span></div><div><b>7</b><span>moons visited</span></div><div><b>31</b><span>bugs adopted</span></div></div></div>'
+    +  '<div class="vfoot">NEXT STOP: <em>v4.0 “Black Hole”</em> · ETA: eventually<br>Demo story · 100% fictional</div>'
+    +'</div>';
   document.body.appendChild(modal);
 
+  function show(i){
+    var r=REL[i];
+    modal.querySelector('#gg-ver-card').style.setProperty('--c',r.c);
+    modal.querySelectorAll('.vstop').forEach(function(b,k){b.classList.toggle('on',k===i);});
+    modal.querySelector('#vrel').innerHTML=
+      '<div class="vrow"><h3>'+r.name+'</h3><span class="vchip">'+r.when+'</span>'+(i===REL.length-1?'<span class="vchip here">YOU ARE HERE</span>':'')+'</div>'
+      +'<div class="vline">'+r.line+'</div><div class="vgrid">'
+      +r.items.map(function(e,k){return '<div class="vcard" style="animation-delay:'+(k*.06)+'s"><div class="vic">'+ico(e[0],21)+'</div><div><h4>'+e[1]+'</h4><p>'+e[2]+'</p></div></div>';}).join('')
+      +'</div>';
+  }
+  modal.querySelectorAll('.vstop').forEach(function(b){b.onclick=function(){show(+b.dataset.i);};});
+  show(sel);
   document.addEventListener('keydown', _versionModalEscHandler);
 }
 
