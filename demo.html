@@ -88,8 +88,11 @@
     .map(function(p){return{chain_id:p[0],proposal_id:p[1],title:p[2],status:p[3],voting_end_time:new Date(NOW+p[4]*DAY).toISOString(),yes_pct:p[5],no_pct:p[6],abstain_pct:p[7],veto_pct:p[8]};});
   var BRIDGE='<scr'+'ipt>(function(){try{Object.defineProperty(window,"localStorage",{configurable:true,value:parent.localStorage});}catch(e){}window.fetch=function(u,o){return parent.fetch(u,o);};window.open=function(){return parent.open();};})();</scr'+'ipt>';
 
+  var SPLIT={cosmos:[.5,.3,.2],osmosis:[.8,.2]},seen={};
+  var STAKES=VALS.map(function(v){var c=v.chain_id,i=seen[c]||0;seen[c]=i+1;return{user_id:UID,chain_id:c,address:v.address,staked:BAL[c][0]*(SPLIT[c]?SPLIT[c][i]:1)};});
+
   var DB={
-    cloud_users:[USER],balances_cache:bal,transactions:tx,daily_balance_history:dbh,
+    validator_stakes:STAKES,cloud_users:[USER],balances_cache:bal,transactions:tx,daily_balance_history:dbh,
     prices_cache:Object.keys(PRICE).map(function(c){return{coin_id:c,price_eur:PRICE[c][0],symbol:SYM[c]||null,logo_url:null,change_24h:PRICE[c][1],updated_at:new Date().toISOString()};}),
     wallet_names:[{user_id:UID,base_id:W1.slice(0,Math.min(20,W1.length-6)),custom_name:'Main',color:'#9f73ff'},{user_id:UID,base_id:W2.slice(0,Math.min(20,W2.length-6)),custom_name:'Cold storage',color:'#64c8ff'},{user_id:UID,base_id:ADA.slice(5,25),custom_name:'Cardano',color:'#2a9df4'}],
     validators_cache:VALS,validator_quality_cache:QUAL,
@@ -1340,6 +1343,38 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 @keyframes ggSpinCW{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @keyframes ggSpinCCW{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 @keyframes ggPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.18);opacity:.3}}
+.stk-row.has{cursor:pointer;}
+.stk-row .vx{display:inline-block;font-size:10px;color:var(--muted);margin-left:8px;border:1px solid var(--border2);border-radius:20px;padding:1px 8px;white-space:nowrap;}
+.stk-row .vx i{font-style:normal;display:inline-block;transition:transform .2s;}
+.stk-row .vx.j{color:var(--red);border-color:var(--red);}
+.stk-row.open{border-bottom-left-radius:0;border-bottom-right-radius:0;}
+.stk-row.open .vx i{transform:rotate(180deg);}
+.stk-row+.vp{display:none;}
+.stk-row.open+.vp{display:block;}
+.vp{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-top:0;border-radius:0 0 12px 12px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%);padding:10px 0 4px;}
+.vp-bar{display:flex;gap:3px;height:8px;margin:0 14px 8px;}
+.vp-bar b{display:block;min-width:2px;border-radius:4px;background:var(--c);}
+.vp-v{padding:9px 14px 9px 30px;border-top:1px solid var(--border2);}
+.vp-v:first-child{border-top:0;}
+.vp-v .stk-cell b{font-size:12px;}
+.vp-v .stk-cell.y b{font-size:13px;}
+.vp-v.j .stk-cell b,.vp-v.j .vp-m b{color:var(--red);}
+.vp-av{position:relative;width:28px;height:28px;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#10131c;background:var(--c);}
+.vp-av.j{background:var(--red);}
+.vp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.vp-nm{display:flex;align-items:center;gap:6px;min-width:0;}
+.vp-nm b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vp-st{font-size:9px;flex:none;border-radius:20px;padding:1px 7px;color:var(--green);border:1px solid color-mix(in srgb,var(--green) 40%,transparent);}
+.vp-st.j{color:var(--red);border-color:var(--red);}
+.vp-m{display:none;}
+.vp-warn{font-size:11px;color:var(--red);padding:4px 14px 8px;}
+@media(max-width:700px){
+.vp-v.stk-grid{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;}
+.vp-v .stk-cell{display:none;}
+.vp-v .stk-coin{min-width:0;}
+.vp-v .vp-m{display:block;text-align:right;flex:none;font-family:"JetBrains Mono",monospace;}
+.vp-v .vp-m b{font-size:13px;color:var(--green);}
+}
 </style>
 <style id="gg-foot-css">
 #gg-foot{margin-top:auto;flex-shrink:0;position:relative;height:84px;border:1px solid var(--border);border-radius:14px;overflow:hidden;font:500 11px "JetBrains Mono",monospace;color:var(--muted);}
@@ -3169,15 +3204,79 @@ function _stkEur(v){
   var d=Math.abs(v)<10?2:0;
   return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'€';
 }
+function _safeUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'()<>\\`]+$/.test(u)?u:null;}
+// ─── Where you stake (validators / pool) ─────────────────────────
+var _stkX={uid:null,at:0,busy:false,v:{}},_stkOpen={};
+async function _stkLoad(){
+  if(!_user||!_user.id)return;
+  var uid=_user.id;
+  if(_stkX.busy||(_stkX.uid===uid&&Date.now()-_stkX.at<300000))return;
+  _stkX.busy=true;
+  async function get(q){
+    try{var r=await fetch(_SB_URL+"/rest/v1/"+q,{headers:_SB_H,signal:AbortSignal.timeout(10000)});return r.ok?await r.json():[];}
+    catch(e){return[];}
+  }
+  var res=await Promise.all([
+    get("validator_stakes?select=chain_id,address,staked&user_id=eq."+uid),
+    get("validators_cache?select=chain_id,address,moniker,logo_url,jailed&user_id=eq."+uid),
+    get("cardano_info?select=data&user_id=eq."+uid)
+  ]);
+  var info={},v={};
+  (res[1]||[]).forEach(function(x){info[x.chain_id+'|'+x.address]=x;});
+  (res[0]||[]).forEach(function(x){
+    var i=info[x.chain_id+'|'+x.address]||{},amt=Number(x.staked)||0;
+    if(amt<=0)return;
+    (v[x.chain_id]=v[x.chain_id]||[]).push({name:i.moniker||(x.address.slice(0,18)+'…'),logo:i.logo_url,jailed:i.jailed===true,amt:amt});
+  });
+  // Cardano: the whole stake goes to one pool
+  var pools=(res[2]||[]).map(function(x){return x.data||{};}).filter(function(d){return d.pool_id;});
+  if(pools.length){
+    var names=pools.map(function(d){var p=d.pool||{};return (p.name||d.pool_id.slice(0,14)+'…')+(p.ticker?' ('+p.ticker+')':'');});
+    v.cardano=[{name:names.filter(function(n,i){return names.indexOf(n)===i;}).join(' · '),pool:true,amt:0,jailed:pools.every(function(d){return d.pool&&d.pool.status==='retired';})}];
+  }
+  Object.keys(v).forEach(function(k){v[k].sort(function(a,b){return b.amt-a.amt;});});
+  _stkX={uid:uid,at:Date.now(),busy:false,v:v};
+  if(_nav==='staking')_renderSection('staking');
+  else{var el=document.getElementById('staking-content');if(el)el.innerHTML=_buildStakingRows();}
+}
+function _stkVals(id){
+  if(!_user||_stkX.uid!==_user.id)return [];
+  var list=_stkX.v[id]||[];
+  if(list.length&&list[0].pool)return [Object.assign({},list[0],{amt:(userdata[id]&&userdata[id].staked)||0})];
+  return list;
+}
+function _stkJailed(id){return _stkVals(id).reduce(function(t,x){return t+(x.jailed?x.amt:0);},0);}
+function _stkToggle(row){
+  var id=row.getAttribute('data-stk'),open=!row.classList.contains('open');
+  _stkOpen[id]=open;row.classList.toggle('open',open);row.setAttribute('aria-expanded',open);
+}
+function _stkPanel(s,vals,P){
+  var total=vals.reduce(function(t,x){return t+x.amt;},0)||1,price=prices[s.id]||0;
+  var shade=function(i){return Math.max(.45,1-i*.18);};
+  var bar=vals.length>1?'<div class="vp-bar">'+vals.map(function(x,i){return '<b style="width:'+(x.amt/total*100).toFixed(2)+'%;'+(x.jailed?'background:var(--red)':'opacity:'+shade(i))+'"></b>';}).join('')+'</div>':'';
+  var rows=vals.map(function(x,i){
+    var day=x.jailed?0:x.amt*s.apr/100/365,u=_safeUrl(x.logo),j=x.jailed?' j':'';
+    var money=function(n){return day?'+'+_stkEur(day*n*price):'0€';},coins=function(n){return day?'+'+_fmtC(day*n,s.sym):'0 '+_esc(s.sym);};
+    return '<div class="stk-grid vp-v'+j+'"><div class="stk-coin"><span class="vp-av'+j+'">'+_esc(x.name.charAt(0).toUpperCase())+(u?'<img src="'+u+'" alt="" onerror="this.remove()">':'')+'</span>'
+      +'<div style="min-width:0;"><div class="vp-nm"><b>'+_esc(x.name)+'</b><span class="vp-st'+j+'">'+(x.jailed?(x.pool?'Retired':'Jailed'):'Active')+'</span></div>'
+      +'<div class="stk-sub">'+_fmtC(x.amt,s.sym)+' · '+Math.round(x.amt/total*100)+'%</div></div></div>'
+      +P.map(function(p){return '<div class="stk-cell'+(p[1]===365?' y':'')+'"><b>'+money(p[1])+'</b><span class="stk-sub">'+coins(p[1])+'</span></div>';}).join('')
+      +'<div class="vp-m"><b>'+money(365)+'</b><div class="stk-sub">per year</div></div></div>';
+  }).join('');
+  var warn=vals.some(function(x){return x.jailed;})?'<div class="vp-warn">⚠ This stake earns no rewards right now.</div>':'';
+  return '<div class="vp" style="--c:'+_stkColor(s.sym)+'">'+bar+rows+warn+'</div>';
+}
+
 // per-coin daily rewards, biggest first
 function _stakingList(){
   return activeCoinIds.filter(function(id){return CHAIN_APR[id]&&(userdata[id]&&userdata[id].staked||0)>0&&_shouldShow(id);}).map(function(id){
     var staked=userdata[id].staked,apr=CHAIN_APR[id]||0,sym=(coinReg[id]&&coinReg[id].sym)||id.toUpperCase();
-    var day=staked*apr/100/365;
+    var day=Math.max(0,staked-_stkJailed(id))*apr/100/365;
     return {id:id,sym:sym,staked:staked,apr:apr,day:day,eurDay:day*(prices[id]||0)};
   }).sort(function(a,b){return b.eurDay-a.eurDay;});
 }
 function _buildStakingRows(){
+  _stkLoad();
   var list=_stakingList();
   if(!list.length)return '<div style="color:var(--muted);font-size:11px;text-align:center;padding:14px 0;">No staked tokens found</div>';
   var P=[['DAY',1],['WEEK',7],['MONTH',30],['YEAR',365]];
@@ -3185,12 +3284,15 @@ function _buildStakingRows(){
   return head+list.map(function(s){
     var logo=logoUrl(s.id);
     var img=logo?'<img class="stk-logo" style="background:'+_coinBg(s.id)+'" src="'+logo+'" alt="">':'<span class="stk-logo">'+s.sym.slice(0,2)+'</span>';
-    return '<div class="stk-grid stk-row" style="--c:'+_stkColor(s.sym)+'">'
-      +'<div class="stk-coin">'+img+'<div><div><b style="font-size:13px;">'+s.sym+'</b><span class="stk-apr">APR '+Number(s.apr).toLocaleString('en-US')+'%</span></div><div class="stk-sub">'+_fmtC(s.staked,s.sym)+' staked</div></div></div>'
+    var vals=_stkVals(s.id),open=!!_stkOpen[s.id],jail=vals.some(function(x){return x.jailed;});
+    var chip=vals.length?'<span class="vx'+(jail?' j':'')+'">'+(jail?'⚠ ':'')+(vals[0].pool?'1 pool':vals.length+(vals.length===1?' validator':' validators'))+' <i>▾</i></span>':'';
+    var attrs=vals.length?' data-stk="'+_esc(s.id)+'" role="button" tabindex="0" aria-expanded="'+open+'" onclick="_stkToggle(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();_stkToggle(this);}"':'';
+    return '<div class="stk-grid stk-row'+(vals.length?' has':'')+(vals.length&&open?' open':'')+'" style="--c:'+_stkColor(s.sym)+'"'+attrs+'>'
+      +'<div class="stk-coin">'+img+'<div><div><b style="font-size:13px;">'+s.sym+'</b><span class="stk-apr">APR '+Number(s.apr).toLocaleString('en-US')+'%</span>'+chip+'</div><div class="stk-sub">'+_fmtC(s.staked,s.sym)+' staked</div></div></div>'
       +P.map(function(p){
         return '<div class="stk-cell'+(p[1]===365?' y':'')+'"><small>'+p[0]+'</small><b>+'+_stkEur(s.eurDay*p[1])+'</b><span class="stk-sub">+'+_fmtC(s.day*p[1],s.sym)+'</span></div>';
       }).join('')
-      +'</div>';
+      +'</div>'+(vals.length?_stkPanel(s,vals,P):'');
   }).join('');
 }
 
