@@ -4123,13 +4123,13 @@ async function _validateCachedUsersAgainstDB(){
   ].concat(D.map(function(x){return {t:2,n:x.n,d:x.d,k:x.k,img:x.thumb}}));
   host.innerHTML='<div class="tb">'+T.map(function(t){return '<button type="button">'+t+'</button>'}).join('')+'</div><div class="f">'+S.map(function(s){return s.img?'<img src="'+s.img+'" alt="'+s.n+'">':'<div class="st">'+s.h+'</div>'}).join('')+'<div class="c"><span></span><small></small></div></div><div class="d"></div>';
   var peek=null;
-  function drop(now){var e=peek;peek=null;if(!e)return;if(now){e.remove();return}e.style.opacity=0;setTimeout(function(){e.remove()},700)}
+  function drop(now){if(window.ggPanelPeek)window.ggPanelPeek(null);var e=peek;peek=null;if(!e)return;if(now){e.remove();return}e.style.opacity=0;setTimeout(function(){e.remove()},700)}
   function show(k){
     drop(true);
     var e=k==='xmas'?(window.ggXmas&&window.ggXmas()):(window.ggScene&&window.ggScene(k));
     if(!e)return;
     if(k==='xmas')e.style.background='radial-gradient(ellipse at 50% 30%,#2a1d0c,#070609 70%)';
-    e.id='gg-peek';e.style.opacity=0;e.style.transition='opacity .7s';peek=e;e.offsetWidth;e.style.opacity=1;
+    e.id='gg-peek';if(window.ggPanelPeek)window.ggPanelPeek(k);e.style.opacity=0;e.style.transition='opacity .7s';peek=e;e.offsetWidth;e.style.opacity=1;
   }
   var f=host.querySelector('.f'),slides=[].slice.call(f.children,0,S.length),tabs=host.querySelectorAll('.tb button'),dots=host.querySelector('.d'),n=0,timer,hide;
   function fit(){var w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;var z=Math.min(w/360,(h-36)/170);f.querySelectorAll('.st').forEach(function(e){e.style.transform='scale('+z+')'})}
@@ -4228,6 +4228,8 @@ body:has(.screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-f
 .ggi-list li b{display:block;color:#eeeaf6;font-size:12.5px;}
 body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) !important;}
 @media (min-width:761px){
+  .gg-page:has(#screen-landing.active){padding:24px 0 !important;}
+  body:has(#screen-landing.active) #main-wrap{margin-top:auto !important;margin-bottom:auto !important;}
   #screen-landing .gg-ld{display:grid;grid-template-columns:400px minmax(0,1fr);border-radius:24px;overflow:hidden;border:1px solid rgba(245,194,74,.22);background:rgba(17,15,22,.94);box-shadow:0 30px 80px rgba(0,0,0,.6);}
   #screen-landing .gg-ld-side{display:flex;flex-direction:column;justify-content:center;padding:26px 24px;background:radial-gradient(ellipse at 50% 12%,rgba(245,194,74,.2),transparent 55%),linear-gradient(#0b0a14,#1f1728);}
   #screen-landing .gg-ld-main{display:flex;flex-direction:column;justify-content:center;padding:18px;}
@@ -4304,12 +4306,21 @@ body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) 
     if(!k) return;
     var NAME={winter:'Winter',spring:'Spring',easter:'Easter',summer:'Summer',autumn:'Autumn',halloween:'Halloween',xmas:'Christmas'};
     var BG={winter:'linear-gradient(#030916,#0c2036 70%,#27405c)',spring:'linear-gradient(#050b12,#0c1a22 70%,#17302e)',easter:'linear-gradient(#050714,#141936 70%,#2c2342)',summer:'linear-gradient(#0b1030,#1a1f45 70%,#3f2a40)',autumn:'linear-gradient(#120b08,#2b1b10 70%,#1c120c)',halloween:'linear-gradient(#0a0616,#24123a 70%,#3f2038)',xmas:'linear-gradient(#08070b,#1b1410 70%,#100d10)'};
-    var img=document.querySelector('#gg-slides img[alt="'+NAME[k]+'"]');
-    if(!img) return;
-    document.querySelectorAll('.ggi-side,.gg-ld-side').forEach(function(side){
-      var art=document.createElement('div'); art.className='gg-season-art'; art.style.backgroundImage='url("'+img.src+'")';
-      side.style.setProperty('--sbg',BG[k]); side.classList.add('has-season'); side.insertBefore(art,side.firstChild);
+    var sides=[].slice.call(document.querySelectorAll('.ggi-side,.gg-ld-side'));
+    sides.forEach(function(side){
+      var art=document.createElement('div'); art.className='gg-season-art'; side.insertBefore(art,side.firstChild);
     });
+    function paint(key){
+      var img=document.querySelector('#gg-slides img[alt="'+NAME[key]+'"]');
+      if(!img) return;
+      sides.forEach(function(side){
+        side.querySelector('.gg-season-art').style.backgroundImage='url("'+img.src+'")';
+        side.style.setProperty('--sbg',BG[key]); side.classList.add('has-season');
+      });
+    }
+    paint(k);
+    /* προεπισκόπηση από την καρτέλα SEASONS· με null γυρίζει στην τρέχουσα εποχή */
+    window.ggPanelPeek=function(key){ paint(key||k); };
   }catch(e){ console.warn('[panel-season]',e); }
 })();
 </script>
