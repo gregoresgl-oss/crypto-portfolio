@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
+<!-- χωρίς PIN: κατευθείαν στο login, πριν φορτώσει οτιδήποτε άλλο -->
+<script>if(sessionStorage.getItem("pin_ok")!=="1"){window.stop();location.replace("login.html");}</script>
 <script src="gg-frame.js?v=2"></script>
 <script src="gg-lang.js?v=3"></script>
 <meta charset="UTF-8">
