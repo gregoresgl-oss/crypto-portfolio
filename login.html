@@ -4070,6 +4070,7 @@ async function _validateCachedUsersAgainstDB(){
       return el;
     };
     if(!name || !T[name] || !T[name].f) return;
+    S.dataset.season=name;
     page.parentNode.insertBefore(S,page);
     function draw(){
       S.innerHTML=''; AV.innerHTML='';
@@ -4154,11 +4155,11 @@ async function _validateCachedUsersAgainstDB(){
 })();
 </script>
 <style id="gg-invite-css">
-body:has(.screen[id^="screen-inv-"].active) #main-wrap{width:min(720px,calc(100vw - 24px)) !important;}
-.gg-page:has(.screen[id^="screen-inv-"].active){padding:24px 0 !important;align-items:flex-start;height:100vh;height:100dvh;overflow-y:auto;box-sizing:border-box;}
-body:has(.screen[id^="screen-inv-"].active) #main-wrap{margin-top:auto !important;margin-bottom:auto !important;}
-.screen[id^="screen-inv-"] > .gg-screen-logo{display:none !important;}
-.screen[id^="screen-inv-"] > .card.ggi{display:grid;grid-template-columns:270px minmax(0,1fr);padding:0;overflow:hidden;border-radius:24px;border:1px solid rgba(245,194,74,.22);background:rgba(17,15,22,.94);box-shadow:0 30px 80px rgba(0,0,0,.6);}
+body:has(.screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-forgot-pass,#screen-forgot-sent,#screen-reset-password,#screen-password-done,#screen-forgot-pin,#screen-set-pin,#screen-pin-done,#screen-lockout).active) #main-wrap{width:min(720px,calc(100vw - 24px)) !important;}
+.gg-page:has(.screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-forgot-pass,#screen-forgot-sent,#screen-reset-password,#screen-password-done,#screen-forgot-pin,#screen-set-pin,#screen-pin-done,#screen-lockout).active){padding:24px 0 !important;align-items:flex-start;height:100vh;height:100dvh;overflow-y:auto;box-sizing:border-box;}
+body:has(.screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-forgot-pass,#screen-forgot-sent,#screen-reset-password,#screen-password-done,#screen-forgot-pin,#screen-set-pin,#screen-pin-done,#screen-lockout).active) #main-wrap{margin-top:auto !important;margin-bottom:auto !important;}
+.screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-forgot-pass,#screen-forgot-sent,#screen-reset-password,#screen-password-done,#screen-forgot-pin,#screen-set-pin,#screen-pin-done,#screen-lockout) > .gg-screen-logo{display:none !important;}
+.screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-forgot-pass,#screen-forgot-sent,#screen-reset-password,#screen-password-done,#screen-forgot-pin,#screen-set-pin,#screen-pin-done,#screen-lockout) > .card.ggi{display:grid;grid-template-columns:270px minmax(0,1fr);padding:0;overflow:hidden;border-radius:24px;border:1px solid rgba(245,194,74,.22);background:rgba(17,15,22,.94);box-shadow:0 30px 80px rgba(0,0,0,.6);}
 .ggi{--acc:#f5c24a;}
 .ggi-side{position:relative;display:flex;flex-direction:column;padding:22px 22px 24px;background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 58%),linear-gradient(#0b0a14,#1f1728);border-right:1px solid rgba(255,255,255,.06);}
 .ggi-side::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;background-image:radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#fff,transparent),radial-gradient(1.4px 1.4px at 150px 40px,#fff,transparent),radial-gradient(1px 1px at 60px 150px,#fff,transparent),radial-gradient(1px 1px at 180px 120px,#fff,transparent);background-size:200px 180px;}
@@ -4183,8 +4184,8 @@ body:has(.screen[id^="screen-inv-"].active) #main-wrap{margin-top:auto !importan
 .ggi-main .auth-banner{border-radius:14px;}
 .ggi #av-grid,.ggi #c-row{justify-content:flex-start !important;}
 @media (max-width:760px){
-  .gg-page:has(.screen[id^="screen-inv-"].active){padding:10px 0 !important;}
-  .screen[id^="screen-inv-"] > .card.ggi{display:block;}
+  .gg-page:has(.screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-forgot-pass,#screen-forgot-sent,#screen-reset-password,#screen-password-done,#screen-forgot-pin,#screen-set-pin,#screen-pin-done,#screen-lockout).active){padding:10px 0 !important;}
+  .screen:is([id^="screen-inv-"],#screen-auth,#screen-returning,#screen-forgot-pass,#screen-forgot-sent,#screen-reset-password,#screen-password-done,#screen-forgot-pin,#screen-set-pin,#screen-pin-done,#screen-lockout) > .card.ggi{display:block;}
   .ggi-side{padding:14px 18px 14px;border-right:0;border-bottom:1px solid rgba(255,255,255,.06);}
   .ggi-side .auth-hero{transform:scale(.78);margin:0 auto -4px !important;}
   .ggi-brand{font-size:12px;}
@@ -4217,6 +4218,99 @@ body:has(.screen[id^="screen-inv-"].active) #main-wrap{margin-top:auto !importan
     card.classList.add('ggi'); card.style.setProperty('--acc',ACC[k]||'#f5c24a');
     card.appendChild(side); card.appendChild(main);
   });
+})();
+</script>
+<style id="gg-cards-css">
+.screen > .card.ggi{padding:0 !important;}
+.ggi-list{position:relative;list-style:none;margin:20px 0 0;padding:0;}
+.ggi-list li{display:flex;gap:11px;align-items:flex-start;padding:9px 11px;margin-bottom:7px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-size:12px;line-height:1.45;color:#9d98a7;text-align:left;}
+.ggi-list li span{font-size:16px;line-height:1.2;}
+.ggi-list li b{display:block;color:#eeeaf6;font-size:12.5px;}
+body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) !important;}
+@media (min-width:761px){
+  #screen-landing .gg-ld{display:grid;grid-template-columns:400px minmax(0,1fr);border-radius:24px;overflow:hidden;border:1px solid rgba(245,194,74,.22);background:rgba(17,15,22,.94);box-shadow:0 30px 80px rgba(0,0,0,.6);}
+  #screen-landing .gg-ld-side{display:flex;flex-direction:column;justify-content:center;padding:26px 24px;background:radial-gradient(ellipse at 50% 12%,rgba(245,194,74,.2),transparent 55%),linear-gradient(#0b0a14,#1f1728);}
+  #screen-landing .gg-ld-main{display:flex;flex-direction:column;justify-content:center;padding:18px;}
+  #screen-landing .gg-ld-main .card{border:0;background:none;box-shadow:none;}
+  #screen-landing .gg-ld-side .gg-landing-block{margin:0 !important;}
+  #screen-landing .gg-ld-side #gg-slides{margin:22px 0 0;}
+  #screen-landing .gg-ld-side #gg-slides .f{height:clamp(150px,24vh,214px);}
+}
+@media (max-width:760px){
+  body:has(#screen-landing.active) #main-wrap{width:min(360px,93vw) !important;}
+  .ggi-list{display:none;}
+  /* κινητό: όπως πριν — λογότυπο, επιλογές, slider */
+  #screen-landing .gg-ld{display:flex;flex-direction:column;}
+  #screen-landing .gg-ld-side{display:contents;}
+  #screen-landing .gg-ld-main{order:2;}
+  #screen-landing #gg-slides{order:3;}
+}
+</style>
+<script id="gg-cards-js">
+(function(){
+  function li(i,t,d){return '<li><span>'+i+'</span><div><b>'+t+'</b>'+d+'</div></li>'}
+  function list(a){return '<ul class="ggi-list">'+a.map(function(x){return li(x[0],x[1],x[2])}).join('')+'</ul>'}
+  function steps(S,n){return '<ol class="ggi-steps">'+S.map(function(s,i){var c=i<n?'done':i===n?'on':'';return '<li class="'+c+'"><i>'+(c==='done'?'✓':i+1)+'</i>'+s+'</li>'}).join('')+'</ol>'}
+  var PW=['Your email','Link in your inbox','New password','Done'];
+  var P={
+   'auth':['#f5c24a','🔑',list([['⏳','Unbonding alerts','Email and push, the moment it starts'],['📡','New coin radar','Airdrops and IBC tokens'],['📊','Your portfolio','All chains in one place']])],
+   'returning':['#f5c24a','👋',list([['⚡','Quick sign-in','Just your 4-digit PIN'],['🛡️','Protected','5 wrong tries lock the account']])],
+   'forgot-pass':['#f5c24a','✉️',steps(PW,0)],
+   'forgot-sent':['#a78bfa','📬',steps(PW,1)],
+   'reset-password':['#6fb1ff','🔐',steps(PW,2)],
+   'password-done':['#4ce0ad','✅',steps(PW,4)],
+   'forgot-pin':['#f5c24a','🔢',list([['✉️','Sign in with email','Then choose a new PIN'],['🔒','Your data stays','Nothing is deleted']])],
+   'set-pin':['#f5c24a','🔢',list([['⚡','Quick sign-in','4 digits instead of a password'],['🛡️','Stored hashed','Nobody can read it']])],
+   'pin-done':['#4ce0ad','✅',list([['⚡','All set','Use your PIN next time']])],
+   'lockout':['#ff6b78','⛔',list([['🛡️','Why this happened','Protection against guessing'],['🔒','Your funds are safe','GGWALL is read-only']])]
+  };
+  Object.keys(P).forEach(function(k){
+    var card=document.querySelector('#screen-'+k+' > .card'); if(!card||card.classList.contains('ggi')) return;
+    var p=P[k], main=document.createElement('div'), side=document.createElement('div');
+    main.className='ggi-main'; side.className='ggi-side';
+    while(card.firstChild) main.appendChild(card.firstChild);
+    side.innerHTML='<div class="ggi-brand">GGWALL</div>';
+    var hero=main.querySelector('.auth-hero');
+    if(!hero){hero=document.createElement('div');hero.className='auth-hero';hero.innerHTML='<div class="auth-hero-ring r1"></div><div class="auth-hero-ring r2"></div><div class="auth-hero-disk" style="font-size:19px">'+p[1]+'</div>';}
+    side.appendChild(hero);
+    side.insertAdjacentHTML('beforeend',p[2]+'<div class="ggi-ro">🔒 Read-only. We never ask for<br>seed phrases or private keys.</div>');
+    card.classList.add('ggi'); card.style.setProperty('--acc',p[0]); card.appendChild(side); card.appendChild(main);
+  });
+  var scr=document.getElementById('screen-landing'), slides=document.getElementById('gg-slides');
+  if(scr&&slides){
+    var block=scr.querySelector('.gg-landing-block'), card=scr.querySelector('.card');
+    var wrap=document.createElement('div'), L=document.createElement('div'), R=document.createElement('div');
+    wrap.className='gg-ld'; L.className='gg-ld-side'; R.className='gg-ld-main';
+    scr.appendChild(wrap); wrap.appendChild(L); wrap.appendChild(R);
+    if(block) L.appendChild(block); L.appendChild(slides); R.appendChild(card);
+  }
+})();
+</script>
+<style id="gg-panel-season-css">
+.screen.active > div:not(.card):not([class]):not([id]):has(.ssl,img){display:none !important;}
+/* εποχικό αριστερό πλαίσιο */
+.gg-season-art{position:absolute;left:0;right:0;bottom:0;height:170px;background:no-repeat center bottom/100% auto;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 22%,#000 62%);mask-image:linear-gradient(transparent 22%,#000 62%);}
+.ggi-side.has-season{background:var(--sbg) !important;padding-bottom:128px;}
+.ggi-side.has-season .ggi-ro{text-shadow:0 1px 4px #000;color:#c9c5d0;}
+@media (min-width:761px){ #screen-landing .gg-ld-side.has-season{position:relative;background:var(--sbg) !important;padding-bottom:110px;} #screen-landing .gg-ld-side.has-season > *:not(.gg-season-art){position:relative;z-index:1;} }
+@media (max-width:760px){ .ggi-side.has-season{padding-bottom:14px;} .ggi-side .gg-season-art{height:100%;background-size:cover;opacity:.55;} #screen-landing .gg-season-art{display:none;} }
+</style>
+<script id="gg-panel-season-js">
+(function(){
+  try{
+    /* η ίδια εποχή με το φόντο της σελίδας (σέβεται τη ρύθμιση του admin) */
+    var el=document.getElementById('gg-season');
+    var k=document.getElementById('gg-xmas')?'xmas':(el&&el.dataset.season);
+    if(!k) return;
+    var NAME={winter:'Winter',spring:'Spring',easter:'Easter',summer:'Summer',autumn:'Autumn',halloween:'Halloween',xmas:'Christmas'};
+    var BG={winter:'linear-gradient(#030916,#0c2036 70%,#27405c)',spring:'linear-gradient(#050b12,#0c1a22 70%,#17302e)',easter:'linear-gradient(#050714,#141936 70%,#2c2342)',summer:'linear-gradient(#0b1030,#1a1f45 70%,#3f2a40)',autumn:'linear-gradient(#120b08,#2b1b10 70%,#1c120c)',halloween:'linear-gradient(#0a0616,#24123a 70%,#3f2038)',xmas:'linear-gradient(#08070b,#1b1410 70%,#100d10)'};
+    var img=document.querySelector('#gg-slides img[alt="'+NAME[k]+'"]');
+    if(!img) return;
+    document.querySelectorAll('.ggi-side,.gg-ld-side').forEach(function(side){
+      var art=document.createElement('div'); art.className='gg-season-art'; art.style.backgroundImage='url("'+img.src+'")';
+      side.style.setProperty('--sbg',BG[k]); side.classList.add('has-season'); side.insertBefore(art,side.firstChild);
+    });
+  }catch(e){ console.warn('[panel-season]',e); }
 })();
 </script>
 </body>
