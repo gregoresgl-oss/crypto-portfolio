@@ -1646,8 +1646,9 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
       </div>
       <div class="auth-banner danger" style="margin-bottom:14px;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <div>Your account was locked for security. Contact the <b>administrator</b> to unlock it.</div>
+        <div>Your account was locked for security. It unlocks by itself after <b>1 hour</b>.</div>
       </div>
+      <div class="lockout-box" id="gg-cool"><div style="font-size:11px;color:var(--muted);">Try again in</div><div class="lockout-timer"><b>60:00</b></div></div>
       <button class="btn-ghost" onclick="_showScreen('forgot-pin')" style="margin-bottom:8px;">🔑 Reset PIN with password</button>
       <div style="font-size:10px;color:var(--muted);text-align:center;">Forgot your password? <a href="#" onclick="event.preventDefault();_showScreen('forgot-pass');" style="color:var(--gold);text-decoration:underline;">Reset here</a>.</div>
     </div>
@@ -3392,6 +3393,7 @@ async function _checkPin(){
       _loginSuccess(u);
     }else if(data?.error==='locked'){
       // Account locked
+      window._ggLockedAt=data.locked_at||null;
       _showScreen('lockout');
     }else if(data?.error==='no_pin_set'){
       // PIN missing — but ALSO check that the user still exists in cloud_users
@@ -4323,6 +4325,32 @@ body:has(#screen-landing.active) #main-wrap{width:min(800px,calc(100vw - 24px)) 
     /* προεπισκόπηση από την καρτέλα SEASONS· με null γυρίζει στην τρέχουσα εποχή */
     window.ggPanelPeek=function(key){ paint(key||k); };
   }catch(e){ console.warn('[panel-season]',e); }
+})();
+</script>
+<script id="gg-cooldown-js">
+(function(){
+  /* κλείδωμα PIN: λήγει 1 ώρα μετά (ο έλεγχος γίνεται στον server, εδώ μόνο η αντίστροφη μέτρηση) */
+  var scr=document.getElementById('screen-lockout'), box=document.getElementById('gg-cool'), t, until=0;
+  if(!scr||!box) return;
+  function tick(){
+    var s=Math.ceil((until-Date.now())/1000);
+    if(s<=0){
+      clearInterval(t); t=null; window._ggLockedAt=null;
+      try{ localStorage.removeItem('ggwall_lockout'); }catch(e){}
+      _pinInput=''; _updatePinDots('pin-dots');
+      var h=document.getElementById('pinHint'); if(h){ h.textContent='You can try your PIN again.'; h.style.color=''; }
+      _showScreen('returning'); return;
+    }
+    box.querySelector('b').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);
+  }
+  new MutationObserver(function(){
+    var on=scr.classList.contains('active');
+    if(!on){ clearInterval(t); t=null; return; }
+    if(t) return;
+    var from=Date.parse(window._ggLockedAt||'')||Date.now();
+    until=Math.max(from+3600000, Date.now()+10000);
+    t=setInterval(tick,1000); tick();
+  }).observe(scr,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
