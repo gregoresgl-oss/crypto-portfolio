@@ -4,7 +4,7 @@
 //  - Robust error handling — no silent failures
 //  - Fallback values για title/body/icon
 //  - Use site icons paths που σίγουρα υπάρχουν
-const CACHE = 'ggwall-v3.5';
+const CACHE = 'ggwall-v3.6';
 const ASSETS = [
   './manifest.json',
   './icon192.png',
@@ -110,7 +110,8 @@ self.addEventListener('push', e => {
 
   const opts = {
     body: body,
-    icon: './icon192.png',
+    // Στο Android η εγκατεστημένη εφαρμογή δείχνει ήδη το λογότυπο αριστερά· χωρίς αυτό δεν διπλοεμφανίζεται
+    ...(/Android/i.test(self.navigator.userAgent) ? {} : { icon: './icon192.png' }),
     badge: './badge96.png',
     tag:   payload.tag || ('ggwall-' + Date.now()),
     data:  payload,
