@@ -1,0 +1,1405 @@
+<!-- v3.1 aggregate-movers -->
+<!doctype html>
+<html lang="en">
+<head>
+<script id="gg-theme">(function(){function set(t){document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
+var t='dark';try{t=localStorage.getItem('ggwall-theme')||'dark';}catch(e){}try{if(window.parent!==window)t=window.parent.document.documentElement.getAttribute('data-theme')||t;}catch(e){}set(t);
+window.addEventListener('storage',function(e){if(e.key==='ggwall-theme')set(e.newValue);});
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme')set(e.data.theme);});})();</script>
+<script src="gg-frame.js?v=2"></script>
+<script src="gg-lang.js?v=3"></script>
+<meta charset="utf-8" />
+<!-- MAINTENANCE CHECK -->
+<script>
+(function(){
+  if (location.pathname.endsWith('/maintenance.html')) return;
+  if (location.search.indexOf('bypass=GGWALL2026') > -1) {
+    sessionStorage.setItem('ggwall_maint_bypass', '1');
+    return;
+  }
+  if (sessionStorage.getItem('ggwall_maint_bypass') === '1') return;
+  
+  var SB_URL = 'https://rzrxulubttnjtxziodib.supabase.co';
+  var SB_ANON = 'sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';
+  
+  fetch(SB_URL + '/rest/v1/app_status?id=eq.1&select=maintenance_active,estimated_end', {
+    headers: { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON }
+  })
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(data){
+    if (!data || !data[0]) return;
+    var s = data[0];
+    if (s.maintenance_active) {
+      if (s.estimated_end && new Date(s.estimated_end) <= new Date()) return;
+      window.location.href = 'maintenance.html';
+    }
+  })
+  .catch(function(){});
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GGWALL · Watchtower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0d;
+    --bg-2:#0d0e13;
+    --card:#12151d;
+    --card-2:#161a24;
+    --gold:#f5c24a;
+    --gold-light:#f7e7b8;
+    --green:#7dd67d;
+    --red:#ff5f6d;
+    --orange:#fb923c;
+    --purple:#a78bfa;
+    --blue:#64b5ff;
+    --text:#e7e4d8;
+    --muted:rgba(231,228,216,0.5);
+    --dim:rgba(231,228,216,0.4);
+    --hair:rgba(255,255,255,0.06);
+    --hair-2:rgba(255,255,255,0.04);
+    --gold-hair:rgba(245,194,74,0.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(245,194,74,0.05), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(167,139,250,0.04), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
+  button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+  a{color:inherit;text-decoration:none}
+
+  /* ───────── shell ───────── */
+  .app{max-width:1480px;margin:0 auto;padding:28px 32px 80px}
+  @media (max-width:720px){ .app{padding:20px 16px 60px} }
+
+  /* ───────── topbar ───────── */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--hair)}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .orbit-mark{width:32px;height:32px;position:relative;flex-shrink:0}
+  .orbit-mark svg{width:100%;height:100%;overflow:visible}
+  @keyframes ggSpinCW{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes ggSpinCCW{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+  .brand-name{font-weight:700;letter-spacing:0.18em;font-size:14px;background:linear-gradient(90deg,#d4af5a,#f7e7b8 50%,#d4af5a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .brand-name .dim{color:var(--muted);font-weight:400;-webkit-text-fill-color:var(--muted)}
+  .nav{display:flex;gap:2px;align-items:center;background:rgba(255,255,255,0.025);border:1px solid var(--hair);border-radius:10px;padding:4px}
+  .nav a{padding:7px 14px;font-size:12.5px;color:var(--muted);border-radius:7px;letter-spacing:0.04em}
+  .nav a:hover{color:var(--text)}
+  .nav a.active{background:rgba(245,194,74,0.08);color:var(--gold);box-shadow:0 0 0 1px var(--gold-hair) inset}
+  .topbar-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px}
+  
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(125,214,125,0.55)}
+    70%{box-shadow:0 0 0 8px rgba(125,214,125,0)}
+    100%{box-shadow:0 0 0 0 rgba(125,214,125,0)}
+  }
+
+  /* ───────── page header ───────── */
+  .pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:28px 0 22px}
+  .pagehead h1{font-size:34px;font-weight:500;letter-spacing:-0.015em;margin:0}
+  .pagehead .eyebrow{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:0.22em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+  .pagehead .sub{color:var(--muted);font-size:14px;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+  .pagehead .sub .sep{color:var(--hair);}
+  .pagehead .sub .mono{color:var(--text)}
+
+  .chain-filter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,0.025);border:1px solid var(--hair);padding:5px;border-radius:11px}
+  .chain-filter button{
+    padding:7px 12px;font-size:12px;letter-spacing:0.04em;color:var(--muted);border-radius:7px;
+    display:inline-flex;align-items:center;gap:7px;transition:color .15s, background .15s
+  }
+  .chain-filter button:hover{color:var(--text)}
+  .chain-filter button.active{background:rgba(245,194,74,0.1);color:var(--gold);box-shadow:0 0 0 1px var(--gold-hair) inset}
+  .chain-filter .swatch{width:6px;height:6px;border-radius:50%}
+
+  .updated{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+  .updated .icn{color:var(--gold)}
+
+  /* ───────── stats grid ───────── */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  @media (max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.stats{grid-template-columns:1fr}}
+
+  /* ───────── two-col main ───────── */
+
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:14px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--hair-2)}
+  .card-head h3{margin:0;font-size:13px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--text)}
+  .card-head .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center}
+
+  /* aggregate signals (chains) */
+  .signals{display:flex;flex-direction:column}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase}
+  .badge.bullish{background:rgba(125,214,125,0.1);color:var(--green);box-shadow:inset 0 0 0 1px rgba(125,214,125,0.18)}
+  .badge.bearish{background:rgba(255,95,109,0.1);color:var(--red);box-shadow:inset 0 0 0 1px rgba(255,95,109,0.18)}
+  .badge.neutral{background:rgba(231,228,216,0.06);color:var(--muted);box-shadow:inset 0 0 0 1px var(--hair)}
+
+  /* movements timeline */
+  
+  .movement{
+    display:grid;grid-template-columns:62px 28px 1fr auto;gap:12px;align-items:center;
+    padding:13px 18px;border-left:2px solid transparent;transition:background .15s
+  }
+  .movement + .movement{border-top:1px solid var(--hair-2)}
+
+  .movement:hover{background:rgba(255,255,255,0.02)}
+  .movement .time{font-size:11.5px;color:var(--dim);letter-spacing:0.04em}
+  .movement .who{display:flex;flex-direction:column;gap:3px}
+  .movement .who .name{font-size:13px;font-weight:500}
+
+  /* tags */
+
+  /* sidebar (notify) */
+  .side{display:flex;flex-direction:column;gap:16px}
+
+  .toggle{position:relative;width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,0.07);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer;transition:background .2s}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#3a3d49;transition:transform .2s, background .2s}
+  .toggle.on{background:rgba(245,194,74,0.25);box-shadow:inset 0 0 0 1px rgba(245,194,74,0.45)}
+  .toggle.on::after{transform:translateX(16px);background:var(--gold)}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;
+    background:linear-gradient(to right, var(--gold) 0% var(--pct,30%), rgba(255,255,255,0.08) var(--pct,30%) 100%);
+    outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 0 4px rgba(245,194,74,0.18)
+  }
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold);border:none}
+
+  /* legend / breakdown card */
+
+  /* ───────── wallets table ───────── */
+  /* ───────── 21-day unlock forecast ───────── */
+
+  /* ───────── Top movers (validators) ───────── */
+  .movers{display:flex;flex-direction:column;padding:4px 0}
+
+  /* ───────── Whale unbondings (inline expand) ───────── */
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(239,68,68,0); }
+  }
+  
+  .whale-list{display:flex;flex-direction:column;gap:6px}
+  .whale-row{
+    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+    padding:7px 11px;border-radius:6px;background:rgba(255,255,255,0.02);
+    border-left:2px solid rgba(167,139,250,0.5)
+  }
+  .whale-row:hover{background:rgba(255,255,255,0.045)}
+  .whale-row.huge{border-left-color:#ef4444;background:rgba(239,68,68,0.04)}
+  .whale-row.huge:hover{background:rgba(239,68,68,0.07)}
+  .whale-icon{font-size:13px;line-height:1}
+  .whale-addr{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--text);
+    letter-spacing:-0.02em;line-height:1.3
+  }
+  .whale-mintscan-link{
+    color:var(--gold);text-decoration:none;font-size:9.5px;opacity:0.75;
+    transition:opacity 0.15s;font-family:'JetBrains Mono',monospace
+  }
+  .whale-mintscan-link:hover{opacity:1;text-decoration:underline}
+  .whale-amount{
+    font-family:'JetBrains Mono',monospace;font-weight:500;font-size:11.5px;
+    color:var(--text);text-align:right;white-space:nowrap
+  }
+
+  /* ───────── Cosmic banner ───────── */
+
+  /* ───────── Period toggle ───────── */
+  .period-toggle{display:inline-flex;background:rgba(255,255,255,0.025);border:1px solid var(--hair);border-radius:7px;padding:2px;gap:1px}
+  .period-toggle button{
+    padding:4px 10px;font-size:11px;color:var(--muted);border-radius:5px;
+    letter-spacing:0.04em;font-family:'JetBrains Mono',monospace;font-weight:500
+  }
+  .period-toggle button:hover{color:var(--text)}
+  .period-toggle button.active{background:rgba(245,194,74,0.1);color:var(--gold);box-shadow:0 0 0 1px var(--gold-hair) inset}
+  
+  /* ───────── Category breakdown (validators) v2 ───────── */
+
+  /* Old (kept for backward compat) */
+
+  .search{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.25);border:1px solid var(--hair);border-radius:8px;padding:7px 11px;min-width:240px}
+  .search input{background:none;border:0;outline:0;color:var(--text);font-family:inherit;font-size:13px;width:100%}
+  .search input::placeholder{color:var(--dim)}
+  .search .icn{color:var(--muted)}
+
+  .pct{font-weight:500}
+
+  .pct.flat{color:var(--muted)}
+
+  /* ───────── modal ───────── */
+
+  .modal{
+    width:min(820px,100%);max-height:90vh;overflow:auto;
+    background:linear-gradient(180deg,#161a24 0%, #11141c 100%);
+    border:1px solid rgba(245,194,74,0.18);border-radius:16px;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,0,0,0.4);
+    animation:modalin .2s ease-out;
+  }
+  @keyframes modalin{from{opacity:0;transform:translateY(8px) scale(0.98)}to{opacity:1;transform:none}}
+
+  .balance .v{font-size:26px;font-weight:500;letter-spacing:-0.01em}
+  .balance .eur{color:var(--muted);font-size:14px;margin-top:2px}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.03);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);transition:all .15s}
+  .btn:hover{background:rgba(255,255,255,0.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.12)}
+
+  /* empty state */
+  .empty{padding:32px 18px;text-align:center;color:var(--muted)}
+  
+  .empty .h{color:var(--text);font-size:14px;margin-bottom:4px}
+  .empty .s{font-size:12.5px}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:#181b25;border:1px solid var(--gold-hair);color:var(--gold);
+    padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;opacity:0;
+    transition:all .25s;display:flex;align-items:center;gap:8px;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,0.5)
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* utility */
+
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.06);border-radius:99px}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.1)}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ═══════════════════════════════════════════════════
+     MOBILE RESPONSIVE — fixes for screens ≤ 720px
+     ═══════════════════════════════════════════════════ */
+  @media (max-width: 720px) {
+    /* Topbar: stack brand + nav σε rows */
+    .topbar {
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 0;
+      margin-bottom: 10px;
+    }
+    .brand { order: 1; }
+    .topbar-right { order: 2; margin-left: auto; }
+    .nav {
+      order: 3; width: 100%;
+      justify-content: center;
+      padding: 3px;
+    }
+    .nav a { padding: 8px 12px; font-size: 12px; flex: 1; text-align: center; }
+
+    .topbar-right > .mono { font-size: 11px; }
+    
+    /* Page header: stack vertically */
+    .pagehead {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 16px 0 18px;
+    }
+    .pagehead h1 {
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    .pagehead .eyebrow { font-size: 10px; letter-spacing: 0.18em; margin-bottom: 6px; }
+    .pagehead .sub { font-size: 12px; gap: 10px; }
+    .pagehead > div:nth-child(2) { width: 100%; }
+    
+    /* Chain filter: scrollable horizontal */
+    .chain-filter {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chain-filter::-webkit-scrollbar { display: none; }
+    .chain-filter button {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .updated { font-size: 11px; }
+    
+    /* Stats: smaller cards */
+    .stats { gap: 10px; margin-bottom: 16px; }
+
+    /* Aggregate signal row: simplify */
+
+    .badge { padding: 4px 7px; font-size: 9.5px; letter-spacing: 0.08em; }
+
+    /* Signal detail: 2 cols αντί 4 */
+
+    /* Why button: full width on mobile */
+    .why-btn {
+      width: 100% !important;
+      justify-content: center !important;
+      padding: 10px 14px !important;
+      font-size: 12px !important;
+    }
+    
+    /* Movements: stack rows */
+    .movement {
+      grid-template-columns: 50px 22px 1fr;
+      gap: 8px;
+      padding: 11px 14px;
+    }
+    .movement .a {
+      grid-column: 3;
+      grid-row: 2;
+      text-align: left;
+      margin-top: 2px;
+    }
+    .movement .when { font-size: 10px; }
+    .movement .label { font-size: 12px; }
+    .movement .sub { font-size: 10.5px; }
+    
+    /* Cards: lighter padding */
+    .card { border-radius: 12px; }
+    .card-head { padding: 14px 16px 10px; }
+    .card-head h3 { font-size: 12px; letter-spacing: 0.14em; }
+    .card-head .meta { font-size: 10.5px; gap: 10px; }
+    
+    /* Side col spacing */
+    .side { gap: 12px; }
+    
+    /* Whale composition */
+
+    /* Notify card */
+
+    /* AI explanation modal: full screen on mobile */
+    #ai-explain-modal {
+      padding: 0 !important;
+    }
+    #ai-explain-modal > div {
+      max-width: 100% !important;
+      max-height: 100vh !important;
+      height: 100vh;
+      border-radius: 0 !important;
+      margin: 0;
+    }
+    
+    /* Wallet cards (mobile) — hide table, show cards */
+
+    /* Hide table-toolbar tag filter on small mobile (keep search) */
+
+    #tagFilter { width: 100%; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    #tagFilter::-webkit-scrollbar { display: none; }
+
+    /* Empty state */
+    .empty { padding: 24px 14px; }
+    .empty .h { font-size: 13px; }
+    .empty .s { font-size: 11px; }
+    
+    /* Toast */
+    .toast { left: 14px; right: 14px; bottom: 14px; max-width: none; }
+  }
+  
+  /* Desktop: hide mobile cards */
+
+  /* Extra small screens (≤ 380px) */
+  @media (max-width: 380px) {
+    .pagehead h1 { font-size: 20px; }
+
+    .badge { padding: 3px 6px; font-size: 9px; }
+    .nav a { padding: 7px 8px; font-size: 11px; }
+  }
+
+  /* ═════════ v4 layout ═════════ */
+  .app{max-width:1280px}
+  .ctrls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .up{color:#2fc48d}.down{color:#f06a6a}.flat{color:var(--muted)}.gold{color:var(--gold)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .tile{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px 18px}
+  .tl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tv{font:600 28px "JetBrains Mono",monospace;margin:10px 0 4px;letter-spacing:-.02em}
+  .ts{font-size:11.5px;color:var(--dim)}
+  .chains{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+  .chain{padding:18px;border-top:3px solid var(--c);display:flex;flex-direction:column}
+  .chain header{display:flex;align-items:center;gap:10px}.chain h3{margin:0;font-size:16px;font-weight:600}.chain small{color:var(--muted);font-size:11.5px}
+  .chain header .badge{margin-left:auto}
+  .cdot{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+  .cdot.sm{width:22px;height:22px;font-size:11px}
+  .conf{display:flex;align-items:center;gap:10px;margin:14px 0 12px;font-size:11px;color:var(--muted)}
+  .conf div{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.conf i{display:block;height:100%;background:#8d8a80}
+  .conf i.bullish{background:#2fc48d}.conf i.bearish{background:#f06a6a}
+  .netline{margin-bottom:12px}.netline b{font:600 22px "JetBrains Mono",monospace;display:block}.netline span{font-size:11.5px;color:var(--muted)}
+  .fr{display:grid;grid-template-columns:108px 1fr 56px;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);padding:4px 0}
+  .fr b{text-align:right;font:500 11.5px "JetBrains Mono",monospace}
+  .fb{position:relative;height:8px;background:rgba(255,255,255,.04);border-radius:4px}
+  .fb::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.2)}
+  .fb i{position:absolute;top:0;bottom:0;border-radius:4px}.fb i.up{background:#2fc48d}.fb i.down{background:#f06a6a}
+  .chain footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;font-size:11.5px;color:var(--muted)}
+  .chain footer em{font-style:normal;margin-right:6px}
+  .why-btn,.more{border:1px solid var(--gold-hair);background:rgba(245,194,74,.08);color:var(--gold);border-radius:8px;padding:7px 12px;font-size:11.5px;font-weight:600}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:start}
+  .cal{display:flex;gap:3px;align-items:flex-end;padding:18px 16px 0}
+  .day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;border-radius:6px;padding:4px 0}
+  .day.on{background:rgba(245,194,74,.1);box-shadow:0 0 0 1px var(--gold-hair) inset}
+  .day .stack{width:70%;max-width:18px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:4px;overflow:hidden}
+  .day small{font:10px "JetBrains Mono",monospace;color:var(--muted)}.wh{font-size:10px;height:13px}
+  .legend{display:flex;gap:14px;justify-content:flex-end;padding:10px 18px;font-size:11px;color:var(--muted)}
+  .legend i,.dr i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px}
+  .detail{border-top:1px solid var(--hair);padding:14px 18px 18px}
+  .dh{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px}.dh span{color:var(--gold);font-family:"JetBrains Mono",monospace}
+  .dr{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:4px 0}.dr b{color:var(--text);font:500 12px "JetBrains Mono",monospace}
+  .detail .whale-list{margin-top:10px}
+  .mcols{display:grid;grid-template-columns:1fr;gap:6px;padding:8px 18px 14px}
+  .mcols h4{margin:10px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .mv{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair-2)}
+  .mn{flex:1;min-width:0;font-size:13px}.mn div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mv small{font-size:10.5px;color:var(--dim);text-transform:capitalize}
+  .ma{text-align:right;font-family:"JetBrains Mono",monospace}.ma b{font-size:12.5px;display:block}.ma small{text-transform:none}
+  .more{margin:0 18px 16px}
+  .how{padding:14px 18px;font-size:13px;color:var(--muted);line-height:1.6}.how summary{cursor:pointer;color:var(--gold)}
+  .chains .empty,.empty{padding:30px;text-align:center}
+  @media (max-width:1000px){.two{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.tv{font-size:21px}.tile{padding:12px}.cal{padding:14px 8px 0;gap:1px}.day small{font-size:8.5px}.wh{font-size:8px}.ctrls{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ───────── topbar ───────── -->
+  <div class="topbar">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="orbit-mark">
+        <svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+          <defs><radialGradient id="pg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f7e7b8"/><stop offset="55%" stop-color="#d4af5a"/><stop offset="100%" stop-color="#8a6a2a"/></radialGradient></defs>
+          <g style="transform-origin:15px 15px;animation:ggSpinCW 22s linear infinite"><circle cx="15" cy="15" r="13" fill="none" stroke="rgba(212,175,90,.5)" stroke-width=".8"/><circle cx="28" cy="15" r="1.4" fill="#f3e3b5"/></g>
+          <g style="transform-origin:15px 15px;animation:ggSpinCCW 14s linear infinite"><circle cx="15" cy="15" r="8" fill="none" stroke="rgba(212,175,90,.75)" stroke-width=".9"/><circle cx="7" cy="15" r="1.1" fill="#f3e3b5"/></g>
+          <circle cx="15" cy="15" r="3.5" fill="url(#pg)" filter="drop-shadow(0 0 3px rgba(212,175,90,.4))"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">GGWALL <span class="dim">/ TERMINAL</span></div>
+      </div>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html">Portfolio</a>
+      <a href="#" class="active">Watchtower</a>
+    </nav>
+    <div class="topbar-right"></div>
+  </div>
+
+  <!-- ───────── page header ───────── -->
+  <div class="pagehead">
+    <div>
+      <div class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14c4 0 4-3 8-3s4 3 8 3" stroke-linecap="round"/><circle cx="17" cy="9" r="1.4" fill="currentColor"/></svg>
+        Watchtower
+      </div>
+      <h1>Πού μετακινείται το stake</h1>
+      <div class="sub"><span><span class="mono" id="chainsCount">3</span> chains</span><span class="sep">·</span><span>Ανάλυση μία φορά την ημέρα</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="updated">
+        <svg class="icn" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+        <span>Ενημέρωση πριν <span class="mono" style="color:var(--text)">—</span></span>
+      </div>
+      <div class="ctrls"><div class="period-toggle" id="periodToggle"><button data-period="24h">24h</button><button data-period="7d" class="active">7d</button></div>
+      <div class="chain-filter" id="chainFilter">
+        <button data-chain="all" class="active"><span class="swatch" style="background:#fff"></span>All</button>
+        <button data-chain="atom"><span class="swatch" style="background:#a8b1ff"></span>ATOM</button>
+        <button data-chain="osmo"><span class="swatch" style="background:#c39bff"></span>OSMO</button>
+        <button data-chain="juno"><span class="swatch" style="background:#ff9b9b"></span>JUNO</button>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tiles" id="statsBar"></div>
+  <div class="chains" id="signals"></div>
+  <div class="two">
+    <section class="card"><div class="card-head"><h3>Unlocks · επόμενες 21 ημέρες</h3><div class="meta" id="unlockTotalLabel"></div></div><div id="unlockForecast"></div></section>
+    <section class="card"><div class="card-head"><h3>Validators με τη μεγαλύτερη κίνηση</h3></div><div id="movers"></div></section>
+  </div>
+  <details class="card how"><summary>Πώς διαβάζεται το Watchtower</summary>
+    <p>Μία φορά την ημέρα συγκρίνεται πόσα tokens είναι delegated σε κάθε validator σε Cosmos Hub, Osmosis και Juno. Οι validators χωρίζονται σε ανταλλακτήρια, επαγγελματίες (staking providers), ανεξάρτητους και foundation.</p>
+    <p>Περισσότερο stake σε validators ανταλλακτηρίων σημαίνει ότι περισσότερα tokens κρατιούνται μέσω exchange. Είναι ένδειξη, όχι απόδειξη ότι κάποιος θα πουλήσει.</p>
+    <p>Τα unlocks είναι tokens που γίνονται ξανά διαθέσιμα. Μπορεί να πουληθούν, να γίνουν ξανά stake ή να μείνουν στο wallet.</p>
+  </details>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="toastMsg">Copied</span>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   AUTH CHECK — match index.html convention:
+   1. sessionStorage "pin_ok" === "1"
+   2. sessionStorage "active_user" exists with id
+═══════════════════════════════════════════════════════════ */
+(function authGuard() {
+  try {
+    // Step 1: PIN check
+    if (sessionStorage.getItem("pin_ok") !== "1") {
+      window.location.replace("login.html");
+      return;
+    }
+    // Step 2: Active user
+    const userStr = sessionStorage.getItem("active_user");
+    if (!userStr) {
+      window.location.replace("login.html");
+      return;
+    }
+    const user = JSON.parse(userStr);
+    if (!user || !user.id) {
+      window.location.replace("login.html");
+      return;
+    }
+    window._user = user;
+  } catch (e) {
+    console.error("[authGuard]", e);
+    window.location.replace("login.html");
+  }
+})();
+
+/* ════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   SUPABASE BACKEND CONFIG
+═══════════════════════════════════════════════════════════ */
+const SB_URL = "https://rzrxulubttnjtxziodib.supabase.co";
+const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cnh1bHVidHRuanR4emlvZGliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1ODkyMzMsImV4cCI6MjA5MTE2NTIzM30.Whh6EL4GlP-lO5dIIJ5mID5pXz4_BRtZitrr-Y2QAy8";
+const SB_HEADERS = { "apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON };
+
+async function fetchFlows() {
+  try {
+    // Φέρε ΟΛΑ τα flows τελευταίων 8 ημερών για να μπορούμε να αθροίσουμε 7d window
+    const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();   // never show stale results
+    const r = await fetch(`${SB_URL}/rest/v1/vw_validator_flows?select=*&computed_at=gte.${since}&order=computed_at.desc`, { headers: SB_HEADERS });
+    if (!r.ok) return [];
+    return await r.json();
+  } catch(e) { console.error("[fetchFlows]", e); return []; }
+}
+
+async function fetchNetworkStats() {
+  try {
+    // Πάρε τα latest stats για κάθε chain
+    const r = await fetch(`${SB_URL}/rest/v1/vw_network_stats?select=*&order=snapshot_at.desc&limit=30`, { headers: SB_HEADERS });
+    if (!r.ok) return [];
+    const all = await r.json();
+    
+    // Keep μόνο το latest snapshot per chain
+    const byChain = new Map();
+    for (const row of all) {
+      if (!byChain.has(row.chain_id)) {
+        byChain.set(row.chain_id, row);
+      }
+    }
+    return [...byChain.values()];
+  } catch(e) { console.error("[fetchNetworkStats]", e); return []; }
+}
+
+async function fetchUnbondings() {
+  try {
+    // Πάρε τα latest unbondings ανά chain (next 21 days)
+    const today = new Date().toISOString().slice(0,10);
+    const in21 = new Date(Date.now() + 21*24*60*60*1000).toISOString().slice(0,10);
+    const r = await fetch(
+      `${SB_URL}/rest/v1/vw_unbonding_forecast?select=*&unlock_date=gte.${today}&unlock_date=lte.${in21}&order=unlock_date.asc`,
+      { headers: SB_HEADERS }
+    );
+    if (!r.ok) return [];
+    const all = await r.json();
+    
+    // Keep μόνο τα πιο πρόσφατα computed (διαφορετικά θα έχουμε duplicates)
+    // Group by chain_id, take τα entries με το latest computed_at
+    const latestComputed = new Map();
+    for (const row of all) {
+      const cur = latestComputed.get(row.chain_id);
+      if (!cur || new Date(row.computed_at) > new Date(cur)) {
+        latestComputed.set(row.chain_id, row.computed_at);
+      }
+    }
+    return all.filter(row => row.computed_at === latestComputed.get(row.chain_id));
+  } catch(e) { console.error("[fetchUnbondings]", e); return []; }
+}
+
+async function fetchExplanation(chain_id, period) {
+  try {
+    const r = await fetch(`${SB_URL}/functions/v1/explain-validator-flows`, {
+      method: "POST",
+      headers: { ...SB_HEADERS, "Content-Type": "application/json" },
+      body: JSON.stringify({ chain_id, period })
+    });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e) { console.error("[fetchExplanation]", e); return null; }
+}
+
+// Map chain_id (database) -> UI chain key
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const CHAIN_MAP = {
+  "cosmos": "atom",
+  "osmosis": "osmo",
+  "juno-network": "juno",
+};
+
+// Reverse map για να ξέρουμε ποιο chain_id να καλέσουμε
+const UI_TO_CHAIN_ID = {
+  "atom": "cosmos",
+  "osmo": "osmosis",
+  "juno": "juno-network",
+};
+
+/* ════════════════════════════════════════════════════════════
+   CHAIN METADATA
+═══════════════════════════════════════════════════════════ */
+const CHAINS = {
+  atom : { name:"Cosmos Hub",  sym:"ATOM", price:1.67,  cls:"atom" },
+  osmo : { name:"Osmosis",     sym:"OSMO", price:0.42,  cls:"osmo" },
+  juno : { name:"Juno",        sym:"JUNO", price:0.18,  cls:"juno" },
+};
+
+// (Δεν χρειαζόμαστε πια το SIGNALS dummy array — έχουμε real backend data)
+
+
+
+
+/* ════════════════════════════════════════════════════════════
+   BACKEND SIGNALS LOADING
+═══════════════════════════════════════════════════════════ */
+// Replaces dummy SIGNALS με τα πραγματικά flows από vw_validator_flows
+let BACKEND_SIGNALS = null;  // null = not loaded yet, [] = loaded but empty
+let NETWORK_STATS = null;    // Per-chain stats
+let UNBONDINGS = null;       // Upcoming unlock forecast
+
+async function loadNetworkStats() {
+  NETWORK_STATS = await fetchNetworkStats();
+}
+
+async function loadUnbondings() {
+  UNBONDINGS = await fetchUnbondings();
+  WHALES = await fetchWhales();
+}
+
+async function loadBackendSignals() {
+  const flows = await fetchFlows();
+  if (!flows.length) {
+    BACKEND_SIGNALS = [];
+    return;
+  }
+  
+  // Group by (chain, period) — keep latest computed_at για κάθε combo.
+  // Κάθε row είναι ήδη self-contained delta (e.g. "7d row = stake change τελευταίων 7 ημερών").
+  // Άρα δεν αθροίζουμε snapshots — παίρνουμε τον τελευταίο.
+  const byKey = new Map();
+  for (const f of flows) {
+    const uiChain = CHAIN_MAP[f.chain_id];
+    if (!uiChain) continue;
+    const key = `${uiChain}|${f.period}`;
+    
+    const existing = byKey.get(key);
+    if (!existing || new Date(f.computed_at) > new Date(existing.computed_at)) {
+      byKey.set(key, f);
+    }
+  }
+  
+  // Map to SIGNALS format
+  BACKEND_SIGNALS = [...byKey.values()].map((flow) => {
+    const uiChain = CHAIN_MAP[flow.chain_id];
+    return {
+      id: `${uiChain}-${flow.period}`,
+      chain: uiChain,
+      flow_id: flow.id,
+      period: flow.period,
+      verdict: flow.verdict,
+      confidence: flow.confidence,
+      exchange_delta: flow.exchange_delta || 0,
+      staking_provider_delta: flow.staking_provider_delta || 0,
+      independent_delta: flow.independent_delta || 0,
+      foundation_delta: flow.foundation_delta || 0,
+      validators_gaining: flow.validators_gaining || 0,
+      validators_losing: flow.validators_losing || 0,
+      top_gainers: flow.top_gainers || [],
+      top_losers: flow.top_losers || [],
+    };
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   AI EXPLANATION MODAL
+═══════════════════════════════════════════════════════════ */
+let aiExplanationCache = {};  // flow_id -> result
+
+async function showAiExplanation(uiChain, flowId) {
+  const chainId = UI_TO_CHAIN_ID[uiChain];
+  if (!chainId) return;
+  
+  // Build modal
+  let overlay = document.getElementById("ai-explain-modal");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "ai-explain-modal";
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;";
+    document.body.appendChild(overlay);
+  }
+  
+  overlay.innerHTML = `
+    <div class="ai-modal-container">
+      <!-- Header -->
+      <div class="ai-modal-header">
+        <div class="ai-modal-title">
+          <div class="ai-modal-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5c24a" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M12 2L14.5 8.5L21 9L16 13.5L17.5 20L12 16.5L6.5 20L8 13.5L3 9L9.5 8.5L12 2Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ai-modal-chain">AI Analysis · <strong>${uiChain.toUpperCase()}</strong></div>
+            <div class="ai-modal-sub">Gemini 3 Flash · CoinDesk news context</div>
+          </div>
+        </div>
+        <button class="ai-modal-close" onclick="document.getElementById('ai-explain-modal').remove()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+        </button>
+      </div>
+      
+      <!-- Content -->
+      <div class="ai-modal-body" id="ai-explain-content">
+        <div class="ai-loading">
+          <div class="ai-loading-spinner"></div>
+          <div class="ai-loading-text">
+            <div class="ai-loading-title">Αναλύω τα δεδομένα...</div>
+            <div class="ai-loading-sub">Ψάχνω σχετικά crypto news + υπολογίζω scale + κρίνω verdict</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <style>
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes aiModalSlideIn { 
+        from { opacity:0; transform: translateY(20px) scale(0.96); } 
+        to { opacity:1; transform: translateY(0) scale(1); } 
+      }
+      .ai-modal-container {
+        background: linear-gradient(180deg, #16140e 0%, #0d0c08 100%);
+        border: 1px solid rgba(245,194,74,0.18);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 720px;
+        max-height: 92vh;
+        overflow: hidden;
+        font-family: 'Space Grotesk', sans-serif;
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 24px 80px -20px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.02) inset;
+        animation: aiModalSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .ai-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-bottom: 1px solid rgba(245,194,74,0.08);
+        background: linear-gradient(180deg, rgba(245,194,74,0.03) 0%, transparent 100%);
+        flex-shrink: 0;
+      }
+      .ai-modal-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .ai-modal-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: radial-gradient(circle at 30% 30%, rgba(245,194,74,0.18), rgba(245,194,74,0.05));
+        border: 1px solid rgba(245,194,74,0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 24px -8px rgba(245,194,74,0.3);
+      }
+      .ai-modal-chain {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+        letter-spacing: 0.04em;
+      }
+      .ai-modal-chain strong {
+        color: var(--gold);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+      .ai-modal-sub {
+        font-size: 10.5px;
+        color: var(--muted);
+        margin-top: 3px;
+        letter-spacing: 0.04em;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .ai-modal-close {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--hair);
+        color: var(--muted);
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+      }
+      .ai-modal-close:hover {
+        background: rgba(255,95,109,0.08);
+        border-color: rgba(255,95,109,0.3);
+        color: var(--red);
+      }
+      .ai-modal-body {
+        padding: 22px;
+        overflow-y: auto;
+        flex: 1;
+        font-size: 13.5px;
+        line-height: 1.7;
+      }
+      .ai-modal-body::-webkit-scrollbar { width: 8px; }
+      .ai-modal-body::-webkit-scrollbar-track { background: transparent; }
+      .ai-modal-body::-webkit-scrollbar-thumb { background: rgba(245,194,74,0.15); border-radius: 4px; }
+      .ai-modal-body::-webkit-scrollbar-thumb:hover { background: rgba(245,194,74,0.3); }
+      
+      .ai-loading {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 24px 0;
+      }
+      .ai-loading-spinner {
+        width: 28px;
+        height: 28px;
+        border: 2.5px solid rgba(245,194,74,0.15);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        flex-shrink: 0;
+      }
+      .ai-loading-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .ai-loading-sub {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      
+      /* Verdict cards */
+      .verdict-card {
+        background: linear-gradient(180deg, rgba(167,139,250,0.06) 0%, rgba(167,139,250,0.02) 100%);
+        border: 1px solid rgba(167,139,250,0.22);
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+      }
+      .verdict-card.confirm {
+        background: linear-gradient(180deg, rgba(125,214,125,0.05) 0%, rgba(125,214,125,0.02) 100%);
+        border-color: rgba(125,214,125,0.2);
+      }
+      .verdict-card-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .verdict-card.override .verdict-card-label { color: #a78bfa; }
+      .verdict-card.confirm .verdict-card-label { color: var(--green); }
+      .verdict-flow {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .verdict-old {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        text-decoration: line-through;
+        opacity: 0.6;
+      }
+      .verdict-new {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .verdict-badge {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+      .verdict-conf {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .verdict-arrow {
+        color: var(--muted);
+      }
+      .verdict-note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 10px;
+        line-height: 1.5;
+      }
+      
+      /* Explanation text */
+      .ai-explanation {
+        background: linear-gradient(180deg, rgba(245,194,74,0.04) 0%, rgba(245,194,74,0.01) 100%);
+        border-left: 3px solid var(--gold);
+        border-radius: 0 10px 10px 0;
+        padding: 18px 20px;
+        font-size: 13.5px;
+        line-height: 1.75;
+        color: var(--text);
+        margin-bottom: 18px;
+      }
+      .ai-explanation p { margin: 0 0 12px 0; }
+      .ai-explanation p:last-child { margin: 0; }
+      
+      /* News section */
+      .news-section {
+        padding-top: 18px;
+        border-top: 1px solid var(--hair);
+      }
+      .news-section-title {
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .news-item {
+        padding: 10px 12px;
+        border-radius: 8px;
+        transition: background 0.15s;
+        margin-bottom: 4px;
+      }
+      .news-item:hover { background: rgba(255,255,255,0.02); }
+      .news-item a {
+        color: var(--text);
+        font-size: 12.5px;
+        line-height: 1.5;
+        text-decoration: none;
+        display: block;
+        transition: color 0.15s;
+      }
+      .news-item a:hover { color: var(--gold-light); }
+      .news-item-date {
+        font-size: 10px;
+        color: var(--dim);
+        font-family: 'JetBrains Mono', monospace;
+        margin-top: 4px;
+      }
+      
+      /* Cached badge */
+      .ai-cached-badge {
+        margin-top: 14px;
+        font-size: 10px;
+        color: var(--dim);
+        text-align: right;
+        font-family: 'JetBrains Mono', monospace;
+        opacity: 0.6;
+      }
+    </style>
+  `;
+  
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) overlay.remove();
+  });
+  
+  // Fetch / use cache
+  let result = aiExplanationCache[flowId];
+  if (!result) {
+    result = await fetchExplanation(chainId, state.period);
+    if (result?.ok) aiExplanationCache[flowId] = result;
+  }
+  
+  const content = document.getElementById("ai-explain-content");
+  if (!content) return;
+  
+  if (!result || !result.ok) {
+    content.innerHTML = `
+      <div style="padding:18px 20px;background:rgba(255,95,109,0.05);border:1px solid rgba(255,95,109,0.2);border-radius:10px;text-align:center;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" style="margin-bottom:10px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01" stroke-linecap="round"/></svg>
+        <div style="color:var(--red);font-size:13px;font-weight:600;margin-bottom:4px;">Αδυναμία λήψης AI explanation</div>
+        <div style="color:var(--muted);font-size:11.5px;">Δοκιμάστε ξανά σε λίγο ή ελέγξτε τα logs.</div>
+      </div>`;
+    return;
+  }
+  
+  const newsHtml = (result.news || []).length > 0 
+    ? `<div class="news-section">
+         <div class="news-section-title">
+           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zM20 6h-2v12h2a2 2 0 002-2V8a2 2 0 00-2-2z"/></svg>
+           Σχετικά News · CoinDesk
+         </div>
+         ${result.news.slice(0,5).map(n => `
+           <div class="news-item">
+             <a href="${/^https?:/i.test(n.url) ? esc(n.url) : '#'}" target="_blank" rel="noopener">${esc(n.title)}</a>
+             <div class="news-item-date">${n.date ? new Date(n.date).toLocaleDateString('el-GR', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</div>
+           </div>
+         `).join("")}
+       </div>`
+    : "";
+  
+  // ─── Verdict comparison block ───
+  let verdictBlock = "";
+  if (result.verdict_original && result.verdict_refined) {
+    const orig = esc(String(result.verdict_original || "").toUpperCase());
+    const refined = esc(String(result.verdict_refined || "").toUpperCase());
+    const origColor = orig === "BEARISH" ? "var(--red)" : orig === "BULLISH" ? "var(--green)" : "var(--gold)";
+    const refColor = refined === "BEARISH" ? "var(--red)" : refined === "BULLISH" ? "var(--green)" : "var(--gold)";
+    
+    if (result.is_override) {
+      verdictBlock = `
+        <div class="verdict-card override">
+          <div class="verdict-card-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01" stroke-linecap="round"/></svg>
+            AI Override
+          </div>
+          <div class="verdict-flow">
+            <div class="verdict-old">
+              <span class="verdict-badge" style="color:${origColor};">${orig}</span>
+              <span class="verdict-conf">${esc(result.confidence_original)}%</span>
+            </div>
+            <svg class="verdict-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="verdict-new">
+              <span class="verdict-badge" style="color:${refColor};">${refined}</span>
+              <span class="verdict-conf" style="color:var(--text);font-weight:600;">${esc(result.confidence_refined)}%</span>
+            </div>
+          </div>
+          <div class="verdict-note">Το AI διαφωνεί με το rules engine βάσει wider context (news, scale, market conditions).</div>
+        </div>
+      `;
+    } else {
+      verdictBlock = `
+        <div class="verdict-card confirm">
+          <div class="verdict-card-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            AI Confirms
+          </div>
+          <div class="verdict-flow">
+            <div class="verdict-new">
+              <span class="verdict-badge" style="color:${refColor};">${refined}</span>
+              <span class="verdict-conf" style="color:var(--text);font-weight:600;">${esc(result.confidence_refined)}%</span>
+            </div>
+          </div>
+          <div class="verdict-note">Το AI επιβεβαιώνει την αρχική ανάλυση του rules engine.</div>
+        </div>
+      `;
+    }
+  }
+  
+  // Format explanation: split on double newlines into paragraphs
+  const safeText = esc(result.explanation);
+  const paragraphs = safeText.split(/\n\n+/).filter(p => p.trim());
+  const explanationHtml = paragraphs.length > 1
+    ? paragraphs.map(p => `<p>${p.trim().replace(/\n/g, ' ')}</p>`).join("")
+    : `<p>${safeText.replace(/\n/g, ' ')}</p>`;
+  
+  content.innerHTML = `
+    ${verdictBlock}
+    <div class="ai-explanation">${explanationHtml}</div>
+    ${newsHtml}
+    ${result.cached ? `<div class="ai-cached-badge">⚡ Cached · ${new Date(result.generated_at).toLocaleString('el-GR')}</div>` : ""}
+  `;
+}
+
+/* ════════════════════════════════════════════════════════════
+   STATE + HELPERS
+═══════════════════════════════════════════════════════════ */
+const state = { chain: "all", period: "7d", day: null, allMovers: false };
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+let PRICES = {};           // chain_id -> EUR
+let WHALES = [];
+const IDS = ["cosmos","osmosis","juno-network"];
+const COLOR = { "cosmos":"#3987e5", "osmosis":"#9085e9", "juno-network":"#d95926" };
+const CATS = [["exchange_delta","Exchanges"],["staking_provider_delta","Staking providers"],["independent_delta","Independent"],["foundation_delta","Foundation"]];
+
+async function loadPrices(){
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/prices_cache?select=coin_id,price_eur&coin_id=in.(${IDS.join(",")})`, { headers: SB_HEADERS });
+    if (!r.ok) return;
+    (await r.json()).forEach(p => { PRICES[p.coin_id] = parseFloat(p.price_eur) || 0; });
+  } catch(e) { console.error("[loadPrices]", e); }
+}
+const meta = id => CHAINS[CHAIN_MAP[id]] || { name:id, sym:id.toUpperCase() };
+const eur = (id, n) => (n || 0) * (PRICES[id] || 0);
+const short = n => { const a = Math.abs(n); return a >= 1e6 ? (a/1e6).toFixed(2)+"M" : a >= 1e4 ? Math.round(a/1e3)+"k" : a >= 1e3 ? (a/1e3).toFixed(1)+"k" : Math.round(a).toString(); };
+const sign = n => Math.round(n) === 0 ? "" : n > 0 ? "+" : "−";
+const money = n => "€" + short(n);
+const tone = n => Math.round(n) === 0 ? "flat" : n > 0 ? "up" : "down";
+// More stake on exchange validators is the warning sign, so its colour is the other way round
+const catTone = (key, v) => tone(key === "exchange_delta" ? -v : v);
+const activeIds = () => state.chain === "all" ? IDS : [UI_TO_CHAIN_ID[state.chain]];
+const flows = () => (BACKEND_SIGNALS || []).filter(s => s.period === state.period && activeIds().includes(UI_TO_CHAIN_ID[s.chain]));
+const net = s => CATS.reduce((a,c) => a + (s[c[0]] || 0), 0);
+const dayLbl = d => new Date(d + "T12:00:00").toLocaleDateString("el-GR", { day:"numeric", month:"short" });
+const havePrices = () => activeIds().every(id => PRICES[id] > 0);
+
+/* ───────── summary tiles ───────── */
+// Different tokens are never added together: totals across chains are in EUR.
+function renderStats(){
+  const f = flows(), single = state.chain !== "all", id = UI_TO_CHAIN_ID[state.chain];
+  const total = key => f.reduce((a,s) => a + (single ? (s[key]||0) : eur(UI_TO_CHAIN_ID[s.chain], s[key])), 0);
+  const un = (UNBONDINGS || []).filter(u => activeIds().includes(u.chain_id));
+  const byDay = {};
+  un.forEach(u => { byDay[u.unlock_date] = (byDay[u.unlock_date] || 0) + (single ? u.amount_atom : eur(u.chain_id, u.amount_atom)); });
+  const unTotal = Object.values(byDay).reduce((a,b)=>a+b, 0);
+  const peak = Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  const fmt = n => single ? short(n) + " " + meta(id).sym : money(n);
+  const ok = single || havePrices();
+  const tile = (label, value, cls, sub) => `<div class="tile"><div class="tl">${label}</div><div class="tv ${cls}">${value}</div><div class="ts">${sub}</div></div>`;
+  const signed = key => { const v = total(key); return !f.length || !ok ? ["—","flat"] : [sign(v) + fmt(v), catTone(key, v)]; };
+  const a = f.length && ok ? f.reduce((x,s) => x + (single ? net(s) : eur(UI_TO_CHAIN_ID[s.chain], net(s))), 0) : null;
+  const ex = signed("exchange_delta");
+  $("#statsBar").innerHTML =
+      tile("Καθαρή μεταβολή stake", a === null ? "—" : sign(a) + fmt(a), a === null ? "flat" : tone(a), state.period + " · όλες οι κατηγορίες")
+    + tile("Stake σε exchanges", ex[0], ex[1], state.period + " · validators ανταλλακτηρίων")
+    + tile("Unlocks 21 ημερών", un.length && ok ? fmt(unTotal) : "—", "gold", "tokens που αποδεσμεύονται")
+    + tile("Μεγαλύτερη ημέρα", peak && ok ? dayLbl(peak[0]) : "—", "gold", peak && ok ? fmt(peak[1]) : "");
+}
+
+/* ───────── one card per chain ───────── */
+function renderSignals(){
+  const root = $("#signals");
+  if (BACKEND_SIGNALS === null) { root.innerHTML = `<div class="card empty">Φόρτωση…</div>`; return; }
+  const f = flows();
+  if (!f.length) { root.innerHTML = `<div class="card empty">Δεν υπάρχει ακόμα ανάλυση για ${state.period}.</div>`; return; }
+  root.innerHTML = f.sort((a,b)=>IDS.indexOf(UI_TO_CHAIN_ID[a.chain]) - IDS.indexOf(UI_TO_CHAIN_ID[b.chain])).map(s => {
+    const id = UI_TO_CHAIN_ID[s.chain], m = meta(id), n = net(s);
+    const max = Math.max(1, ...CATS.map(c => Math.abs(s[c[0]] || 0)));
+    const conf = Math.max(0, Math.min(100, +s.confidence || 0));
+    const rows = CATS.filter(c => Math.abs(s[c[0]] || 0) >= 1).map(c => {
+      const v = s[c[0]], w = Math.abs(v) / max * 50;
+      return `<div class="fr"><span>${c[1]}</span><div class="fb"><i class="${catTone(c[0], v)}" style="${v>0?"left":"right"}:50%;width:${w}%"></i></div><b class="${catTone(c[0], v)}">${sign(v)}${short(v)}</b></div>`;
+    }).join("") || `<div class="ts">Χωρίς κίνηση</div>`;
+    return `<article class="card chain" style="--c:${COLOR[id]}">
+      <header><span class="cdot">${m.sym.slice(0,1)}</span><div><h3>${m.name}</h3><small>${PRICES[id] ? "€" + PRICES[id].toFixed(PRICES[id] < 0.1 ? 4 : 2) + " / " : ""}${m.sym}</small></div>
+        <span class="badge ${esc(s.verdict)}">${esc(s.verdict)}</span></header>
+      <div class="conf"><div><i class="${esc(s.verdict)}" style="width:${conf}%"></i></div><span>ένταση σήματος ${conf}%</span></div>
+      <div class="netline"><b class="${tone(n)}">${sign(n)}${short(n)} ${m.sym}</b><span>${PRICES[id] ? sign(n) + money(eur(id,n)) : ""} · καθαρή μεταβολή ${state.period}</span></div>
+      ${rows}
+      <footer><span><em class="up">▲ ${+s.validators_gaining}</em> <em class="down">▼ ${+s.validators_losing}</em> validators</span>
+        <button class="why-btn" data-chain="${s.chain}" data-flow="${esc(s.flow_id)}">Γιατί; (AI)</button></footer>
+    </article>`;
+  }).join("");
+  $$(".why-btn", root).forEach(b => b.onclick = () => showAiExplanation(b.dataset.chain, b.dataset.flow));
+}
+
+/* ───────── top movers ───────── */
+function renderMovers(){
+  const list = [];
+  flows().forEach(s => {
+    const id = UI_TO_CHAIN_ID[s.chain];
+    [...s.top_gainers, ...s.top_losers].forEach(v => {
+      const d = Number(v.delta_atom) || 0;
+      // top_losers may carry positive numbers: direction comes from the list it is in
+      const signed = s.top_losers.includes(v) ? -Math.abs(d) : Math.abs(d);
+      list.push({ v, id, d: signed, rank: PRICES[id] ? eur(id, Math.abs(d)) : Math.abs(d) });
+    });
+  });
+  list.sort((a,b)=>b.rank-a.rank);
+  const limit = state.allMovers ? 10 : 5;
+  const col = (title, items) => `<div><h4>${title}</h4>${items.slice(0,limit).map(x => {
+    const pct = Number(x.v.delta_pct);
+    return `<div class="mv"><span class="cdot sm" style="--c:${COLOR[x.id]}">${meta(x.id).sym.slice(0,1)}</span>
+      <div class="mn"><div>${esc(x.v.moniker)}</div><small>${esc(String(x.v.category||"").replace("_"," "))}</small></div>
+      <div class="ma"><b class="${tone(x.d)}">${sign(x.d)}${short(x.d)} ${meta(x.id).sym}</b><small>${PRICES[x.id] ? money(eur(x.id,x.d)) : ""}${isFinite(pct) ? " · " + Math.abs(pct).toFixed(2) + "%" : ""}</small></div></div>`;
+  }).join("") || `<div class="ts">—</div>`}</div>`;
+  const up = list.filter(x=>x.d>0), dn = list.filter(x=>x.d<0);
+  $("#movers").innerHTML = `<div class="mcols">${col("▲ Κέρδισαν stake", up)}${col("▼ Έχασαν stake", dn)}</div>`
+    + (up.length > 5 || dn.length > 5 ? `<button class="more" id="more">${state.allMovers ? "Λιγότερα" : "Περισσότερα"}</button>` : "");
+  const b = $("#more"); if (b) b.onclick = () => { state.allMovers = !state.allMovers; renderMovers(); };
+}
+
+/* ───────── unlock calendar ───────── */
+function renderUnlockForecast(){
+  const root = $("#unlockForecast"), single = state.chain !== "all";
+  const un = (UNBONDINGS || []).filter(u => activeIds().includes(u.chain_id));
+  if (!un.length || !(single || havePrices())) { root.innerHTML = `<div class="empty">Δεν υπάρχουν δεδομένα unlocks.</div>`; $("#unlockTotalLabel").textContent = ""; return; }
+  const val = (id, n) => single ? n : eur(id, n);
+  const fmt = n => single ? short(n) + " " + meta(UI_TO_CHAIN_ID[state.chain]).sym : money(n);
+  const start = new Date(); start.setHours(12,0,0,0);
+  const days = Array.from({length:22}, (_,i) => { const d = new Date(start); d.setDate(d.getDate()+i);
+    const key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const rows = un.filter(u => u.unlock_date === key);
+    return { key, d, rows, total: rows.reduce((a,u)=>a+val(u.chain_id,u.amount_atom),0), whales: WHALES.filter(w => w.unlock_date === key && activeIds().includes(w.chain_id)) }; });
+  const max = Math.max(1, ...days.map(x=>x.total));
+  if (!days.some(x => x.key === state.day)) state.day = days.reduce((a,b)=>b.total>a.total?b:a).key;
+  $("#unlockTotalLabel").textContent = fmt(days.reduce((a,x)=>a+x.total,0)) + " σύνολο";
+  const sel = days.find(x=>x.key===state.day);
+  root.innerHTML = `<div class="cal">${days.map(x => `<button class="day ${x.key===state.day?"on":""}" data-d="${x.key}" title="${dayLbl(x.key)} · ${fmt(x.total)}">
+      <span class="wh">${x.whales.length ? "🐋" : ""}</span>
+      <span class="stack" style="height:${x.total ? Math.max(3, x.total/max*130) : 0}px">${IDS.map(id => { const r = x.rows.filter(u=>u.chain_id===id).reduce((a,u)=>a+val(id,u.amount_atom),0); return r ? `<i style="flex:${r};background:${COLOR[id]}"></i>` : ""; }).join("")}</span>
+      <small>${x.d.getDate()}</small></button>`).join("")}</div>
+    <div class="legend">${activeIds().map(id=>`<span><i style="background:${COLOR[id]}"></i>${meta(id).sym}</span>`).join("")}</div>
+    <div class="detail"><div class="dh"><b>${dayLbl(sel.key)}</b><span>${fmt(sel.total)}</span></div>
+      ${sel.rows.map(u=>`<div class="dr"><span><i style="background:${COLOR[u.chain_id]}"></i>${meta(u.chain_id).sym}</span><b>${short(u.amount_atom)} ${meta(u.chain_id).sym}</b></div>`).join("")}
+      ${sel.whales.length ? `<div class="whale-list">${renderDayWhales(sel.whales)}</div>` : ""}</div>`;
+  $$(".day", root).forEach(b => b.onclick = () => { state.day = b.dataset.d; renderUnlockForecast(); });
+}
+
+const MINTSCAN_CHAIN_PATH = {
+  "cosmos": "cosmos",
+  "osmosis": "osmosis",
+  "juno-network": "juno"
+};
+
+async function fetchWhales(){
+  try {
+    const today = new Date().toISOString().slice(0,10);
+    const r = await fetch(
+      `${SB_URL}/rest/v1/whale_unbondings?select=*&unlock_date=gte.${today}&order=amount_atom.desc`,
+      { headers: SB_HEADERS }
+    );
+    if (!r.ok) return [];
+    const all = await r.json();
+    // Dedupe — keep latest computed per chain
+    const latestComputed = new Map();
+    for (const row of all) {
+      const cur = latestComputed.get(row.chain_id);
+      if (!cur || new Date(row.computed_at) > new Date(cur)) {
+        latestComputed.set(row.chain_id, row.computed_at);
+      }
+    }
+    return all.filter(row => row.computed_at === latestComputed.get(row.chain_id));
+  } catch(e) { console.error("[fetchWhales]", e); return []; }
+}
+
+function renderDayWhales(whales){
+  return whales.map(w => {
+    const uiChain = CHAIN_MAP[w.chain_id];
+    const sym = CHAINS[uiChain]?.sym || w.chain_id.toUpperCase();
+    const mintscanChain = MINTSCAN_CHAIN_PATH[w.chain_id] || w.chain_id;
+    const mintscanUrl = `https://www.mintscan.io/${mintscanChain}/address/${w.delegator_address}`;
+    const amt = parseFloat(w.amount_atom);
+    const amtFmt = amt >= 1e6 ? (amt/1e6).toFixed(2) + "M" : (amt/1e3).toFixed(0) + "k";
+    // "Huge" thresholds: ATOM>300k, OSMO>300k, JUNO>300k
+    const isHuge = amt > 300000;
+    const icon = isHuge ? "🚨" : "🐋";
+    const addr = w.delegator_address;
+    const addrShort = addr.length > 26 ? `${addr.slice(0, 14)}…${addr.slice(-6)}` : addr;
+    return `
+      <div class="whale-row ${isHuge ? 'huge' : ''}">
+        <span class="whale-icon">${icon}</span>
+        <div style="min-width:0">
+          <div class="whale-addr">${esc(addrShort)}</div>
+          <a href="${esc(mintscanUrl)}" target="_blank" rel="noopener noreferrer" class="whale-mintscan-link">View on Mintscan ↗</a>
+        </div>
+        <div class="whale-amount">${amtFmt} ${sym}</div>
+      </div>`;
+  }).join("");
+}
+
+/* ───────── wiring ───────── */
+function renderAll(){ renderStats(); renderSignals(); renderMovers(); renderUnlockForecast(); }
+$$("#chainFilter button").forEach(b => b.onclick = () => {
+  $$("#chainFilter button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  state.chain = b.dataset.chain; state.allMovers = false; state.day = null; renderAll();
+});
+$$("#periodToggle button").forEach(b => b.onclick = () => {
+  $$("#periodToggle button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  state.period = b.dataset.period; state.allMovers = false; renderAll();
+});
+renderSignals();
+(async function loadAll() {
+  await Promise.all([loadBackendSignals(), loadNetworkStats(), loadUnbondings(), loadPrices()]);
+  if ((NETWORK_STATS || []).length) {
+    $("#chainsCount").textContent = NETWORK_STATS.length;
+    const mins = Math.max(0, Math.round((Date.now() - new Date(NETWORK_STATS[0].snapshot_at).getTime()) / 60000));
+    $(".updated .mono").textContent = (mins < 60 ? `${mins}m` : `${Math.floor(mins/60)}h ${mins%60}m`) + (window.ggLang==='en' ? ' ago' : '');
+  }
+  renderAll();
+})();
+</script>
+<script src="gg-sub.js?v=3"></script>
+<style id="gg-light">
+html[data-theme="light"]{--bg:#f5f1e8;--bg-2:#efe9dc;--card:#ffffff;--card-2:#faf7ef;--gold:#9d7426;--gold-light:#7a5a1c;--green:#2f7d3a;--red:#c0344a;--orange:#c2581f;--purple:#6b46d9;--blue:#1d6fc4;--text:#1a1814;--muted:rgba(40,34,24,.66);--dim:rgba(40,34,24,.48);--hair:rgba(60,52,38,.12);--hair-2:rgba(60,52,38,.07);--gold-hair:rgba(157,116,38,.3);color-scheme:light}
+html[data-theme="light"] body{background:radial-gradient(1200px 600px at 80% -10%, rgba(187,139,26,0.062), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(67,26,187,0.05), transparent 60%),
+      var(--bg)}
+html[data-theme="light"] .nav{background:rgba(60,52,38,0.035)}
+html[data-theme="light"] .nav a.active{background:rgba(187,139,26,0.1)}
+html[data-theme="light"] .chain-filter{background:rgba(60,52,38,0.035)}
+html[data-theme="light"] .chain-filter button.active{background:rgba(187,139,26,0.125)}
+
+html[data-theme="light"] .badge.bullish{background:rgba(51,162,51,0.125)}
+html[data-theme="light"] .badge.bearish{background:rgba(187,26,40,0.125)}
+html[data-theme="light"] .badge.neutral{background:rgba(60,52,38,0.084)}
+
+html[data-theme="light"] .movement:hover{background:rgba(60,52,38,0.028)}
+
+html[data-theme="light"] .toggle{background:rgba(60,52,38,0.098)}
+html[data-theme="light"] .toggle.on{background:rgba(187,139,26,0.312)}
+html[data-theme="light"] input[type=range]{background:linear-gradient(to right, var(--gold) 0% var(--pct,30%), rgba(60,52,38,0.112) var(--pct,30%) 100%)}
+
+html[data-theme="light"] .whale-row{background:rgba(60,52,38,0.028);border-left:2px solid rgba(67,26,187,0.625)}
+html[data-theme="light"] .whale-row:hover{background:rgba(60,52,38,0.063)}
+html[data-theme="light"] .whale-row.huge{border-left-color:#bb1a1a;background:rgba(187,26,26,0.05)}
+html[data-theme="light"] .whale-row.huge:hover{background:rgba(187,26,26,0.088)}
+
+html[data-theme="light"] .period-toggle{background:rgba(60,52,38,0.035)}
+html[data-theme="light"] .period-toggle button.active{background:rgba(187,139,26,0.125)}
+
+html[data-theme="light"] .search{background:rgba(60,52,38,0.075)}
+
+html[data-theme="light"] .modal{background:linear-gradient(180deg,#ffffff 0%, #ffffff 100%);border:1px solid rgba(187,139,26,0.225);box-shadow:0 30px 80px -20px rgba(60,40,10,0.18), 0 0 0 1px rgba(60,40,10,0.12)}
+
+html[data-theme="light"] .btn{background:rgba(60,52,38,0.042)}
+html[data-theme="light"] .btn:hover{background:rgba(60,52,38,0.07);box-shadow:inset 0 0 0 1px rgba(60,40,10,0.06)}
+
+html[data-theme="light"] .toast{background:#ffffff;box-shadow:0 12px 30px -10px rgba(60,40,10,0.15)}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(60,52,38,0.084)}
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:rgba(60,52,38,0.14)}
+
+html[data-theme="light"] .up{color:#218b64}
+html[data-theme="light"] .down{color:#971515}
+html[data-theme="light"] .cdot{color:#1a1814}
+html[data-theme="light"] .conf div{background:rgba(60,52,38,0.084)}
+html[data-theme="light"] .fb{background:rgba(60,52,38,0.056)}
+html[data-theme="light"] .fb::after{background:rgba(26,24,20,0.2)}
+html[data-theme="light"] .why-btn,html[data-theme="light"] .more{background:rgba(187,139,26,0.1)}
+html[data-theme="light"] .day.on{background:rgba(187,139,26,0.125)}
+html[data-theme="light"] .ai-modal-container{background:linear-gradient(180deg, #ffffff 0%, #ffffff 100%);border:1px solid rgba(187,139,26,0.225);box-shadow:0 24px 80px -20px rgba(60,40,10,0.21), 0 0 0 1px rgba(60,40,10,0.01) inset}
+html[data-theme="light"] .ai-modal-header{border-bottom:1px solid rgba(187,139,26,0.1);background:linear-gradient(180deg, rgba(187,139,26,0.037) 0%, transparent 100%)}
+html[data-theme="light"] .ai-modal-icon{background:radial-gradient(circle at 30% 30%, rgba(187,139,26,0.225), rgba(187,139,26,0.062));border:1px solid rgba(187,139,26,0.312)}
+html[data-theme="light"] .ai-modal-close{background:rgba(60,52,38,0.042)}
+html[data-theme="light"] .ai-modal-close:hover{background:rgba(187,26,40,0.1);border-color:rgba(187,26,40,0.375)}
+html[data-theme="light"] .ai-modal-body::-webkit-scrollbar-thumb{background:rgba(187,139,26,0.188)}
+html[data-theme="light"] .ai-modal-body::-webkit-scrollbar-thumb:hover{background:rgba(187,139,26,0.375)}
+html[data-theme="light"] .ai-loading-spinner{border:2.5px solid rgba(187,139,26,0.188)}
+html[data-theme="light"] .verdict-card{background:linear-gradient(180deg, rgba(67,26,187,0.075) 0%, rgba(67,26,187,0.025) 100%);border:1px solid rgba(67,26,187,0.275)}
+html[data-theme="light"] .verdict-card.confirm{background:linear-gradient(180deg, rgba(51,162,51,0.062) 0%, rgba(51,162,51,0.025) 100%);border-color:rgba(51,162,51,0.25)}
+html[data-theme="light"] .verdict-card.override .verdict-card-label{color:#361597}
+html[data-theme="light"] .ai-explanation{background:linear-gradient(180deg, rgba(187,139,26,0.05) 0%, rgba(187,139,26,0.013) 100%)}
+html[data-theme="light"] .news-item:hover{background:rgba(60,52,38,0.028)}
+html[data-theme="light"] .brand-name{background:linear-gradient(90deg,#8a6420,#b88c30 50%,#8a6420);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+</style>
+<script src="gg-foot.js?v=2"></script>
+</body>
+</html>
