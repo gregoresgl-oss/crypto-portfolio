@@ -1,16 +1,16 @@
-// GGWALL Service Worker v3.2
+// GGWALL Service Worker v3.3
 // Push notification reliability fixes:
 //  - Always show a notification when push event fires (even με null data)
 //  - Robust error handling — no silent failures
 //  - Fallback values για title/body/icon
 //  - Use site icons paths που σίγουρα υπάρχουν
-const CACHE = 'ggwall-v3.2';
+const CACHE = 'ggwall-v3.3';
 const ASSETS = [
-  '/crypto-portfolio/manifest.json',
-  '/crypto-portfolio/icon192.png',
-  '/crypto-portfolio/icon512.png',
-  '/crypto-portfolio/icon192-maskable.png',
-  '/crypto-portfolio/icon512-maskable.png',
+  './manifest.json',
+  './icon192.png',
+  './icon512.png',
+  './icon192-maskable.png',
+  './icon512-maskable.png',
 ];
 
 self.addEventListener('install', e => {
@@ -41,7 +41,7 @@ self.addEventListener('fetch', e => {
 
   // ALL HTML files: always network first (never serve stale)
   if (url.includes('.html') ||
-      url.endsWith('/crypto-portfolio/') || url.endsWith('/crypto-portfolio')) {
+      url.split(/[?#]/)[0] === self.registration.scope) {
     e.respondWith(
       fetch(e.request, {cache: 'no-cache'}).catch(() => caches.match(e.request))
     );
@@ -110,8 +110,8 @@ self.addEventListener('push', e => {
 
   const opts = {
     body: body,
-    icon: '/crypto-portfolio/icon192.png',
-    badge: '/crypto-portfolio/badge96.png',
+    icon: './icon192.png',
+    badge: './badge96.png',
     tag:   payload.tag || ('ggwall-' + Date.now()),
     data:  payload,
     vibrate: [120, 60, 120],
@@ -134,12 +134,12 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(
     self.clients.matchAll({type:'window', includeUncontrolled:true}).then(clients => {
       for (const c of clients) {
-        if (c.url.includes('/crypto-portfolio/')) {
+        if (c.url.startsWith(self.registration.scope)) {
           c.focus();
           return;
         }
       }
-      return self.clients.openWindow('/crypto-portfolio/?notif=1');
+      return self.clients.openWindow('./?notif=1');
     })
   );
 });

@@ -5304,7 +5304,7 @@ async function _doLogout(){
   window.location.replace("login.html");
 }
 
-if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{scope:"/crypto-portfolio/"}).then(reg=>{navigator.serviceWorker.addEventListener("controllerchange",()=>{var ts=parseInt(sessionStorage.getItem("login_ts")||"0");if(Date.now()-ts<5000)return;window.location.reload();});}).catch(e=>console.warn("SW:",e));});}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{navigator.serviceWorker.addEventListener("controllerchange",()=>{var ts=parseInt(sessionStorage.getItem("login_ts")||"0");if(Date.now()-ts<5000)return;window.location.reload();});}).catch(e=>console.warn("SW:",e));});}
 
 (async function(){
   document.body.style.visibility="visible";

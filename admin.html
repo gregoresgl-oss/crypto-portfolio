@@ -392,7 +392,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-top:10px}
 var SB_URL='https://rzrxulubttnjtxziodib.supabase.co';
 var SB_KEY='sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';   // δημόσιο κλειδί, το ίδιο με το site
 var ADMIN='9474f255-3aeb-43e1-a90d-9e62fc39010b';
-var SITE='https://gregoresgl-oss.github.io/crypto-portfolio/';
+var SITE=new URL('./',location.href).href;
 var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 var tab='users', seq=0, flt={q:'',f:'all'};
 function kpis(list){var d=document.createElement('div');d.className='kpis';list.forEach(function(k){d.appendChild(card('<div class="sub">'+k[0]+'</div><div class="big '+k[2]+'">'+k[1]+'</div>'));});return d;}

@@ -1,10 +1,10 @@
 {
-  "id": "/crypto-portfolio/",
+  "id": "./",
   "name": "GGWALL",
   "short_name": "GGWALL",
   "description": "Personal crypto portfolio tracker by Einhasad",
-  "start_url": "/crypto-portfolio/",
-  "scope": "/crypto-portfolio/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b0d12",
