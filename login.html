@@ -4494,7 +4494,7 @@ place(); reset();
 </style>
 <script>
 (function(){
-  var KEY='gg_install_closed', WAIT=14*86400000, ev=null, ios=false, bar=null;
+  var KEY='gg_install_x', WAIT=14*86400000, ev=null, ios=false, bar=null;
   function get(){try{return +localStorage.getItem(KEY)||0;}catch(e){return 0;}}
   function put(){try{localStorage.setItem(KEY,Date.now());}catch(e){}}
   if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone) return;
@@ -4531,7 +4531,7 @@ place(); reset();
       if(!ev) return;
       var e=ev; ev=null;
       e.prompt();
-      e.userChoice.then(function(c){if(c.outcome!=='accepted') put(); remove();});
+      e.userChoice.then(function(c){remove();});
     };
     var s=document.getElementById('screen-landing');
     if(s) new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['class','style']});
