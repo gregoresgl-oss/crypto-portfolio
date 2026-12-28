@@ -4382,5 +4382,72 @@ place(); reset();
   .gg-page > div:has(> #screen-landing.active){margin-top:auto !important;margin-bottom:auto !important;}
 }
 </style>
+<style id="gg-install-css">
+/* μπάρα εγκατάστασης της εφαρμογής (μόνο στην οθόνη Welcome) */
+#gg-inst{position:fixed;right:22px;bottom:22px;width:390px;z-index:9000;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:14px 13px;border:1px solid transparent;border-radius:22px;background:linear-gradient(#17131f,#100e17) padding-box,linear-gradient(120deg,#ffe08a,rgba(245,194,74,.12) 40%,rgba(138,110,230,.35) 70%,#f5c24a) border-box;box-shadow:0 14px 34px rgba(0,0,0,.75),0 0 22px rgba(245,194,74,.14);font-family:'Space Grotesk',system-ui,sans-serif;text-align:left;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .45s,transform .45s,visibility .45s;}
+#gg-inst.on{opacity:1;visibility:visible;transform:none;}
+#gg-inst svg{flex:none;width:54px;height:54px;}
+#gg-inst .t{flex:1;min-width:0;line-height:1.35;}
+#gg-inst .t b{display:block;color:#fbf6ea;font-size:15.5px;font-weight:700;}
+#gg-inst .t span{display:block;color:#aaa3bb;font-size:12px;margin-top:2px;}
+#gg-inst .go{flex:none;margin-top:10px;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:linear-gradient(180deg,#ffe08a,#f2b93c);color:#1d1405;font:700 13.5px 'Space Grotesk',system-ui,sans-serif;box-shadow:0 4px 16px rgba(245,194,74,.3);}
+#gg-inst .x{position:absolute;right:6px;top:2px;border:0;background:none;color:#8d879c;font-size:21px;line-height:1;padding:7px;cursor:pointer;}
+@media (max-width:760px){
+  #gg-inst{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;}
+  body.gg-inst-on .gg-page{padding-bottom:112px !important;}
+}
+@media (prefers-reduced-motion:reduce){#gg-inst{transition:none;transform:none;}}
+</style>
+<script>
+(function(){
+  var KEY='gg_install_closed', WAIT=14*86400000, ev=null, ios=false, bar=null;
+  function get(){try{return +localStorage.getItem(KEY)||0;}catch(e){return 0;}}
+  function put(){try{localStorage.setItem(KEY,Date.now());}catch(e){}}
+  if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone) return;
+  if(Date.now()-get()<WAIT) return;
+  var ua=navigator.userAgent;
+  ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var mobile=ios||/Android|Mobi/.test(ua);
+  var G='<defs><linearGradient id="ggig" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#e9a82f"/></linearGradient></defs>';
+  var PHONE='<rect x="12" y="2" width="30" height="50" rx="7" fill="#0c0a12" stroke="url(#ggig)" stroke-width="2.2"/><rect x="22" y="5" width="10" height="3" rx="1.5" fill="#f5c24a"/><path d="M17 36l6-7 5 3 9-13v24H17z" fill="#f5c24a" opacity=".13"/><path d="M17 36l6-7 5 3 9-13" fill="none" stroke="url(#ggig)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="19" r="3" fill="#fff0bf"/><rect x="21" y="46" width="12" height="2" rx="1" fill="#6f6880"/>';
+  var LAPTOP='<rect x="8" y="9" width="38" height="28" rx="4" fill="#0c0a12" stroke="url(#ggig)" stroke-width="2.2"/><path d="M14 30l7-7 6 3 11-11v15z" fill="#f5c24a" opacity=".13"/><path d="M14 30l7-7 6 3 11-11" fill="none" stroke="url(#ggig)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="15" r="3" fill="#fff0bf"/><path d="M2 41h50a5 4 0 0 1-5 5H7a5 4 0 0 1-5-5z" fill="url(#ggig)"/><rect x="22" y="41" width="10" height="2" rx="1" fill="#0c0a12"/>';
+
+  function onWelcome(){var s=document.getElementById('screen-landing');return !!s&&s.classList.contains('active');}
+  function sync(){
+    if(!bar) return;
+    var show=onWelcome()&&!document.getElementById('gg-splash');
+    bar.classList.toggle('on',show);
+    document.body.classList.toggle('gg-inst-on',show);
+  }
+  function remove(){if(bar){bar.remove();bar=null;}document.body.classList.remove('gg-inst-on');}
+  function build(){
+    if(bar) return;
+    bar=document.createElement('div'); bar.id='gg-inst';
+    bar.innerHTML='<svg viewBox="0 0 54 54" aria-hidden="true">'+G+(mobile?PHONE:LAPTOP)+'</svg>'
+      +'<div class="t"><b>Get the GGWALL app</b><span>'+(mobile?'One tap. Full screen.':'Its own window, one click.')+'</span></div>'
+      +'<button type="button" class="go">Install</button><button type="button" class="x" aria-label="Close">×</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('.x').onclick=function(){put();remove();};
+    bar.querySelector('.go').onclick=function(){
+      if(ios){
+        bar.querySelector('.t b').textContent='Add to Home Screen';
+        bar.querySelector('.t span').textContent='Tap the Share button, then "Add to Home Screen".';
+        this.style.display='none'; return;
+      }
+      if(!ev) return;
+      var e=ev; ev=null;
+      e.prompt();
+      e.userChoice.then(function(c){if(c.outcome!=='accepted') put(); remove();});
+    };
+    var s=document.getElementById('screen-landing');
+    if(s) new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['class','style']});
+    new MutationObserver(sync).observe(document.body,{childList:true});
+    setTimeout(sync,900);
+  }
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;build();sync();});
+  window.addEventListener('appinstalled',remove);
+  if(ios) build();
+})();
+</script>
 </body>
 </html>
