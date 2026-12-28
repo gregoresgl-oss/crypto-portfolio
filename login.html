@@ -4701,5 +4701,19 @@ function _tgDemo(){
   document.body.appendChild(o);fit();window.addEventListener('resize',fit);document.addEventListener('keydown',key);o.querySelector('button').focus();
 }
 </script>
+<style id="gg-inst-calm">
+/* η στήλη της εφαρμογής: πιο ήσυχη και πιο στενή, να μη τραβάει το μάτι από τη σύνδεση */
+body:has(#screen-landing.active .gg-ld.has-app) #main-wrap{width:min(948px,calc(100vw - 24px)) !important;}
+#screen-landing .gg-ld.has-app{grid-template-columns:400px minmax(0,1fr) 148px;}
+#screen-landing .gg-ld #gg-inst{padding:22px 13px;background:rgba(11,10,16,.55);border-left:1px solid rgba(255,255,255,.06);}
+#screen-landing .gg-ld #gg-inst svg{width:46px;height:46px;margin-bottom:12px;filter:saturate(.55) brightness(.8);}
+#screen-landing .gg-ld #gg-inst .t b{font-size:12.5px;font-weight:600;color:#cfcbd8;}
+#screen-landing .gg-ld #gg-inst .t span{font-size:10.5px;color:#7f7a8c;}
+#screen-landing .gg-ld #gg-inst ul{margin:14px 0;}
+#screen-landing .gg-ld #gg-inst li{font-size:8.5px;letter-spacing:.5px;color:#7f7a8c;border-top-color:rgba(255,255,255,.05);padding:7px 0;}
+#screen-landing .gg-ld #gg-inst .go{background:transparent;color:#d9b262;border:1px solid rgba(245,194,74,.35);box-shadow:none;padding:8px 0;font-size:12px;font-weight:600;}
+#screen-landing .gg-ld #gg-inst .go:hover{background:rgba(245,194,74,.14);color:#f5c24a;}
+#screen-landing .gg-ld #gg-inst .x{color:#66616f;}
+</style>
 </body>
 </html>
