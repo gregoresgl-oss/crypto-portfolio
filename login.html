@@ -1505,7 +1505,7 @@ html,body{height:100%;width:100%;background:#070609;color:#e7e4d8;font-family:'S
               <span style="font-size:9px;padding:2px 6px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.3);border-radius:6px;color:#34d399;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;">EMAIL</span>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;">Alert for unauthorized unbonding</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;">Not you? You have days to react</div>
         </div>
       </div>
       <div class="gitem" style="background:rgba(251,191,36,.04);border-color:rgba(251,191,36,.15);">
@@ -3928,6 +3928,7 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
   function lock(time,cards){return '<div class="gm-clk">'+time+'</div><div class="gm-date">Monday</div>'+cards}
   function push(i,coin,col,t,m){return '<div'+A(i,'gm-push')+'>'+im(coin,20)+'<div><b>'+t+'</b><small>'+m+'</small></div><u style="background:'+col+'"></u></div>'}
   function orb(k,col){return '<div class="gm-orb gs-a" style="--d:.2s;--o:'+col+'">'+ic(k,col,24)+'</div>'}
+  function orb2(){return '<span style="width:18px;height:18px;flex:none;border-radius:50%;background:#ff6b78;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 11px JetBrains Mono,monospace">!</span>'}
   function lab(t){return '<div class="gm-lab">'+t+'</div>'}
   function big(t,col){return '<div class="gm-big" style="color:'+(col||'#fff')+'">'+t+'</div>'}
   function pill(a,b){return '<div'+A(2,'gm-pill')+'><span>'+a+'</span><b>'+b+'</b></div>'}
@@ -3941,28 +3942,28 @@ var _LINK_MSG='⚠ This email link is invalid or has expired. Sign in, or use �
   function dot(u){return im(u,18)}
 
   var ALERTS=[
+    ['Security alert','Unbonding you did not start',{c:RED,h:'Not you? Act in time',p:'Unbonding takes days before coins can move. We warn you, so you have time to react.',tag:'SECURITY',
+      s:orb('warn',RED)+lab('UNBONDING STARTED')+big('250 ATOM')+pill('Was it you?','Check')+pill('Time to react','21 days')+'<div'+A(3,'gm-btn')+'>Push + email</div>'}],
     ['Push notifications','Instant, on your phone',{c:BLUE,h:'Know it the moment it happens',p:'Unbonding, price moves and more, straight to your lock screen.',tag:'INSTANT',
       s:lock('09:41',push(0,ATOM,BLUE,'Unbonding','250 ATOM started')+push(1,ATOM,GRN,'ATOM +20%','last 24 hours')+push(2,OSMO,GOLD,'Ready','500 OSMO free'))}],
-    ['Email alerts','Unbonding started',{r:1,c:BLUE,h:'Unbonding started',p:'An email with the amount, the validator and the date it ends.',tag:'BY EMAIL',
-      s:orb('hour',BLUE)+lab('UNBONDING')+big('250 ATOM')+'<div class="gm-bar"><u style="width:14%"></u></div>'+pill('Ends in','21 days')}],
     ['Email alerts','Unbonding complete',{c:GRN,h:'Your tokens are back',p:'We tell you when they are free to use again.',tag:'BY EMAIL',
       s:orb('ok',GRN)+lab('AVAILABLE NOW')+big('120 ATOM',GRN)+'<div class="gm-bar"><u style="width:100%"></u></div>'+pill('Value','≈ €494')}],
     ['Email alerts','Validator jailed',{r:1,c:RED,h:'A validator stops paying',p:'You hear about it early, so you can move your stake.',tag:'ACT IN TIME',
       s:orb('warn',RED)+lab('JAILED')+'<div class="gm-val">'+im(GRAN,22)+'<b>Granite Node</b></div>'+pill('Your stake','€1,240')+pill('Rewards','paused')}],
     ['Email alerts','Price pulse',{c:GRN,h:'Big price moves',p:'A short email when one of your coins jumps or drops.',tag:'PRICE PULSE',
       s:'<div class="gm-coin">'+im(ATOM,22)+'<b>ATOM</b></div>'+big('+20.4%',GRN)+area('gm1',GRN,[3.42,3.40,3.45,3.43,3.52,3.60,3.58,3.74,3.90,3.86,4.05,4.12])+pill('Now','€4.12')}],
-    ['New coin radar','Airdrops & IBC tokens',{r:1,c:VIO,h:'New coins, spotted',p:'Airdrops and IBC tokens that land in your wallets.',tag:'RADAR',
+    ['New coin radar','Airdrops & IBC tokens',{r:1,c:VIO,h:'New coins, spotted',p:'New tokens in your wallets, with fakes and scams flagged.',tag:'RADAR',
       s:'<div class="gm-radar"><i></i><i></i><i class="sw"></i><i class="bl"></i><i class="bl b2"></i></div>'+li(1,im(TIA,18),'New','just found','+1',VIO)}]
   ];
   var FEATURES=[
+    ['Scam protection','Fake coins and spam flagged',{c:RED,h:'Fake coins, exposed',p:'Same name is not the same coin. We check the token ID and flag fake copies, web links and fake airdrops.',tag:'SCAM PROTECTION',
+      s:lab('TOKEN CHECK')+li(0,im(ATOM,18),'ATOM','official ID','✓',GRN)+li(1,orb2(),'ATOM','other ID','FAKE',RED)+li(2,orb2(),'free-atom','web link','SPAM',RED)+pill('Counted as','0€')}],
     ['Price history','1 day to 3+ years',{c:GOLD,h:'Every coin, charted',p:'From one day to more than three years, with highs and lows.',tag:'1D · 1Y · ALL',
       s:'<div class="gm-coin">'+im(ATOM,22)+'<b>ATOM</b></div>'+big('€4.12')+area('gm2',GOLD,[3.42,3.36,3.28,3.44,3.55,3.50,3.72,3.90,3.80,4.02,4.38,4.12])+seg(['1D','1M','1Y','ALL'],2)+pill('Change','+20.4%')}],
     ['Portfolio value','1 day to 1 year',{r:1,c:GRN,h:'Your total, at a glance',p:'All wallets and all chains in one number.',tag:'LIVE VALUE',
       s:lab('TOTAL')+big('€103,824',GOLD)+area('gm3',GRN,[92000,91200,90800,93500,95900,95100,99800,102400,101000,105200,104100,103824])+seg(['1D','7D','3M','1Y'],2)+pill('24h','+1.54%')}],
     ['Transactions','Detected automatically',{c:VIO,h:'History, done for you',p:'Transfers, staking and rewards are picked up automatically.',tag:'NO TYPING',
       s:lab('TODAY')+li(0,txi(OSMO,'receive','#7dd67d'),'Received','OSMO','+48','#7dd67d')+li(1,txi(ATOM,'delegate',VIO),'Staked','ATOM','100',VIO)+li(2,txi(TIA,'rewards',GOLD),'Reward','TIA','+2.4',GOLD)+li(3,txi(ATOM,'send',RED),'Sent','ATOM','−10',RED)}],
-    ['Spam detector','Scams flagged for you',{r:1,c:RED,h:'Scams get flagged',p:'Suspicious tokens are marked, so you know not to open their links.',tag:'STAY SAFE',
-      s:orb('shield',RED)+lab('DANGEROUS')+'<div class="gm-val"><b><s>free-atom.example</s></b></div>'+pill('Token','0.000001')+'<div'+A(3,'gm-btn')+'>Flagged</div>'}],
     ['My assets','Everything in one place',{c:BLUE,h:'All your coins together',p:'Each coin with its value and today\'s change.',tag:'MANY CHAINS',
       s:lab('MY ASSETS')+li(0,dot(BTC),'BTC','Bitcoin','€6,150','#fff','+1.4%')+li(1,dot(ATOM),'ATOM','Cosmos','€4,820','#fff','+2.1%')+li(2,dot(TIA),'TIA','Celestia','€2,140','#fff','+4.3%')+li(3,dot(OSMO),'OSMO','Osmosis','€1,310','#fff','−1.2%')}],
     ['Staking rewards','Day · week · month · year',{r:1,c:GRN,h:'See what you earn',p:'Rewards per day, week, month and year.',tag:'STAKING',
