@@ -1742,7 +1742,7 @@ function renderTxCard(tx, isLive) {
   card += '<div class="tx-r">';
   card += '<div class="tx-amt">' + escapeHtml(amountStr) + '</div>';
   card += '<div class="tx-val" style="color:' + valTone + ';">' + valueStr + '</div>';
-  card += '<div class="tx-chev">' + (isOpen ? '▴' : '▾') + '</div>';
+  card += '<div class="tx-chev">' + '<span class="tx-t2">' + time + '</span>' + (isOpen ? '▴' : '▾') + '</div>';
   card += '</div>';
   card += '</div>';
 
@@ -1769,6 +1769,7 @@ function renderCounterparty(tx, accent) {
   }
 
   // address — shortened
+  if (val === '—') return '';
   var short = val.length > 16 ? val.slice(0,8) + '…' + val.slice(-4) : val;
   return '<span class="cp-addr">' + escapeHtml(short) + '</span>';
 }
@@ -2473,5 +2474,21 @@ window.resetWalletName=async function(){
 if(state.wallets&&state.wallets.length){renderWallets();rows()}
 })();
 </script>
+<style id="h-txphone">
+/* phone: every card has the same layout */
+@media(max-width:700px){
+.tx-main{grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;}
+.tx-row1{display:grid;grid-template-columns:auto auto 1fr;align-items:center;column-gap:8px;row-gap:10px;margin-bottom:10px;}
+.tx-row1 .tx-type{grid-row:1;grid-column:1;}
+.tx-row1 .spam-pill{grid-row:1;grid-column:2;margin:0;justify-self:start;}
+.tx-row1 .tx-time{display:none;}
+.tx-row1 .tx-wallet{grid-row:2;grid-column:1/-1;justify-self:start;min-width:0;}
+.tx-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-r{align-self:center;white-space:nowrap;}
+}
+.tx-cp:empty{display:none;}
+.tx-t2{display:none;margin-right:8px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+@media(max-width:700px){.tx-t2{display:inline;}}
+</style>
 </body>
 </html>
