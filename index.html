@@ -4,7 +4,7 @@
 <!-- χωρίς PIN: κατευθείαν στο login, πριν φορτώσει οτιδήποτε άλλο -->
 <script>if(sessionStorage.getItem("pin_ok")!=="1"){document.documentElement.style.cssText="background:#0b0d12;color-scheme:dark";location.replace("login.html");}</script>
 <script src="gg-frame.js?v=2"></script>
-<script src="gg-lang.js?v=4"></script>
+<script src="gg-lang.js?v=5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -1096,6 +1096,17 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .sm-lbl{font-size:10px;color:var(--muted);}.sm-lbl i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;}
 .sm-val{font:700 17px "JetBrains Mono",monospace;margin-top:3px;}
 .sm-bar{display:flex;gap:2px;height:7px;border-radius:99px;overflow:hidden;margin:9px 0 12px;}
+.sm-liq{cursor:pointer;border-radius:8px;}.sm-liq:hover .sm-lbl{color:var(--text);}
+.sm-liq .car{display:inline-block;margin-left:5px;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s;}
+.sm-liq.open .car{transform:translateY(1px) rotate(225deg);}
+.sm-list{margin:-3px 0 10px;}
+.sm-row{display:flex;align-items:center;gap:9px;padding:6px 1px;border-top:1px solid var(--border);cursor:pointer;}
+.sm-row .as-logo{width:22px;height:22px;flex:none;}
+.sm-row b{display:block;font-size:12px;line-height:1.3;}
+.sm-row span.a{display:block;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.sm-row em{margin-left:auto;font:700 12px 'JetBrains Mono',monospace;color:#f5c24a;}
+.sm-small{font-size:10px;color:var(--muted);text-align:center;border-top:1px solid var(--border);padding-top:7px;}
+
 .sm-day{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;font-size:11px;}
 .sm-day span{color:var(--muted);}.sm-day b{font:700 12px "JetBrains Mono",monospace;}.sm-day em{font-style:normal;}
 .sm-day.up{background:rgba(125,214,125,.1);}.sm-day.up b{color:var(--green,#7dd67d);}.sm-day.dn{background:rgba(255,95,109,.1);}.sm-day.dn b{color:var(--red,#ff5f6d);}
@@ -2958,7 +2969,7 @@ function _buildWidget(id,ctx){
         .replace('__USER_ID__',(_user&&_user.id)||'')
         .replace(/__JWT_TOKEN__/g,_jwt)
         +'<scr'+'ipt>(function(){var lastH=0;function _rsz(){var h=document.body.scrollHeight;if(h===lastH)return;lastH=h;window.parent.postMessage({type:"iframeResize",h:h},"*");}window.addEventListener("load",function(){_rsz();setTimeout(_rsz,1200);});})();<'+'/scr'+'ipt>';
-      ifr.srcdoc='<scr'+'ipt src="gg-lang.js?v=4"></scr'+'ipt>'+sc+'<style>.empty{padding:8px!important}.empty .empty-icon,.empty .empty-sub{display:none!important}</style>';
+      ifr.srcdoc='<scr'+'ipt src="gg-lang.js?v=5"></scr'+'ipt>'+sc+'<style>.empty{padding:8px!important}.empty .empty-icon,.empty .empty-sub{display:none!important}</style>';
       // Cache-based initial height για instant correct sizing
       var cachedHeight=0;
       try{
@@ -3584,6 +3595,25 @@ function _wgtChart(){
   return el;
 }
 
+function _liqList(){
+  var mc=' gg-money'+(_privacyMode?' is-blurred':''), rest=0;
+  var all=activeCoinIds.map(function(id){var u=userdata[id]||{},a=Number(u.liquid)||0;return {id:id,a:a,v:a*(prices[id]||0),sym:(coinReg[id]&&coinReg[id].sym)||id.toUpperCase()};})
+    .filter(function(c){if(c.v>=10)return true;rest+=c.v;return false;}).sort(function(a,b){return b.v-a.v;});
+  return all.map(function(c){
+      return '<div class="sm-row" onclick="_showCoinChart(\''+c.id+'\')">'+_asLogo(c.id,c.sym)
+        +'<div><b>'+_esc(c.sym)+'</b><span class="a'+mc+'">'+_num(c.a,2)+'</span></div><em class="'+mc+'">'+_fmt(c.v)+'</em></div>';
+    }).join('')
+    +(all.length?'':'<div class="sm-small">Τίποτα πάνω από 10€ εκτός stake</div>')
+    +(rest>=1?'<div class="sm-small">Μικροποσά κάτω των 10€ · <span class="'+mc+'">'+_fmt(rest)+'</span></div>':'');
+}
+function _liqToggle(btn){
+  window._liqOpen=!window._liqOpen;
+  var card=btn.closest('.card'),list=card.querySelector('.sm-list');
+  btn.classList.toggle('open',window._liqOpen);
+  btn.setAttribute('aria-expanded',window._liqOpen?'true':'false');
+  list.innerHTML=window._liqOpen?_liqList():'';
+}
+
 function _wgtSummary(total,liquid,staked,delta24h){
   var el=document.createElement("div");el.className="card";
   var tot=(liquid||0)+(staked||0), ps=tot>0?Math.round((staked||0)/tot*100):0, up=delta24h>=0;
@@ -3600,8 +3630,10 @@ function _wgtSummary(total,liquid,staked,delta24h){
     +'</span>'
     +'<span id="sum-unbond-eur" style="font-size:12px;font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#f5c24a;">—</span>'
     +'</div>'
-    +'<div class="sm-split">'+side('#8b8cf0','Staked',staked,ps)+side('#f5c24a','Liquid',liquid,100-ps)+'</div>'
+    +'<div class="sm-split">'+side('#8b8cf0','Staked',staked,ps)+'<div class="sm-liq'+(window._liqOpen?' open':'')+'" role="button" tabindex="0" aria-expanded="'+(!!window._liqOpen)+'" onclick="_liqToggle(this)" onkeydown="if(event.key===\'Enter\')_liqToggle(this)"><div class="sm-lbl"><i style="background:#f5c24a"></i>Liquid · '+(100-ps)+'%<span class="car"></span></div><div class="sm-val'+mc+'">'+_fmt(liquid)+'</div></div>'
+    +'</div>'
     +'<div class="sm-bar"><i style="width:'+ps+'%;background:#8b8cf0"></i><i style="width:'+(100-ps)+'%;background:#f5c24a"></i></div>'
+    +'<div class="sm-list">'+(window._liqOpen?_liqList():'')+'</div>'
     ;
   return el;
 }

@@ -131,6 +131,8 @@
 "Τελευταίες 24h": "Last 24h",
 "αγορά": "market",
 "ΤΑ ASSETS ΜΟΥ · ΚΑΤΑΝΟΜΗ": "MY ASSETS · ALLOCATION",
+"Μικροποσά κάτω των 10€": "Small balances under 10€",
+"Τίποτα πάνω από 10€ εκτός stake": "Nothing above 10€ outside staking",
 "Δεν βρέθηκαν δεδομένα": "No data found",
 "Χθες": "Yesterday",
 "7 ημ. πριν": "7d ago",

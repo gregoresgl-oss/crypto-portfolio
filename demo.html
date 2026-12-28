@@ -24,7 +24,7 @@
   var cosmosAddrs=Object.keys(PFX).map(function(c){return ad(c);}).concat([ad('cosmos',W2)]).join('\n');
   var USER={id:UID,name:'Alex',email:'alex@example.com',role:'viewer',color:'#a5b4fc',avatar:'🧑‍🚀',photo:'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22bg%22%20cx%3D%22.4%22%20cy%3D%220.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231f6f8f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2307151f%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22su%22%20cx%3D%22.4%22%20cy%3D%220.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239aa6c2%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22he%22%20cx%3D%22.4%22%20cy%3D%220.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a7b1cc%22%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%22vi%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe59a%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23e59a2f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235b2b63%22%2F%3E%3C%2FlinearGradient%3E%3CclipPath%20id%3D%22c%22%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%2248%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20fill%3D%22url%28%23bg%29%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2228%22%20r%3D%221.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2214%22%20r%3D%220.8%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2222%22%20r%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2248%22%20r%3D%220.8%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2256%22%20r%3D%220.9%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%229%22%20r%3D%220.9%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M14%2098%20C14%2074%2030%2068%2048%2068%20C66%2068%2082%2074%2082%2098%20Z%22%20fill%3D%22url%28%23su%29%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2278%22%20width%3D%2220%22%20height%3D%2213%22%20rx%3D%223%22%20fill%3D%22%232a3350%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2284.500%22%20r%3D%222.200%22%20fill%3D%22%23ff7a6b%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2284.500%22%20r%3D%222.200%22%20fill%3D%22%23f5c24a%22%2F%3E%3Cellipse%20cx%3D%2248%22%20cy%3D%2270%22%20rx%3D%2220%22%20ry%3D%226%22%20fill%3D%22%23c5cde0%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2243%22%20r%3D%2230%22%20fill%3D%22url%28%23he%29%22%2F%3E%3Crect%20x%3D%2225%22%20y%3D%2227%22%20width%3D%2246%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22url%28%23vi%29%22%20stroke%3D%22%232a3350%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M31%2052%20L40%2046%20L46%2049%20L55%2039%20L64%2042%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.600%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2242%22%20r%3D%222.600%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M31%2037%20C35%2032%2040%2031%2045%2031%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.6%22%2F%3E%3Cpath%20d%3D%22M48%2013%20V5%22%20stroke%3D%22%23c5cde0%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%225.500%22%20r%3D%223.500%22%20fill%3D%22%23ff7a6b%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E',photo_url:'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22bg%22%20cx%3D%22.4%22%20cy%3D%220.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231f6f8f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2307151f%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22su%22%20cx%3D%22.4%22%20cy%3D%220.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239aa6c2%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22he%22%20cx%3D%22.4%22%20cy%3D%220.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a7b1cc%22%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%22vi%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe59a%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23e59a2f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235b2b63%22%2F%3E%3C%2FlinearGradient%3E%3CclipPath%20id%3D%22c%22%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%2248%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20fill%3D%22url%28%23bg%29%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2228%22%20r%3D%221.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2214%22%20r%3D%220.8%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2222%22%20r%3D%221.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2248%22%20r%3D%220.8%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2256%22%20r%3D%220.9%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%229%22%20r%3D%220.9%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M14%2098%20C14%2074%2030%2068%2048%2068%20C66%2068%2082%2074%2082%2098%20Z%22%20fill%3D%22url%28%23su%29%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2278%22%20width%3D%2220%22%20height%3D%2213%22%20rx%3D%223%22%20fill%3D%22%232a3350%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2284.500%22%20r%3D%222.200%22%20fill%3D%22%23ff7a6b%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2284.500%22%20r%3D%222.200%22%20fill%3D%22%23f5c24a%22%2F%3E%3Cellipse%20cx%3D%2248%22%20cy%3D%2270%22%20rx%3D%2220%22%20ry%3D%226%22%20fill%3D%22%23c5cde0%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2243%22%20r%3D%2230%22%20fill%3D%22url%28%23he%29%22%2F%3E%3Crect%20x%3D%2225%22%20y%3D%2227%22%20width%3D%2246%22%20height%3D%2234%22%20rx%3D%2217%22%20fill%3D%22url%28%23vi%29%22%20stroke%3D%22%232a3350%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M31%2052%20L40%2046%20L46%2049%20L55%2039%20L64%2042%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.600%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2242%22%20r%3D%222.600%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M31%2037%20C35%2032%2040%2031%2045%2031%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.6%22%2F%3E%3Cpath%20d%3D%22M48%2013%20V5%22%20stroke%3D%22%23c5cde0%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%225.500%22%20r%3D%223.500%22%20fill%3D%22%23ff7a6b%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E',app_id:'ggwall',cosmos_addrs:cosmosAddrs,cardano_addrs:ADA,last_seen_tx_at:new Date(NOW-3*DAY).toISOString()};
   var PRICE={bitcoin:[82000,1.4],ethereum:[2650,0.9],cosmos:[4.20,2.1],osmosis:[0.182,-1.3],'juno-network':[0.096,-2.4],dymension:[0.21,3.8],'saga-2':[0.085,-0.7],celestia:[1.35,4.2],cardano:[0.42,2.5],stargaze:[0.004,0.3]};
-  var BAL={cosmos:[7250,190,21.4],osmosis:[105000,4750,390],'juno-network':[49000,600,610],dymension:[31000,200,350],'saga-2':[55000,0,450],celestia:[8000,60,36],cardano:[60000,1250,160]};
+  var BAL={cosmos:[7250,190,21.4],osmosis:[105000,4750,390],'juno-network':[49000,600,610],dymension:[31000,200,350],'saga-2':[55000,80,450],celestia:[8000,60,36],cardano:[60000,1250,160]};
 
   function rnd(seed){return function(){seed=(seed*16807)%2147483647;return seed/2147483647;};}
   function seedOf(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%2147483646;return h+1;}
@@ -1152,6 +1152,17 @@ svg path,svg circle,svg line,svg text,svg rect{transition:fill .35s ease,stroke 
 .sm-lbl{font-size:10px;color:var(--muted);}.sm-lbl i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;}
 .sm-val{font:700 17px "JetBrains Mono",monospace;margin-top:3px;}
 .sm-bar{display:flex;gap:2px;height:7px;border-radius:99px;overflow:hidden;margin:9px 0 12px;}
+.sm-liq{cursor:pointer;border-radius:8px;}.sm-liq:hover .sm-lbl{color:var(--text);}
+.sm-liq .car{display:inline-block;margin-left:5px;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s;}
+.sm-liq.open .car{transform:translateY(1px) rotate(225deg);}
+.sm-list{margin:-3px 0 10px;}
+.sm-row{display:flex;align-items:center;gap:9px;padding:6px 1px;border-top:1px solid var(--border);cursor:pointer;}
+.sm-row .as-logo{width:22px;height:22px;flex:none;}
+.sm-row b{display:block;font-size:12px;line-height:1.3;}
+.sm-row span.a{display:block;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.sm-row em{margin-left:auto;font:700 12px 'JetBrains Mono',monospace;color:#f5c24a;}
+.sm-small{font-size:10px;color:var(--muted);text-align:center;border-top:1px solid var(--border);padding-top:7px;}
+
 .sm-day{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;font-size:11px;}
 .sm-day span{color:var(--muted);}.sm-day b{font:700 12px "JetBrains Mono",monospace;}.sm-day em{font-style:normal;}
 .sm-day.up{background:rgba(125,214,125,.1);}.sm-day.up b{color:var(--green,#7dd67d);}.sm-day.dn{background:rgba(255,95,109,.1);}.sm-day.dn b{color:var(--red,#ff5f6d);}
@@ -3369,6 +3380,25 @@ function _wgtChart(){
   return el;
 }
 
+function _liqList(){
+  var mc=' gg-money'+(_privacyMode?' is-blurred':''), rest=0;
+  var all=activeCoinIds.map(function(id){var u=userdata[id]||{},a=Number(u.liquid)||0;return {id:id,a:a,v:a*(prices[id]||0),sym:(coinReg[id]&&coinReg[id].sym)||id.toUpperCase()};})
+    .filter(function(c){if(c.v>=10)return true;rest+=c.v;return false;}).sort(function(a,b){return b.v-a.v;});
+  return all.map(function(c){
+      return '<div class="sm-row" onclick="_showCoinChart(\''+c.id+'\')">'+_asLogo(c.id,c.sym)
+        +'<div><b>'+_esc(c.sym)+'</b><span class="a'+mc+'">'+_num(c.a,2)+'</span></div><em class="'+mc+'">'+_fmt(c.v)+'</em></div>';
+    }).join('')
+    +(all.length?'':'<div class="sm-small">Nothing above 10€ outside staking</div>')
+    +(rest>=1?'<div class="sm-small">Small balances under 10€ · <span class="'+mc+'">'+_fmt(rest)+'</span></div>':'');
+}
+function _liqToggle(btn){
+  window._liqOpen=!window._liqOpen;
+  var card=btn.closest('.card'),list=card.querySelector('.sm-list');
+  btn.classList.toggle('open',window._liqOpen);
+  btn.setAttribute('aria-expanded',window._liqOpen?'true':'false');
+  list.innerHTML=window._liqOpen?_liqList():'';
+}
+
 function _wgtSummary(total,liquid,staked,delta24h){
   var el=document.createElement("div");el.className="card";
   var tot=(liquid||0)+(staked||0), ps=tot>0?Math.round((staked||0)/tot*100):0, up=delta24h>=0;
@@ -3384,8 +3414,10 @@ function _wgtSummary(total,liquid,staked,delta24h){
     +'</span>'
     +'<span id="sum-unbond-eur" style="font-size:12px;font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#f5c24a;">—</span>'
     +'</div>'
-    +'<div class="sm-split">'+side('#8b8cf0','Staked',staked,ps)+side('#f5c24a','Liquid',liquid,100-ps)+'</div>'
+    +'<div class="sm-split">'+side('#8b8cf0','Staked',staked,ps)+'<div class="sm-liq'+(window._liqOpen?' open':'')+'" role="button" tabindex="0" aria-expanded="'+(!!window._liqOpen)+'" onclick="_liqToggle(this)" onkeydown="if(event.key===\'Enter\')_liqToggle(this)"><div class="sm-lbl"><i style="background:#f5c24a"></i>Liquid · '+(100-ps)+'%<span class="car"></span></div><div class="sm-val'+mc+'">'+_fmt(liquid)+'</div></div>'
+    +'</div>'
     +'<div class="sm-bar"><i style="width:'+ps+'%;background:#8b8cf0"></i><i style="width:'+(100-ps)+'%;background:#f5c24a"></i></div>'
+    +'<div class="sm-list">'+(window._liqOpen?_liqList():'')+'</div>'
     ;
   return el;
 }
