@@ -2748,7 +2748,7 @@ function _rdrChain(id){
   return n[id]||String(id||'').replace(/-\d+$/,'').replace(/^./,function(c){return c.toUpperCase();});
 }
 function _rdrWhy(s){
-  var m={domain_in_name:['web link in the name','σύνδεσμος στο όνομα'],promo_keyword:['fake airdrop wording','λέξεις ψεύτικου airdrop'],emoji_in_symbol:['emoji in the name','emoji στο όνομα'],symbol_too_long:['name too long','υπερβολικά μεγάλο όνομα'],weird_chars:['odd characters','περίεργοι χαρακτήρες']};
+  var m={fake_identity:['fake copy of a known coin','ψεύτικο αντίγραφο γνωστού coin'],domain_in_name:['web link in the name','σύνδεσμος στο όνομα'],promo_keyword:['fake airdrop wording','λέξεις ψεύτικου airdrop'],emoji_in_symbol:['emoji in the name','emoji στο όνομα'],symbol_too_long:['name too long','υπερβολικά μεγάλο όνομα'],weird_chars:['odd characters','περίεργοι χαρακτήρες']};
   var w=String(s||'').split(',').map(function(k){return m[k]?_rdrL(m[k][0],m[k][1]):'';}).filter(Boolean);
   return w.join(', ')||_rdrL('marked as spam','σημειωμένο ως spam');
 }
@@ -2765,8 +2765,9 @@ function _rdrRow(t){
   var col=spam?'var(--red)':val>0?['#a78bfa','#60a5fa','#34d399','#f5c24a'][sym.charCodeAt(0)%4]:'#8d8a94';
   var u=spam?'':_safeUrl(t.logo_url);
   var isNew=!spam&&Date.now()-new Date(t.first_seen).getTime()<7*86400000;
-  var chip=spam?'<span class="rd-chip">SPAM</span>':isNew?'<span class="rd-chip">NEW</span>':'';
-  var sub=_rdrChain(t.chain_id)+' · '+(spam?_rdrWhy(t.spam_reasons):_rdrAgo(t.first_seen));
+  var fake=spam&&/fake_identity/.test(t.spam_reasons||''),dn=String(t.denom||''),sh=dn.length>18?dn.slice(0,8)+'…'+dn.slice(-4):dn;
+  var chip=spam?(fake?'<span class="rd-chip" style="background:var(--red);color:#fff;border-color:var(--red)">'+_rdrL('FAKE','ΨΕΥΤΙΚΟ')+'</span>':'<span class="rd-chip">SPAM</span>'):isNew?'<span class="rd-chip">NEW</span>':'';
+  var sub=_rdrChain(t.chain_id)+' · '+(fake?_rdrL('not the official '+sym,'δεν είναι το επίσημο '+sym)+' · '+sh:spam?_rdrWhy(t.spam_reasons):_rdrAgo(t.first_seen));
   var nw=t._w?Object.keys(t._w).length:1;if(nw>1)sub+=' · '+nw+' wallets';
   var right=spam?'<div class="rd-v">0€<div>'+_rdrL('ignored','αγνοείται')+'</div></div>'
     :val>0?'<div class="rd-v big">'+_rdrEur(val)+'<div>'+(_privacyMode||!amt?'':_rdrNum(val/amt,val/amt<1?4:2)+'€ '+_rdrL('each','το ένα'))+'</div></div>'
