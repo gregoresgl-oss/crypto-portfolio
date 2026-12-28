@@ -3,7 +3,7 @@
   "name": "GGWALL",
   "short_name": "GGWALL",
   "description": "Personal crypto portfolio tracker by Einhasad",
-  "start_url": "./",
+  "start_url": "./login.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
