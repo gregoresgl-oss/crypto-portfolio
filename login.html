@@ -4365,5 +4365,12 @@ place(); reset();
   }catch(e){ console.warn('[pic]',e); }
 })();
 </script>
+<style id="gg-landing-mobile-css">
+/* κινητό: χωρίς carousel στο Welcome, το περιεχόμενο στο κέντρο της οθόνης */
+@media (max-width:760px){
+  #gg-slides{display:none !important;}
+  .gg-page > div:has(> #screen-landing.active){margin-top:auto !important;margin-bottom:auto !important;}
+}
+</style>
 </body>
 </html>
