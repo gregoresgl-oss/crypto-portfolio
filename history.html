@@ -465,6 +465,17 @@ body::before{
 </style>
 <style>.copy-btn.exp-btn{width:auto;height:auto;white-space:nowrap;line-height:1.4;gap:6px}</style>
 <style id="gg-dot-fix">.new-tx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E8B84A;box-shadow:0 0 8px rgba(232,184,74,0.7);margin-left:auto;flex-shrink:0;animation:dotPulse 2s ease-in-out infinite;}@keyframes dotPulse{0%,100%{box-shadow:0 0 8px rgba(232,184,74,0.7);}50%{box-shadow:0 0 12px rgba(232,184,74,0.95);}}.bnav-item{position:relative}.bnav-item .bnav-dot{position:absolute;top:4px;right:2px;margin:0}</style>
+<style id="gg-mark-css">
+/* σήμα GGWALL: ίδιο με το εικονίδιο της εφαρμογής */
+@keyframes gg-glow{0%,100%{filter:drop-shadow(0 0 3px rgba(245,194,74,.22))}50%{filter:drop-shadow(0 0 11px rgba(245,194,74,.6))}}
+.orbit-mark{background:url(icon192.png?v=4) center/contain no-repeat !important;border:0 !important;box-shadow:none !important;animation:gg-glow 4.5s ease-in-out infinite;}
+.orbit-mark>*{display:none !important;}
+.orbit-mark::before,.orbit-mark::after{display:none !important;}
+html #gg-foot .ft-logo{background:url(icon192.png?v=4) center/contain no-repeat !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;width:20px;height:20px;}
+html #gg-foot .ft-logo>*{display:none !important;}
+html #gg-foot .ft-logo::before,html #gg-foot .ft-logo::after{display:none !important;}
+@media (prefers-reduced-motion:reduce){.ssl,.orbit-mark,.gg-sidebar-orbit,.brand .logo{animation:none !important}}
+</style>
 </head>
 <body>
 

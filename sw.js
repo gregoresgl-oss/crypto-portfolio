@@ -4,7 +4,7 @@
 //  - Robust error handling — no silent failures
 //  - Fallback values για title/body/icon
 //  - Use site icons paths που σίγουρα υπάρχουν
-const CACHE = 'ggwall-v3.9';
+const CACHE = 'ggwall-v4.0';
 const ASSETS = [
   './manifest.json',
   './icon192.png',
