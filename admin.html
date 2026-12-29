@@ -82,6 +82,61 @@ label{display:block;font-size:12px;color:var(--muted);margin-top:10px}
 }
 @media (prefers-reduced-motion:reduce){.logo i{animation:none}}
 </style>
+<style id="gg-v2-css">
+/* Admin v2: Επισκόπηση, Υγεία, κινητό */
+.shell{width:min(1320px,100%)}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.hd .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pillb{border-radius:30px;padding:8px 14px;font-size:12px}
+.tabs button .nb{margin-left:auto;font:700 10px var(--mono);color:var(--red);border:1px solid var(--red);border-radius:20px;padding:1px 7px}
+.tabs button.more-btn{display:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;background:#4a4a58}
+.dot.g{background:var(--green);box-shadow:0 0 6px rgba(62,207,107,.6)}.dot.y{background:var(--gold);box-shadow:0 0 6px rgba(245,194,74,.6)}.dot.r{background:var(--red);box-shadow:0 0 6px rgba(255,95,109,.6)}
+.alert{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.alert.r-box{border-color:rgba(255,95,109,.45);background:linear-gradient(90deg,#2a1114,#101018 70%)}
+.alert .t{display:flex;gap:12px;align-items:center;min-width:0;color:var(--text)} .alert b{font-size:16px}
+.prob{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);margin-top:9px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.tile .n{color:var(--text);display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+.tile .v{font:600 12px var(--mono);margin-top:5px;color:var(--muted);overflow-wrap:anywhere}
+.tile.r{border-color:rgba(255,95,109,.45)}.tile.r .v{color:var(--red)}.tile.y .v{color:var(--gold)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;align-items:start}
+.three3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
+.li>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li>span:last-child{white-space:nowrap;display:flex;gap:6px;align-items:center}
+.li button{font:600 11px var(--mono);padding:4px 9px;border-radius:20px}
+.h3{font:700 10px var(--mono);letter-spacing:2px;color:var(--muted);margin:0 0 8px;text-transform:uppercase}
+.h3.gap{margin-top:18px}
+.jr{display:grid;grid-template-columns:14px minmax(0,1.4fr) 62px 92px minmax(120px,1.6fr);gap:8px;align-items:center;padding:6px 4px;border-top:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:13px}
+.jr:hover{background:rgba(245,194,74,.06)} .jr.r{background:rgba(255,95,109,.09)}
+.jr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)} .jr .ev,.jr .lr{font:400 11px var(--mono);color:var(--muted);white-space:nowrap}
+.hrs{display:flex;gap:2px;min-width:0} .hrs i{flex:1;height:14px;border-radius:2px;background:#1c1c27} .hrs i.g{background:#2f6b46}.hrs i.y{background:var(--gold)}.hrs i.r{background:var(--red)}
+.axis{display:flex;gap:2px} .axis span{flex:1;font:400 9px var(--mono);color:var(--muted);text-align:center;overflow:hidden}
+.tl{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:4px;cursor:pointer}
+.tl .nm{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.days{display:flex;gap:3px} .days i{flex:1;height:30px;border-radius:4px;background:#1c1c27} .days i.g{background:#2f6b46}.days i.y{background:var(--gold)}.days i.r{background:var(--red)}
+.spk{display:block;width:100%;height:46px;margin-top:8px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,100%);background:#101018;border-left:1px solid rgba(245,194,74,.3);box-shadow:-20px 0 60px rgba(0,0,0,.6);z-index:20;overflow:auto;padding:20px}
+.drawer p{font-size:13px;color:var(--muted)} .drawer .h3{margin-top:18px}
+.err{font:400 11px var(--mono);color:var(--red);background:#0a0a10;border-radius:10px;padding:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+@media (max-width:1100px){.tiles,.tiles.five{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.three3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){
+  .gg-page{padding-bottom:110px}
+  .tiles,.tiles.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jr{grid-template-columns:14px minmax(0,1fr) 92px} .jr .ev,.jr .hrs{display:none}
+  .tl{grid-template-columns:minmax(0,1fr);gap:3px;margin-bottom:9px}
+  body.in .shell{overflow:visible}
+  body.in .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#0c0c13;border-top:1px solid rgba(245,194,74,.25);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+  body.in .tabs button{flex-direction:column;gap:3px;font-size:11px;padding:7px 2px;align-items:center;position:relative}
+  body.in .tabs button.more-btn{display:flex}
+  body.in .tabs:not(.more) button.sec{display:none}
+  body.in .tabs button .nb{position:absolute;top:2px;right:14%;margin:0}
+  body.in #msg{bottom:92px}
+}
+</style>
 <style id="gg-mark-css">
 /* σήμα GGWALL: ίδιο με το εικονίδιο της εφαρμογής */
 @keyframes gg-glow{0%,100%{filter:drop-shadow(0 0 3px rgba(245,194,74,.12))}50%{filter:drop-shadow(0 0 8px rgba(245,194,74,.26))}}
@@ -122,7 +177,7 @@ body:not(.in) .shell:has(#mfa:not([hidden])) .brand .logo{display:none !importan
   <div class="shell">
     <aside>
       <div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><b></b></div><h1>GGWALL</h1><small>ADMIN</small></div>
-      <nav class="tabs"><button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2 .8 3.2 2.7 3.5 5.6"/></svg><span>Χρήστες</span></button><button type="button" data-t="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>Προσκλήσεις</span></button><button type="button" data-t="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg><span>Υγεία</span></button><button type="button" data-t="maint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 005 5l-8 8a2.1 2.1 0 01-3-3l8-8zM14.5 6.5L17 4a4 4 0 00-2.5 2.5z"/></svg><span>Συντήρηση</span></button><button type="button" data-t="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.5-6.5"/></svg>Νέα coins</button><button type="button" data-t="notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Ειδοποιήσεις</button><button type="button" data-t="ann"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l9 5V5L7 10zM19 9a4 4 0 010 6"/></svg>Ανακοίνωση</button></nav>
+      <nav class="tabs"><button type="button" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Επισκόπηση</span></button><button type="button" data-t="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg><span>Υγεία</span></button><button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2 .8 3.2 2.7 3.5 5.6"/></svg><span>Χρήστες</span></button><button type="button" class="more-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Άλλα</span></button><button type="button" data-t="inv" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>Προσκλήσεις</span></button><button type="button" data-t="notif" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Ειδοποιήσεις</button><button type="button" data-t="radar" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.5-6.5"/></svg>Νέα coins</button><button type="button" data-t="ann" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l9 5V5L7 10zM19 9a4 4 0 010 6"/></svg>Ανακοίνωση</button><button type="button" data-t="maint" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 005 5l-8 8a2.1 2.1 0 01-3-3l8-8zM14.5 6.5L17 4a4 4 0 00-2.5 2.5z"/></svg><span>Συντήρηση</span></button></nav>
       <div class="foot"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>Στο site</a><a href="#" id="out" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Αποσύνδεση</a></div>
     </aside>
     <div>
@@ -416,13 +471,13 @@ var SB_KEY='sb_publishable_FA8PX4QT9DfxrhzxqiT_uw_LoXLsM7A';   // δημόσιο
 var ADMIN='9474f255-3aeb-43e1-a90d-9e62fc39010b';
 var SITE=new URL('./',location.href).href;
 var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-var tab='users', seq=0, flt={q:'',f:'all'};
+var tab='home', seq=0, flt={q:'',f:'all'};
 function kpis(list){var d=document.createElement('div');d.className='kpis';list.forEach(function(k){d.appendChild(card('<div class="sub">'+k[0]+'</div><div class="big '+k[2]+'">'+k[1]+'</div>'));});return d;}
 
 function $(id){return document.getElementById(id);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function date(v){return new Date(v).toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit',year:'numeric'});}
-function time(v){return new Date(v).toLocaleString('el-GR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function time(v){return new Date(v).toLocaleString('el-GR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});}
 function ago(v){var m=Math.round((Date.now()-new Date(v))/60000);if(m<1)return 'μόλις τώρα';if(m<60)return 'πριν '+m+' λεπτά';if(m<1440)return 'πριν '+Math.round(m/60)+' ώρες';return 'πριν '+Math.round(m/1440)+' μέρες';}
 function toast(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(function(){m.style.display='none';},3500);}
 function rpc(name,args){return sb.rpc(name,args||{}).then(function(r){if(r.error)throw new Error(r.error.message);return r.data;});}
@@ -634,28 +689,6 @@ var VIEWS={
     });
   },
 
-  health:function(){
-    return rpc('admin_health').then(function(h){
-      var f=document.createDocumentFragment(), crons=h.crons||[];
-      var mb=h.db_bytes/1048576, stale=!h.last_price||(Date.now()-new Date(h.last_price))>30*60000;
-      var bad=crons.filter(function(c){return c.active&&(c.status==='failed'||c.fails>0);}).length;
-      var g=document.createElement('div');g.className='three';var jobs=document.createElement('div');jobs.className='grid';
-      g.appendChild(card('<div class="sub">Τελευταία τιμή</div><div class="big '+(stale?'r':'g')+'">'+(h.last_price?ago(h.last_price):'—')+'</div>'));
-      g.appendChild(card('<div class="sub">Βάση (όριο 500 MB)</div><div class="big '+(mb>400?'r':'')+'">'+mb.toFixed(0)+' MB</div><div class="bar"><i style="width:'+Math.min(100,mb/5)+'%"></i></div>'));
-      g.appendChild(card('<div class="sub">Αυτόματες εργασίες</div><div class="big '+(bad?'r':'g')+'">'+(bad?bad+' με σφάλμα':'όλα καλά')+'</div>'));
-      f.appendChild(g);
-      f.appendChild(label('Αυτόματες εργασίες · σφάλματα 24ώρου'));
-      crons.forEach(function(c){
-        var st=!c.active?badge('ΑΝΕΝΕΡΓΗ','m'):c.status==='failed'?badge('ΑΠΕΤΥΧΕ','r'):c.fails>0?badge(c.fails+' ΣΦΑΛΜ.','y'):c.status?badge('OK','g'):badge('ΔΕΝ ΕΤΡΕΞΕ','m');
-        jobs.appendChild(card('<div class="row"><b>'+esc(c.name||'(χωρίς όνομα)')+'</b>'+st+'</div><div class="sub">'+esc(c.schedule)+(c.last_run?' · τελευταία '+time(c.last_run):'')+'</div>'));
-      });
-      f.appendChild(jobs);
-      var note=card('<div class="sub" style="margin:0">Το OK σημαίνει ότι η βάση έστειλε την εντολή. Αν μια function αποτύχει μετά, φαίνεται στα Logs του Supabase.</div>');
-      f.appendChild(note);
-      return f;
-    });
-  },
-
   maint:function(){
     return rpc('admin_health').then(function(h){
       var f=document.createDocumentFragment(), m=h.maintenance||{};
@@ -677,6 +710,7 @@ var VIEWS={
 
 var TITLES={radar:['Νέα coins','Τι βρήκε το radar στα πορτοφόλια'],notif:['Ειδοποιήσεις','Email και push που στάλθηκαν'],ann:['Ανακοίνωση','Μήνυμα που βλέπουν όλα τα μέλη στο site'],users:['Χρήστες','Συνδρομές, PIN και λογαριασμοί'],inv:['Προσκλήσεις','Κωδικοί για νέους χρήστες'],health:['Υγεία','Τιμές, βάση και αυτόματες εργασίες'],maint:['Συντήρηση','Άνοιγμα και κλείσιμο του site']};
 function show(t){
+  closeDrawer(); document.querySelector('.tabs').classList.remove('more');
   tab=t; var my=++seq, view=$('view');
   $('title').textContent=TITLES[t][0]; $('subtitle').textContent=TITLES[t][1];
   document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
@@ -688,7 +722,7 @@ function show(t){
 var gate=0; // μόνο η πιο πρόσφατη οθόνη μετράει
 function screen(session){
   var my=++gate, mine=!!session&&session.user.id===ADMIN;
-  $('app').hidden=true; $('mfa').hidden=true; $('mfa').innerHTML=''; $('view').innerHTML='';
+  $('app').hidden=true; $('mfa').hidden=true; $('mfa').innerHTML=''; $('view').innerHTML=''; closeDrawer(); H=null;
   $('login').hidden=mine; $('out').hidden=!session; document.body.classList.remove('in');
   $('lerr').textContent=session&&!mine?'Αυτός ο λογαριασμός δεν είναι διαχειριστής.':'';
   if(!mine)return;
@@ -764,7 +798,269 @@ function codeForm(my,factorId,totp){
   tick(); box.hidden=false; paint(); if(!totp)input.focus();
 }
 
-document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){show(b.dataset.t);};});
+// ── Admin v2: Επισκόπηση και Υγεία ──
+// [όνομα cron]: τι κάνει, τι επηρεάζει, function
+var JOB={
+ 'fetch-prices':['Τιμές coins','Αξία portfolio, γραφήματα, ειδοποιήσεις τιμών','fetch-prices'],
+ 'fetch-balances':['Υπόλοιπα και staking','Υπόλοιπα, staking, ειδοποιήσεις jail','fetch-balances'],
+ 'fetch-unbonding':['Unbonding','Ειδοποιήσεις unbonding','fetch-unbonding'],
+ 'fetch-price-history-hourly':['Ιστορικό τιμών','Γραφήματα','fetch-price-history-hourly'],
+ 'fetch-tx-backfill':['Παλιές συναλλαγές','History','fetch-tx-backfill'],
+ 'fetch-tx-forward':['Νέες συναλλαγές','History','fetch-tx-forward'],
+ 'fetch-tx-forward-backup':['Νέες συναλλαγές (εφεδρικό)','History','fetch-tx-forward-backup'],
+ 'fetch-eur-usd-rate-daily':['Ισοτιμία EUR/USD','Ποσά σε ευρώ','eur-usd-rate-backfill'],
+ 'fetch-validator-quality':['Ποιότητα validators','Στοιχεία validators','fetch-validator-quality'],
+ 'fetch-all-balances-v2':['Coin Radar','Νέα coins','fetch-all-balances-v2'],
+ 'refresh-assetlist-cache':['Λίστα tokens','Ονόματα και λογότυπα tokens','refresh-assetlist-cache'],
+ 'vw-fetch-snapshots':['Watchtower: validators','Σελίδα Watchtower','fetch-validator-snapshots'],
+ 'vw-fetch-unbondings':['Watchtower: unbondings','Σελίδα Watchtower','fetch-unbondings'],
+ 'vw-analyze-flows':['Watchtower: ανάλυση','Σελίδα Watchtower','analyze-validator-flows'],
+ 'fetch-proposals':['Προτάσεις governance','Κάρτα Governance','Fetch-proposals'],
+ 'analyze-proposals-cron':['Ανάλυση προτάσεων','Κάρτα Governance','analyze-proposals'],
+ 'fetch-cardano-balance':['Cardano υπόλοιπο','Σελίδα Cardano','fetch-cardano-balance'],
+ 'fetch-cardano-txs-6h':['Cardano συναλλαγές','History (ADA)','fetch-cardano-txs'],
+ 'fetch-cardano-tokens':['Cardano tokens','Coin Radar','fetch-cardano-tokens'],
+ 'fetch-chain-news-cron':['Νέα','Σελίδα News','fetch-chain-news'],
+ 'fetch-apr-12h':['APR','Ποσοστά απόδοσης','fetch-apr'],
+ 'fetch-altseason':['Altseason Score','Δείκτης Altseason','fetch-altseason'],
+ 'telegram-coin-alerts':['Ειδοποιήσεις coins','Μηνύματα Telegram ανά coin','telegram-coin-alerts'],
+ 'telegram-portfolio-alert-5min':['Ειδοποιήσεις portfolio','Μηνύματα Telegram','telegram-portfolio-alert'],
+ 'gg-watchdog':['Φύλακας','Ειδοποιήσεις βλαβών και οι έλεγχοι site/bot','gg-watchdog'],
+ 'gg-sub-reminder':['Υπενθύμιση συνδρομής','Email συνδρομής','gg-admin'],
+ 'gg-harvest':['Καταγραφή απαντήσεων','Η σελίδα Υγεία',''],
+ 'gg-db-size-log':['Καταγραφή μεγέθους βάσης','Το γράφημα της βάσης',''],
+ 'cleanup-api-calls-log':['Καθαρισμός logs','Μέγεθος βάσης',''],
+ 'cleanup-cron-history':['Καθαρισμός ιστορικού cron','Μέγεθος βάσης',''],
+ 'cleanup-watchtower':['Καθαρισμός Watchtower','Μέγεθος βάσης',''],
+ 'cleanup-validator-snapshots':['Καθαρισμός validators','Μέγεθος βάσης','']
+};
+// δεδομένα: [τίτλος, cron, μέγιστη ηλικία σε λεπτά] (ίδια όρια με τον φύλακα)
+var FRESH={prices:['Τιμές','fetch-prices',30],balances:['Υπόλοιπα','fetch-balances',30],cardano:['Cardano','fetch-cardano-balance',60],unbonding:['Unbonding','fetch-unbonding',30],allbalances:['Coin Radar','fetch-all-balances-v2',150],
+ history:['Ιστορικό τιμών','fetch-price-history-hourly',200],snapshots:['Validators','vw-fetch-snapshots',800],apr:['APR','fetch-apr-12h',1560],quality:['Ποιότητα valid.','fetch-validator-quality',3000],altseason:['Altseason','fetch-altseason',2880]};
+var CHECK={site:'Site',login:'Login',demo:'Demo',telegram:'Telegram bot',email:'Email',push:'Push'};
+var hsub='now', H=null;
+function mask(s){return String(s==null?'':s).replace(/eyJ[\w.\-]{20,}|sb_secret_[\w\-]+|re_[A-Za-z0-9_]{16,}|whsec_[\w+\/=]+|(bot)?\d{8,}:[\w\-]{30,}/g,'•••');}
+function period(s){
+  var p=String(s).trim().split(/\s+/), m=p[0], h=p[1];
+  if(m.indexOf('*/')===0)return +m.slice(2);
+  if(m==='*')return 1;
+  if(h==='*')return Math.round(60/m.split(',').length);
+  if(h.indexOf('*/')===0)return +h.slice(2)*60;
+  return Math.round(1440/h.split(',').length);
+}
+function every(s){var m=period(s);return m<60?m+'′':m<1440?Math.round(m/60)+' ώρ.':'ημέρα';}
+function short(v){if(!v)return '—';var d=new Date(v);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hour12:false}):d.toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit'});}
+// κατάσταση κάθε εργασίας: πρώτα η πραγματική απάντηση της function, μετά το pg_cron
+function jobState(c){
+  if(!c.active)return {s:'m',t:'Ανενεργή'};
+  var done=(c.calls||[]).filter(function(x){return x.code!=null||x.timed_out;});
+  var runs24=(c.hours||[]).reduce(function(a,h){return a+h[0];},0);
+  if(c.run_status==='failed')return {s:'r',t:'Η εντολή απέτυχε',e:c.run_message};
+  if(c.last_run&&Date.now()-new Date(c.last_run)>Math.max(period(c.schedule)*2,15)*60000)return {s:'r',t:'Δεν έτρεξε στην ώρα της'};
+  var last=done[0];
+  if(last&&last.code>=400){
+    var three=done.length>=3&&done.slice(0,3).every(function(x){return x.code>=400;});
+    return (runs24<12||three)?{s:'r',t:'Η function απέτυχε (HTTP '+last.code+')',e:last.sample}:{s:'y',t:'Μεμονωμένο σφάλμα (HTTP '+last.code+')',e:last.sample};
+  }
+  if(last&&last.code==null)return {s:'y',t:'Δεν απάντησε σε 60″',e:last.sample};
+  if(!c.last_run)return {s:'m',t:'Δεν έτρεξε ακόμα'};
+  return {s:'g',t:'Εντάξει'};
+}
+function model(h){
+  var crons=(h.crons||[]).map(function(c){var i=JOB[c.name]||[c.name,'—',''];c.st=jobState(c);c.title=i[0];c.effect=i[1];c.fn=i[2];return c;});
+  var by={};crons.forEach(function(c){by[c.name]=c;});
+  var fresh=Object.keys(FRESH).map(function(k){
+    var f=(h.fresh||[]).filter(function(x){return x.key===k;})[0], d=FRESH[k], last=f&&f.last;
+    return {key:k,title:d[0],job:d[1],last:last,s:!last?'m':(Date.now()-new Date(last))>d[2]*60000?'r':'g'};
+  });
+  // αν τα δεδομένα μιας εργασίας είναι παλιά, η εργασία δεν είναι «εντάξει»
+  fresh.forEach(function(f){var c=by[f.job];if(f.s==='r'&&c&&c.st.s!=='r')c.st={s:'r',t:'Τα δεδομένα δεν ανανεώθηκαν · τελευταία '+ago(f.last),e:c.st.e};});
+  var probs=[], seen={};
+  function add(key,title,sub){if(seen[key])return;seen[key]=1;probs.push({key:key,title:title,sub:mask(sub)});}
+  crons.forEach(function(c){if(c.st.s==='r')add(c.name,c.title,c.st.t+(c.st.e?' · '+c.st.e:''));});
+  fresh.forEach(function(f){if(f.s==='r')add(f.job,f.title,'Τα δεδομένα δεν ανανεώθηκαν · τελευταία '+ago(f.last));});
+  var checks={};(h.checks||[]).forEach(function(k){checks[k.key]=k;});
+  ['site','login','demo','telegram'].forEach(function(k){if(checks[k]&&!checks[k].ok)add('check-'+k,CHECK[k],checks[k].detail);});
+  // ό,τι έχει ανοιχτό ο φύλακας και δεν φάνηκε παραπάνω
+  (h.incidents||[]).forEach(function(i){if(!i.closed_at)add(i.key,i.name,i.error||'το έχει ανοιχτό ο φύλακας');});
+  var guard=h.watchdog_at?(Date.now()-new Date(h.watchdog_at))/60000:1e9;
+  if(guard>75)add('gg-watchdog','Φύλακας','Δεν έχει τρέξει '+(h.watchdog_at?ago(h.watchdog_at).replace('πριν ','εδώ και '):'ποτέ'));
+  var order={r:0,y:1,g:2,m:3};
+  crons.sort(function(a,b){return order[a.st.s]-order[b.st.s]||period(a.schedule)-period(b.schedule)||a.name.localeCompare(b.name);});
+  return {h:h,crons:crons,by:by,fresh:fresh,probs:probs,checks:checks};
+}
+function loadHealth(){return rpc('admin_health_v2').then(function(h){H=model(h);badgeNav(H.probs.length);return H;});}
+function badgeNav(n){var b=document.querySelector('.tabs button[data-t="health"]'),x=b.querySelector('.nb');if(x)x.remove();if(n){x=document.createElement('span');x.className='nb';x.textContent=n;b.appendChild(x);}}
+function report(m){
+  var h=m.h, L=['GGWALL αναφορά · '+new Date().toLocaleString('el-GR',{hour12:false})];
+  L.push('', 'ΠΡΟΒΛΗΜΑΤΑ: '+m.probs.length); m.probs.forEach(function(p){L.push('- '+p.key+': '+p.sub);});
+  L.push('', 'ΕΡΓΑΣΙΕΣ ΠΟΥ ΔΕΝ ΕΙΝΑΙ ΠΡΑΣΙΝΕΣ:');
+  m.crons.filter(function(c){return c.st.s!=='g';}).forEach(function(c){
+    L.push('- '+c.name+' ['+c.schedule+'] '+c.st.t+' · τελευταία '+(c.last_run?time(c.last_run):'—')+(c.st.e?' · '+mask(c.st.e):''));
+    (c.calls||[]).slice(0,3).forEach(function(x){L.push('    '+time(x.at)+' HTTP '+(x.code||(x.timed_out?'timeout':'σε αναμονή')));});
+  });
+  L.push('', 'ΔΕΔΟΜΕΝΑ: '+m.fresh.map(function(f){return f.key+'='+(f.last?ago(f.last):'—');}).join(', '));
+  L.push('ΕΛΕΓΧΟΙ: '+(h.checks||[]).map(function(k){return k.key+'='+(k.ok?'ok':'ΟΧΙ ('+mask(k.detail)+')');}).join(', '));
+  L.push('ΥΠΗΡΕΣΙΕΣ 24h: '+(h.api||[]).map(function(a){return a.service+' '+a.calls+'/'+a.errors+' σφ.';}).join(', '));
+  L.push('ΒΑΣΗ: '+(h.db_bytes/1048576).toFixed(0)+' MB · ΦΥΛΑΚΑΣ: '+(h.watchdog_at?ago(h.watchdog_at):'—'));
+  return L.join('\n');
+}
+function el(cls,html){var d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;return d;}
+function dot(s){return '<span class="dot '+s+'"></span>';}
+function hours(c){return '<span class="hrs">'+(c.hours||[]).map(function(h){return '<i class="'+(h[1]?'r':h[2]?'y':h[0]?'g':'')+'"></i>';}).join('')+'</span>';}
+function closeDrawer(){var d=$('drawer');if(d)d.remove();}
+function openJob(key){
+  if(!H)return; closeDrawer();
+  var c=H.by[key], inc=(H.h.incidents||[]).filter(function(i){return i.key===key&&!i.closed_at;})[0], p=H.probs.filter(function(x){return x.key===key;})[0];
+  var chk=key.indexOf('check-')===0?H.checks[key.slice(6)]:null;
+  var title=c?c.title:chk?CHECK[chk.key]:inc?inc.name:(p?p.title:key);
+  var bad=!!p, state=c?c.st:{s:bad?'r':'g',t:bad?'Πρόβλημα':'Εντάξει'};
+  var err=(c&&c.st.e)||(chk&&!chk.ok&&chk.detail)||(inc&&inc.error)||'';
+  var effect=(c&&c.effect)||(inc&&inc.effect)||(key==='check-telegram'?'Ειδοποιήσεις και Mini App':chk?'Η πρόσβαση στο site':'—');
+  var fn=c?c.fn:key==='check-telegram'?'telegram-bot':'';
+  var todo=(inc&&inc.todo)||(fn?'Supabase → Edge Functions → '+fn+' → Logs. Ή πάτα «Αντιγραφή αναφοράς» και στείλ’ την στον Claude.':'Πάτα «Αντιγραφή αναφοράς» και στείλ’ την στον Claude.');
+  var d=el('drawer'); d.id='drawer';
+  d.innerHTML='<div class="row"><b style="font-size:17px">'+esc(title)+'</b><button type="button" data-x class="pillb">Κλείσιμο</button></div>'
+    +'<div class="sub">'+esc(key)+(c?' · '+esc(c.schedule)+' (UTC)':'')+'</div>'
+    +'<div style="margin-top:12px">'+badge(esc(state.t),state.s)+(p?'<div class="sub">'+esc(p.sub)+'</div>':'')+'</div>'
+    +'<div class="h3">Τι επηρεάζει</div><p>'+esc(effect)+'</p>'
+    +(err?'<div class="h3">Σφάλμα</div><div class="err">'+esc(mask(err))+'</div>':'')
+    +(c?'<div class="h3">Τελευταίες 24 ώρες</div>'+hours(c)+'<div class="sub">τελευταία εκτέλεση: '+(c.last_run?time(c.last_run):'—')+'</div>':'')
+    +(c&&c.calls&&c.calls.length?'<div class="h3">Απαντήσεις της function</div>'+c.calls.map(function(x){return '<div class="li"><span>'+time(x.at)+'</span><span>'+(x.code!=null?badge(x.code<400?'OK '+x.code:x.code,x.code<400?'g':'r'):x.timed_out?badge('ΧΩΡΙΣ ΑΠΑΝΤΗΣΗ','y'):badge('ΣΕ ΑΝΑΜΟΝΗ','m'))+'</span></div>';}).join(''):'')
+    +(bad?'<div class="h3">Τι να κάνεις</div><p>'+esc(todo)+'</p>':'')
+    +'<button type="button" class="gold" data-rep style="width:100%;margin-top:18px">Αντιγραφή αναφοράς</button>';
+  d.querySelector('[data-x]').onclick=closeDrawer;
+  d.querySelector('[data-rep]').onclick=function(){copy(report(H));};
+  document.body.appendChild(d);
+}
+function alertBox(m,goHealth){
+  if(!m.probs.length)return card('<div class="alert"><div class="t">'+dot('g')+'<div><b>Όλα λειτουργούν</b><div class="sub">Ο φύλακας έτρεξε '+(m.h.watchdog_at?ago(m.h.watchdog_at):'—')+'</div></div></div></div>');
+  var c=card('<div class="alert"><div class="t">'+dot('r')+'<b>'+m.probs.length+(m.probs.length>1?' προβλήματα θέλουν':' πρόβλημα θέλει')+' προσοχή</b></div>'+(goHealth?'<button type="button" class="pillb" data-go>Άνοιξε την Υγεία →</button>':'')+'</div>'
+    +m.probs.map(function(p){return '<div class="prob" data-k="'+esc(p.key)+'"><div style="min-width:0"><b style="font-size:14px">'+esc(p.title)+'</b><div class="sub">'+esc(p.sub)+'</div></div><span class="m">›</span></div>';}).join(''));
+  c.classList.add('alert','r-box');c.style.display='block';
+  on(c,'[data-k]',function(x){openJob(x.dataset.k);});
+  on(c,'[data-go]',function(){hsub='now';show('health');});
+  return c;
+}
+function spark(log){
+  if(!log||log.length<2)return '<div class="sub">Το γράφημα γεμίζει με μία μέτρηση τη μέρα.</div>';
+  var v=log.map(function(x){return x.bytes;}), lo=Math.min.apply(null,v), hi=Math.max.apply(null,v), pad=(hi-lo)*.2||1;
+  var pts=v.map(function(y,i){return (i*100/(v.length-1)).toFixed(1)+','+(44-(y-lo+pad)/(hi-lo+2*pad)*42).toFixed(1);}).join(' ');
+  return '<svg class="spk" viewBox="0 0 100 46" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#f5c24a" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>'
+    +'<div class="sub">'+log.length+' μέρες · '+(lo/1048576).toFixed(0)+' – '+(hi/1048576).toFixed(0)+' MB</div>';
+}
+function dbHtml(h){var mb=h.db_bytes/1048576;return '<div class="h3">Βάση</div><div class="row"><span class="big '+(mb>400?'r':'')+'">'+mb.toFixed(0)+' MB</span><span class="sub">όριο 500</span></div><div class="bar warn"><i style="width:'+Math.min(100,mb/5)+'%"></i></div>'+spark(h.db_log);}
+function healthNow(m){
+  var f=document.createDocumentFragment(), h=m.h;
+  f.appendChild(alertBox(m));
+  f.appendChild(label('Ζωντανοί έλεγχοι'));
+  var t=el('tiles');
+  Object.keys(CHECK).forEach(function(k){var c=m.checks[k], s=!c?'m':c.ok?'g':(k==='email'||k==='push')?'y':'r';
+    t.appendChild(el('tile '+s,'<div class="n"><span>'+CHECK[k]+'</span>'+dot(s)+'</div><div class="v" title="'+(c?'έλεγχος '+time(c.checked_at):'')+'">'+esc(c?c.detail:'δεν ελέγχθηκε ακόμα')+'</div>'));});
+  f.appendChild(t);
+  f.appendChild(label('Πόσο φρέσκα είναι τα δεδομένα'));
+  var t2=el('tiles five');
+  m.fresh.forEach(function(x){var d=el('tile '+x.s,'<div class="n"><span>'+x.title+'</span>'+dot(x.s)+'</div><div class="v">'+(x.last?ago(x.last):'—')+'</div>');d.style.cursor='pointer';d.onclick=function(){openJob(x.job);};t2.appendChild(d);});
+  f.appendChild(t2);
+  var two=el('two'); two.style.marginTop='14px';
+  var jobs=card('<div class="h3">Αυτόματες εργασίες · '+m.crons.length+' · 24 ώρες</div>'+m.crons.map(function(c){
+    return '<div class="jr '+(c.st.s==='r'?'r':'')+'" data-k="'+esc(c.name)+'" title="'+esc(c.st.t)+'">'+dot(c.st.s)+'<span class="nm">'+esc(c.title)+'</span><span class="ev">'+every(c.schedule)+'</span><span class="lr">'+short(c.last_run)+'</span>'+hours(c)+'</div>';}).join(''));
+  on(jobs,'[data-k]',function(x){openJob(x.dataset.k);});
+  two.appendChild(jobs);
+  var side=el('');
+  side.appendChild(card(dbHtml(h)+'<div class="h3 gap">Μεγαλύτεροι πίνακες</div>'+(h.tables||[]).map(function(x){return '<div class="li"><span>'+esc(x.name)+'</span><span class="m">'+(x.bytes/1048576).toFixed(1)+' MB</span></div>';}).join('')));
+  side.appendChild(card('<div class="h3">Εξωτερικές υπηρεσίες · 24 ώρες</div>'+((h.api||[]).map(function(a){return '<div class="li"><span>'+dot(a.errors>a.calls*.2?'r':a.errors?'y':'g')+' &nbsp;'+esc(a.service)+'</span><span class="m">'+Number(a.calls).toLocaleString('el-GR')+' · '+a.errors+' σφ.</span></div>';}).join('')||'<div class="sub">Καμία κλήση.</div>')));
+  two.appendChild(side); f.appendChild(two);
+  return f;
+}
+function healthHistory(m){
+  var f=document.createDocumentFragment(), inc=m.h.incidents||[], START=new Date(2026,11,29), cells='', first=null;
+  for(var i=29;i>=0;i--){
+    var a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-i);var b=new Date(a);b.setDate(b.getDate()+1);
+    var hit=inc.filter(function(x){return new Date(x.opened_at)<b&&(!x.closed_at||new Date(x.closed_at)>=a);});
+    var cls=a<START?'':hit.some(function(x){return !x.closed_at;})&&i===0?'r':hit.length?'y':'g';
+    if(!first)first=a;
+    cells+='<i class="'+cls+'" title="'+a.toLocaleDateString('el-GR')+(a<START?' · πριν ξεκινήσει η καταγραφή':' · '+hit.length+' προβλήματα')+'"></i>';
+  }
+  f.appendChild(card('<div class="h3">30 μέρες · πράσινο = κανένα πρόβλημα</div><div class="days">'+cells+'</div><div class="row sub"><span>'+first.toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit'})+'</span><span>σήμερα</span></div><div class="sub">Η καταγραφή ξεκίνησε στις 29/12/2026. Οι γκρίζες μέρες είναι από πριν.</div>'));
+  var list=card('<div class="h3">Τι βρήκε ο φύλακας</div>'+(inc.map(function(x){
+    var mins=Math.round(((x.closed_at?new Date(x.closed_at):new Date())-new Date(x.opened_at))/60000), dur=mins<90?mins+'′':mins<2880?Math.round(mins/60)+' ώρες':Math.round(mins/1440)+' μέρες';
+    return '<div class="prob" data-k="'+esc(x.key)+'"><div style="min-width:0"><b style="font-size:14px">'+esc(x.name)+'</b><div class="sub">άνοιξε '+time(x.opened_at)+(x.closed_at?' · λύθηκε '+time(x.closed_at):'')+' · κράτησε '+dur+(x.error?'<br>'+esc(mask(x.error)):'')+'</div></div>'+(x.closed_at?badge('ΛΥΘΗΚΕ','g'):badge('ΑΝΟΙΧΤΟ','r'))+'</div>';
+  }).join('')||'<div class="sub">Κανένα πρόβλημα από τότε που ξεκίνησε η καταγραφή.</div>'));
+  on(list,'[data-k]',function(x){openJob(x.dataset.k);});
+  f.appendChild(list);
+  return f;
+}
+function healthTimeline(m){
+  var f=document.createDocumentFragment(), axis='';
+  for(var i=23;i>=0;i--)axis+='<span>'+(i%2?'':('0'+new Date(Date.now()-i*3600000).getHours()).slice(-2))+'</span>';
+  var c=card('<div class="h3">Κάθε κουτάκι είναι μία ώρα · κόκκινο = απέτυχε · κίτρινο = δεν απάντησε</div><div class="tl"><span></span><span class="axis">'+axis+'</span></div>'
+    +m.crons.map(function(c){return '<div class="tl" data-k="'+esc(c.name)+'"><span class="nm">'+dot(c.st.s)+' &nbsp;'+esc(c.title)+'</span>'+hours(c)+'</div>';}).join('')
+    +'<div class="sub">Οι απαντήσεις των functions καταγράφονται από τις 29/12/2026.</div>');
+  on(c,'[data-k]',function(x){openJob(x.dataset.k);});
+  f.appendChild(c);
+  return f;
+}
+function actions(box,m){
+  var a=el('acts'); a.style.display='flex';a.style.gap='8px';a.style.flexWrap='wrap';a.style.marginBottom='12px';
+  a.innerHTML=box+(m?'<button type="button" class="gold pillb" data-rep>Αντιγραφή αναφοράς</button>':'')+'<button type="button" class="pillb" data-ref>Ανανέωση</button>';
+  on(a,'[data-rep]',function(){copy(report(m));});
+  on(a,'[data-ref]',function(){show(tab);});
+  return a;
+}
+VIEWS.health=function(){
+  return loadHealth().then(function(m){
+    var f=document.createDocumentFragment();
+    var a=actions('<div class="chips">'+[['now','Τώρα'],['hist','Ιστορικό'],['time','Χρονολόγιο']].map(function(x){return '<button type="button" data-s="'+x[0]+'"'+(hsub===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>',m);
+    on(a,'[data-s]',function(b){hsub=b.dataset.s;show('health');});
+    f.appendChild(a);
+    f.appendChild(({now:healthNow,hist:healthHistory,time:healthTimeline})[hsub](m));
+    return f;
+  });
+};
+VIEWS.home=function(){
+  function soft(p){return p.catch(function(){return null;});}
+  return Promise.all([soft(loadHealth()),soft(rpc('gg_admin_users')),soft(rpc('admin_invites')),soft(rpc('gg_admin_tokens'))]).then(function(r){
+    var m=r[0], users=r[1]||[], inv=r[2]||[], coins=r[3]||[], f=document.createDocumentFragment(), now=Date.now();
+    f.appendChild(actions('',m));
+    if(m)f.appendChild(alertBox(m,true));
+    else{f.appendChild(card('<b class="r">Δεν φορτώθηκε η Υγεία</b><div class="sub">Έτρεξε το SQL gg-admin-v2.sql;</div>'));}
+    var subs=users.filter(function(u){return u.expires_at&&new Date(u.expires_at)>new Date();}).sort(function(a,b){return new Date(a.expires_at)-new Date(b.expires_at);});
+    var soon=subs.filter(function(u){return new Date(u.expires_at)-now<30*86400000;});
+    var free=inv.filter(function(i){return i.active&&(i.uses_count||0)<i.uses_max&&(!i.expires_at||new Date(i.expires_at)>new Date());});
+    var fresh=coins.filter(function(t){return !t.blocked&&t.first_seen&&now-new Date(t.first_seen)<7*86400000;});
+    function n(v,l){return r[l]?v:'—';}
+    f.appendChild(kpis([['Χρήστες',n(users.length,1),''],['Ενεργές συνδρομές',n(subs.length,1),soon.length?'y':'g'],['Ελεύθερες προσκλήσεις',n(free.length,2),''],['Νέα coins 7 ημερών',n(fresh.length,3),fresh.length?'y':'']]));
+    var g=el('three3');
+    var s=card('<div class="h3">Συνδρομές · λήγουν πρώτες</div>'+(subs.slice(0,6).map(function(u,i){var d=Math.ceil((new Date(u.expires_at)-now)/86400000);
+      return '<div class="li"><span>'+esc(u.name)+'</span><span>'+badge(d+' μέρες',d<=7?'r':d<=30?'y':'m')+'<button type="button" data-i="'+i+'">+1 μήνας</button></span></div>';}).join('')||'<div class="sub">Καμία ενεργή συνδρομή.</div>'));
+    on(s,'[data-i]',function(b){var u=subs[+b.dataset.i];if(confirm('+1 μήνας στον '+u.name+';'))run(b,rpc('admin_grant_sub',{p_user:u.uid,p_months:1}),'Η συνδρομή ανανεώθηκε');});
+    g.appendChild(s);
+    var c=card('<div class="h3">Νέα coins</div>'+(fresh.slice(0,6).map(function(t,i){var nm=String(t.symbol||t.base_denom||t.denom);return '<div class="li"><span><b>'+esc(nm.slice(0,14))+'</b> <span class="m">'+esc(t.chain_id)+'</span></span><span>'+(t.is_spam?badge('ΥΠΟΠΤΟ','y'):'')+'<button type="button" class="red" data-i="'+i+'">Κρύψε</button></span></div>';}).join('')||'<div class="sub">Τίποτα νέο αυτή την εβδομάδα.</div>')
+      +'<div class="h3 gap">Γρήγορα</div><div class="chips"><button type="button" data-go="inv">Νέα πρόσκληση</button><button type="button" data-go="ann">Ανακοίνωση</button><button type="button" data-go="notif">Ειδοποιήσεις</button><button type="button" data-go="maint">Συντήρηση</button></div>');
+    on(c,'[data-i]',function(b){var t=fresh[+b.dataset.i];if(confirm('Να κρυφτεί το '+(t.symbol||t.denom)+' από όλους;'))run(b,rpc('gg_admin_token_spam',{p_chain:t.chain_id,p_denom:t.denom,p_spam:true}),'Κρύφτηκε');});
+    on(c,'[data-go]',function(b){show(b.dataset.go);});
+    g.appendChild(c);
+    var e=el('');
+    if(m){var st=m.h.sent_today||{};
+      e.appendChild(card('<div class="h3">Έφυγαν σήμερα</div><div class="li"><span>Email</span><span class="m">'+(st.email||0)+'</span></div><div class="li"><span>Push</span><span class="m">'+(st.push||0)+'</span></div><div class="li"><span>Απέτυχαν</span><span class="'+(st.failed?'r':'g')+'">'+(st.failed||0)+'</span></div><div class="sub">τελευταία ειδοποίηση: '+(st.last?time(st.last):'—')+'</div>'));
+      e.appendChild(card(dbHtml(m.h)));}
+    g.appendChild(e); f.appendChild(g);
+    return f;
+  });
+};
+TITLES.home=['Καλημέρα','Η εικόνα του GGWALL με μια ματιά'];
+TITLES.health=['Υγεία','Έλεγχοι, δεδομένα και αυτόματες εργασίες'];
+// κάθε 60″ ξαναδιαβάζει την Υγεία/Επισκόπηση χωρίς να αναβοσβήνει η σελίδα
+setInterval(function(){
+  if(document.hidden||$('app').hidden||(tab!=='home'&&tab!=='health'))return;
+  var my=seq, t=tab;
+  VIEWS[t]().then(function(node){if(my!==seq||t!==tab)return;var y=window.scrollY;$('view').innerHTML='';$('view').appendChild(node);window.scrollTo(0,y);}).catch(function(){});
+},60000);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+
+document.querySelectorAll('.tabs button[data-t]').forEach(function(b){b.onclick=function(){show(b.dataset.t);};});
+document.querySelector('.more-btn').onclick=function(){document.querySelector('.tabs').classList.toggle('more');};
 $('login').onsubmit=function(e){
   e.preventDefault(); $('lerr').textContent='';
   sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value}).then(function(r){
