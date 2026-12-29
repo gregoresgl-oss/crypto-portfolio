@@ -840,6 +840,8 @@ var FRESH={prices:['Τιμές','fetch-prices',30],balances:['Υπόλοιπα',
 var CHECK={site:'Site',login:'Login',demo:'Demo',telegram:'Telegram bot',email:'Email',push:'Push'};
 var hsub='now', H=null;
 function mask(s){return String(s==null?'':s).replace(/eyJ[\w.\-]{20,}|sb_secret_[\w\-]+|re_[A-Za-z0-9_]{16,}|whsec_[\w+\/=]+|(bot)?\d{8,}:[\w\-]{30,}/g,'•••');}
+// ο φύλακας γράφει την ώρα με π.μ./μ.μ.: τη δείχνουμε 24ωρη
+function h24(s){return String(s).replace(/(\d\d):(\d\d) (π|μ)\.μ\./g,function(x,h,m,p){return ('0'+((+h%12)+(p==='μ'?12:0))).slice(-2)+':'+m;});}
 function period(s){
   var p=String(s).trim().split(/\s+/), m=p[0], h=p[1];
   if(m.indexOf('*/')===0)return +m.slice(2);
@@ -956,7 +958,7 @@ function healthNow(m){
   f.appendChild(label('Ζωντανοί έλεγχοι'));
   var t=el('tiles');
   Object.keys(CHECK).forEach(function(k){var c=m.checks[k], s=!c?'m':c.ok?'g':(k==='email'||k==='push')?'y':'r';
-    t.appendChild(el('tile '+s,'<div class="n"><span>'+CHECK[k]+'</span>'+dot(s)+'</div><div class="v" title="'+(c?'έλεγχος '+time(c.checked_at):'')+'">'+esc(c?c.detail:'δεν ελέγχθηκε ακόμα')+'</div>'));});
+    t.appendChild(el('tile '+s,'<div class="n"><span>'+CHECK[k]+'</span>'+dot(s)+'</div><div class="v" title="'+(c?'έλεγχος '+time(c.checked_at):'')+'">'+esc(c?h24(c.detail):'δεν ελέγχθηκε ακόμα')+'</div>'));});
   f.appendChild(t);
   f.appendChild(label('Πόσο φρέσκα είναι τα δεδομένα'));
   var t2=el('tiles five');
@@ -969,7 +971,7 @@ function healthNow(m){
   two.appendChild(jobs);
   var side=el('');
   side.appendChild(card(dbHtml(h)+'<div class="h3 gap">Μεγαλύτεροι πίνακες</div>'+(h.tables||[]).map(function(x){return '<div class="li"><span>'+esc(x.name)+'</span><span class="m">'+(x.bytes/1048576).toFixed(1)+' MB</span></div>';}).join('')));
-  side.appendChild(card('<div class="h3">Εξωτερικές υπηρεσίες · 24 ώρες</div>'+((h.api||[]).map(function(a){return '<div class="li"><span>'+dot(a.errors>a.calls*.2?'r':a.errors?'y':'g')+' &nbsp;'+esc(a.service)+'</span><span class="m">'+Number(a.calls).toLocaleString('el-GR')+' · '+a.errors+' σφ.</span></div>';}).join('')||'<div class="sub">Καμία κλήση.</div>')));
+  side.appendChild(card('<div class="h3">Εξωτερικές υπηρεσίες · 24 ώρες</div>'+((h.api||[]).map(function(a){return '<div class="li"><span>'+dot(a.errors>a.calls*.2?'r':a.errors>a.calls*.02?'y':'g')+' &nbsp;'+esc(a.service)+'</span><span class="m">'+Number(a.calls).toLocaleString('el-GR')+' · '+a.errors+' σφ.</span></div>';}).join('')||'<div class="sub">Καμία κλήση.</div>')));
   two.appendChild(side); f.appendChild(two);
   return f;
 }
