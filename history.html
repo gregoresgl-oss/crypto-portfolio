@@ -671,6 +671,7 @@ html #gg-foot .ft-logo::before,html #gg-foot .ft-logo::after{display:none !impor
           <button class="tab" data-type="rewards">Rewards</button>
           <button class="tab" data-type="swap">Swap</button>
           <button class="tab spam-tab" data-type="spam">Spam <span class="spam-count" id="spam-count">0</span></button>
+          <button type="button" class="ghelp-btn" data-noi18n aria-label="Help" title="How it works">i</button>
         </div>
         <div class="fright">
           <input type="search" class="sel" id="tx-search" placeholder="🔍 Αναζήτηση…" autocomplete="off">
@@ -2583,5 +2584,33 @@ if(state.wallets&&state.wallets.length){renderWallets();rows()}
   .tx-r .tx-val{min-width:96px}
 }
 </style>
+<style id="h-help">
+.ghelp-btn{position:relative;flex:none;align-self:center;margin-left:8px;width:16px;height:16px;padding:0;border-radius:50%;border:1px solid rgba(138,138,147,.5);background:none;color:#8A8A93;font:italic 600 11px/14px Georgia,serif;letter-spacing:0;text-transform:none;cursor:pointer}
+.ghelp-btn::after{content:'';position:absolute;inset:-12px}
+.ghelp-btn:hover{color:#f5c24a;border-color:#f5c24a}
+.ghelp{position:fixed;inset:0;z-index:100000;background:rgba(5,6,10,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.ghelp>div{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#141722;border:1px solid rgba(245,194,74,.35);border-radius:16px;padding:18px;color:#e7e4d8;font:400 13.5px/1.55 system-ui,sans-serif;text-align:left}
+.ghelp h3{margin:0 0 12px;font-size:17px;color:#f5c24a}
+.ghelp section{border-left:3px solid var(--c);padding:2px 0 2px 11px;margin:0 0 11px}
+.ghelp b{display:block;font-size:13.5px}.ghelp p{margin:2px 0 0;color:#b9b7ad}
+.ghelp .ex{margin-top:6px;padding:8px 10px;border-radius:9px;background:rgba(245,194,74,.09);color:#e7e4d8}
+.ghelp .x{display:block;width:100%;margin-top:6px;padding:11px;border:0;border-radius:10px;background:#f5c24a;color:#0d0f17;font-weight:800;cursor:pointer}
+</style>
+<script>
+(function(){
+  var T=function(){var l='en';try{l=localStorage.getItem('gg-lang')||'en';}catch(e){}return l==='el'?{"title": "Πώς δουλεύει το History", "close": "Κλείσιμο", "sections": [["#2ecc8f", "Πράσινο +€ : χρήματα", "Λήψεις από έξω (π.χ. από exchange) μετράνε στα ποσά του μήνα και του έτους, με την τιμή της ώρας που ήρθαν. Ό,τι στέλνεις προς τα έξω αφαιρείται."], ["#f5c24a", "★ Rewards", "Claim & Stake και Claim Rewards. Δείχνουν ≈ € σε γκρι (αξία εκείνη τη μέρα). Δεν μπαίνουν στα χρήματα, φαίνονται χωριστά με ★."], ["#a98bff", "Delegate, Undelegate, Redelegate", "Δεν μετράνε: είναι τα ίδια coins που αλλάζουν κατάσταση. Αν δίπλα γράφει «+rewards», αυτό το κομμάτι είναι reward και μετράει ως reward."], ["#8fa6c4", "Μεταφορά: δικά σου wallets", "Από ένα δικό σου wallet σε άλλο. Δεν μετράει πουθενά."], ["#ff5f6d", "Spam", "Μόνο όσα σου στέλνουν άλλοι (ύποπτο link ή μήνυμα, ψίχουλα). Δεν μετράνε και βρίσκονται στο φίλτρο SPAM."]], "mo_t": "Μέσος όρος (Μ.Ο.)", "mo": "Τα ευρώ των λήψεων διά όλα τα coins: λήψεις + rewards. Τα rewards έχουν κόστος 0, άρα κατεβάζουν τον Μ.Ο. Οι αποστολές δεν τον αλλάζουν.", "ex": "Παράδειγμα (φανταστικό): έλαβες 100 ATOM αξίας €300, άρα Μ.Ο. €3,00. Πήρες 20 ATOM rewards: €300 ÷ 120 = €2,50.", "lim_t": "Τι δεν καλύπτεται ακόμα", "lim": "Κάποια swaps και μεταφορές μεταξύ chains (IBC) μπορεί να λείπουν ή να φαίνονται λάθος."}:{"title": "How History works", "close": "Close", "sections": [["#2ecc8f", "Green +€: money", "Coins received from outside (for example an exchange) count in the month and year totals, at the price when they arrived. What you send out is subtracted."], ["#f5c24a", "★ Rewards", "Claim & Stake and Claim Rewards. They show ≈ € in grey (value that day). They are not money in; they are listed separately with ★."], ["#a98bff", "Delegate, Undelegate, Redelegate", "Not counted: the same coins just change state. A \"+rewards\" note beside one is a reward and counts as a reward."], ["#8fa6c4", "Transfer: your wallets", "From one of your wallets to another. Counted nowhere."], ["#ff5f6d", "Spam", "Only what others send you (suspicious link or message, dust). Not counted; see the SPAM filter."]], "mo_t": "Average price", "mo": "Euros of what you received, divided by all the coins: received + rewards. Rewards cost 0, so they lower the average. Sending does not change it.", "ex": "Made-up example: you received 100 ATOM worth €300, so the average is €3.00. You earned 20 ATOM in rewards: €300 ÷ 120 = €2.50.", "lim_t": "Not fully covered yet", "lim": "Some swaps and transfers between chains (IBC) may be missing or look wrong."};};
+  function open(){
+    var t=T(), o=document.createElement('div'); o.className='ghelp'; o.setAttribute('data-noi18n','');
+    var h='<div role="dialog" aria-modal="true"><h3>'+t.title+'</h3>';
+    t.sections.forEach(function(s){h+='<section style="--c:'+s[0]+'"><b>'+s[1]+'</b><p>'+s[2]+'</p></section>';});
+    h+='<section style="--c:#f5c24a"><b>'+t.mo_t+'</b><p>'+t.mo+'</p><p class="ex">'+t.ex+'</p></section>';
+    h+='<section style="--c:#777"><b>'+t.lim_t+'</b><p>'+t.lim+'</p></section><button type="button" class="x">'+t.close+'</button></div>';
+    o.innerHTML=h; o.addEventListener('click',function(e){ if(e.target===o||e.target.className==='x') o.remove(); });
+    document.body.appendChild(o);
+  }
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.ghelp-btn')) open(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){var o=document.querySelector('.ghelp'); if(o) o.remove();} });
+})();
+</script>
 </body>
 </html>
