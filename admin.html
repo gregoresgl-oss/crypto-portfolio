@@ -150,14 +150,24 @@ body:not(.in) .shell:has(#mfa:not([hidden])) .brand .logo{display:none !importan
 @keyframes ggxSnow{to{background-position:0 420px;}}
 @keyframes ggxSnowNear{to{background-position:0 560px;}}
 .gg-xm .hills{position:absolute;left:0;bottom:0;width:100%;height:11vh;}
-.gg-xm .trees{position:absolute;bottom:14px;height:clamp(90px,20vh,280px);fill:#2f7a50;opacity:.95;}
+.gg-xm .trees{position:absolute;bottom:14px;height:clamp(90px,24vh,330px);overflow:visible;}
 .gg-xm .trees.l{left:1.5vw;}
 .gg-xm .trees.r{right:1.5vw;transform:scaleX(-1);}
-.gg-xm .sleigh{position:absolute;top:8vh;left:-320px;width:clamp(150px,15vw,300px);color:#f5c24a;opacity:.85;animation:ggxSleigh 30s linear infinite;}
-@keyframes ggxSleigh{0%{left:-320px;transform:translateY(18px);}20%{transform:translateY(-6px);}42%{left:100%;transform:translateY(12px);}100%{left:100%;}}
-.gg-hat{position:absolute;pointer-events:none;z-index:2;}
-@media (max-width:700px){.gg-xm .trees{height:78px;bottom:6px;}.gg-xm .trees.l{left:-12px;}.gg-xm .trees.r{right:-12px;}}
-@media (prefers-reduced-motion:reduce){.gg-xm .snow{animation:none;}.gg-xm .sleigh{display:none;}}
+.gg-xm .sleigh{--room:calc((100vh - 710px) / 2);--sw:clamp(130px,min(17vw,calc((var(--room) - 10px) * 3.66)),370px);position:absolute;left:-520px;width:var(--sw);top:max(4px,calc(var(--room) - var(--sw) * .2733 - 10px));overflow:visible;animation:ggxSleigh 30s linear infinite;}
+@keyframes ggxSleigh{0%{left:-520px;transform:translateY(4px) rotate(-1deg);}20%{transform:translateY(-3px) rotate(.5deg);}42%{left:calc(100% + 100px);transform:translateY(3px) rotate(-.5deg);}100%{left:calc(100% + 100px);}}
+.gg-xm .sleigh .lg{stroke:#8a5a2f;stroke-width:3.2;fill:none;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 0;animation:ggxLeg .5s ease-in-out infinite alternate;}
+.gg-xm .sleigh .lg.b{animation-delay:-.5s;stroke:#70451f;}
+.gg-xm .sleigh .run{animation:ggxHop .5s ease-in-out infinite alternate;}
+.gg-xm .sleigh .nose{filter:drop-shadow(0 0 5px #ff4d55);animation:ggxTw 1.2s ease-in-out infinite;}
+.gg-xm .tw{animation:ggxTw 2.2s ease-in-out infinite;}
+.gg-xm .tw.t1{animation-delay:-.7s;}.gg-xm .tw.t2{animation-delay:-1.4s;}
+@keyframes ggxLeg{from{transform:rotate(14deg);}to{transform:rotate(-16deg);}}
+@keyframes ggxHop{from{transform:translateY(1.5px);}to{transform:translateY(-2.5px);}}
+@keyframes ggxTw{50%{opacity:.3;}}
+@media (max-width:700px){.gg-xm .trees{height:86px;bottom:6px;}.gg-xm .trees.l{left:-12px;}.gg-xm .trees.r{right:-12px;}}
+@media (prefers-reduced-motion:reduce){.gg-xm .snow,.gg-xm .tw{animation:none;}.gg-xm .sleigh{display:none;}}
+/* η κάρτα του Admin είναι πιο χαμηλή από της εισόδου */
+.gg-xm .sleigh{--room:calc((100vh - 660px) / 2);}
 </style>
 <script>
 (function(){
@@ -177,13 +187,8 @@ body:not(.in) .shell:has(#mfa:not([hidden])) .brand .logo{display:none !importan
       }
       return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'">'+c+'</svg>')+'")';
     }
-    var trees='<path d="M130 10 164 70H96ZM130 52 180 130H80ZM130 100 198 200H62Z"/><rect x="123" y="200" width="14" height="16" fill="#6b4f24"/>'
-      +'<path d="M45 80 66 120H24ZM45 108 76 160H14ZM45 140 86 208H4Z" opacity=".65"/>'
-      +'<path d="M212 98 231 132H193ZM212 122 240 170H184ZM212 150 250 212H174Z" opacity=".75"/>';
-    function deer(x,y){
-      return '<g transform="translate('+x+' '+y+')"><ellipse rx="9" ry="4"/><path d="M6 -2 13 -9 17 -7 11 1Z"/>'
-        +'<path d="M13 -9 11 -15M15 -9 18 -15M-6 2 -11 10M5 3 11 10" stroke="currentColor" stroke-width="1.3" fill="none"/></g>';
-    }
+    var trees="<rect x=\"44\" y=\"198\" width=\"15\" height=\"18\" rx=\"2\" fill=\"#5b3d1f\"/><path d=\"M52 151Q67 184 96 202Q89 193 81 202Q74 193 67 202Q59 193 52 202Q45 193 37 202Q30 193 23 202Q15 193 8 202Q37 184 52 151Z\" fill=\"#256a43\"/><path d=\"M52 151Q61 170 71 182Q56 173 50 182Q42 166 52 151\" fill=\"#eef4fb\" opacity=\".85\"/><path d=\"M52 129Q65 160 88 177Q82 168 76 177Q70 168 64 177Q58 168 52 177Q46 168 40 177Q34 168 28 177Q22 168 16 177Q39 160 52 129Z\" fill=\"#2d7a4d\"/><path d=\"M52 129Q59 147 67 158Q56 149 50 158Q44 143 52 129\" fill=\"#eef4fb\" opacity=\".85\"/><path d=\"M52 106Q62 136 80 152Q75 143 71 152Q66 143 61 152Q57 143 52 152Q47 143 43 152Q38 143 33 152Q29 143 24 152Q42 136 52 106Z\" fill=\"#358a58\"/><path d=\"M52 106Q58 124 64 134Q55 125 51 134Q46 120 52 106\" fill=\"#eef4fb\" opacity=\".85\"/><path d=\"M52 84Q59 112 72 126Q68 117 65 126Q62 117 59 126Q55 117 52 126Q49 117 45 126Q42 117 39 126Q35 117 32 126Q45 112 52 84Z\" fill=\"#3f9a63\"/><path d=\"M52 84Q56 100 60 109Q54 102 51 109Q48 97 52 84\" fill=\"#eef4fb\" opacity=\".85\"/><path class=\"tw t1\" d=\"M52 73l3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z\" fill=\"#ffd36b\"/><rect x=\"204\" y=\"202\" width=\"14\" height=\"18\" rx=\"2\" fill=\"#5b3d1f\"/><path d=\"M212 161Q226 190 252 206Q246 197 239 206Q232 197 225 206Q219 197 212 206Q205 197 199 206Q192 197 185 206Q178 197 172 206Q198 190 212 161Z\" fill=\"#256a43\"/><path d=\"M212 161Q220 178 229 188Q216 180 210 188Q203 175 212 161\" fill=\"#eef4fb\" opacity=\".85\"/><path d=\"M212 142Q223 169 245 184Q239 175 234 184Q228 175 223 184Q217 175 212 184Q207 175 201 184Q196 175 190 184Q185 175 179 184Q201 169 212 142Z\" fill=\"#2d7a4d\"/><path d=\"M212 142Q219 158 226 167Q215 159 210 167Q205 154 212 142\" fill=\"#eef4fb\" opacity=\".85\"/><path d=\"M212 122Q221 148 237 162Q233 153 229 162Q225 153 220 162Q216 153 212 162Q208 153 204 162Q199 153 195 162Q191 153 187 162Q203 148 212 122Z\" fill=\"#358a58\"/><path d=\"M212 122Q217 137 223 146Q215 138 211 146Q206 134 212 122\" fill=\"#eef4fb\" opacity=\".85\"/><path d=\"M212 102Q218 126 230 139Q227 130 224 139Q221 130 218 139Q215 130 212 139Q209 130 206 139Q203 130 200 139Q197 130 194 139Q206 126 212 102Z\" fill=\"#3f9a63\"/><path d=\"M212 102Q216 116 220 124Q214 118 211 124Q208 113 212 102\" fill=\"#eef4fb\" opacity=\".85\"/><path class=\"tw t1\" d=\"M212 91l3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z\" fill=\"#ffd36b\"/><rect x=\"118\" y=\"200\" width=\"23\" height=\"18\" rx=\"2\" fill=\"#5b3d1f\"/><path d=\"M130 125Q153 176 194 204Q184 195 173 204Q162 195 151 204Q141 195 130 204Q119 195 109 204Q98 195 87 204Q76 195 66 204Q107 176 130 125Z\" fill=\"#256a43\"/><path d=\"M130 125Q143 155 157 172Q136 158 127 172Q116 149 130 125\" fill=\"#eef4fb\" opacity=\".85\"/><circle class=\"tw t0\" cx=\"91\" cy=\"190\" r=\"2.6\" fill=\"#ff6b78\"/><circle class=\"tw t1\" cx=\"120\" cy=\"187\" r=\"2.6\" fill=\"#6fb1ff\"/><circle class=\"tw t2\" cx=\"149\" cy=\"188\" r=\"2.6\" fill=\"#ffd36b\"/><circle class=\"tw t0\" cx=\"174\" cy=\"191\" r=\"2.6\" fill=\"#4ce0ad\"/><path d=\"M130 90Q148 138 182 165Q174 156 165 165Q156 156 147 165Q139 156 130 165Q121 156 113 165Q104 156 95 165Q86 156 78 165Q112 138 130 90Z\" fill=\"#2d7a4d\"/><path d=\"M130 90Q140 118 152 135Q135 121 127 135Q118 112 130 90\" fill=\"#eef4fb\" opacity=\".85\"/><circle class=\"tw t2\" cx=\"99\" cy=\"151\" r=\"2.6\" fill=\"#4ce0ad\"/><circle class=\"tw t0\" cx=\"122\" cy=\"148\" r=\"2.6\" fill=\"#ffd36b\"/><circle class=\"tw t1\" cx=\"146\" cy=\"149\" r=\"2.6\" fill=\"#ff6b78\"/><circle class=\"tw t2\" cx=\"166\" cy=\"151\" r=\"2.6\" fill=\"#6fb1ff\"/><path d=\"M130 55Q144 101 171 125Q164 116 157 125Q150 116 144 125Q137 116 130 125Q123 116 116 125Q110 116 103 125Q96 116 89 125Q116 101 130 55Z\" fill=\"#358a58\"/><path d=\"M130 55Q138 82 147 97Q134 85 128 97Q121 76 130 55\" fill=\"#eef4fb\" opacity=\".85\"/><circle class=\"tw t1\" cx=\"106\" cy=\"112\" r=\"2.6\" fill=\"#6fb1ff\"/><circle class=\"tw t2\" cx=\"124\" cy=\"108\" r=\"2.6\" fill=\"#ffd36b\"/><circle class=\"tw t0\" cx=\"142\" cy=\"110\" r=\"2.6\" fill=\"#4ce0ad\"/><circle class=\"tw t1\" cx=\"158\" cy=\"112\" r=\"2.6\" fill=\"#ffd36b\"/><path d=\"M130 20Q140 63 159 86Q154 77 149 86Q144 77 140 86Q135 77 130 86Q125 77 120 86Q116 77 111 86Q106 77 101 86Q120 63 130 20Z\" fill=\"#3f9a63\"/><path d=\"M130 20Q136 45 142 60Q133 48 129 60Q124 40 130 20\" fill=\"#eef4fb\" opacity=\".85\"/><circle class=\"tw t0\" cx=\"113\" cy=\"72\" r=\"2.6\" fill=\"#ffd36b\"/><circle class=\"tw t1\" cx=\"126\" cy=\"69\" r=\"2.6\" fill=\"#ff6b78\"/><circle class=\"tw t2\" cx=\"139\" cy=\"70\" r=\"2.6\" fill=\"#6fb1ff\"/><circle class=\"tw t0\" cx=\"150\" cy=\"73\" r=\"2.6\" fill=\"#ffd36b\"/><path class=\"tw t1\" d=\"M130 9l3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z\" fill=\"#ffd36b\"/>";
+    var sleigh="<path d=\"M70 58Q150 70 176 52T282 46\" stroke=\"#c99a3c\" stroke-width=\"1.6\" fill=\"none\"/><g class=\"bob\"><path d=\"M14 40q-8-22 12-24 17-1 17 24z\" fill=\"#7a4e27\"/><path d=\"M20 18l8-7 9 7z\" fill=\"#8d5d30\"/><path d=\"M22 19q7 4 13 0\" stroke=\"#e2c08a\" stroke-width=\"2\" fill=\"none\"/><rect x=\"26\" y=\"4\" width=\"10\" height=\"9\" rx=\"1.5\" fill=\"#4ce0ad\"/><path d=\"M31 4v9M26 8h10\" stroke=\"#fff\" stroke-width=\"1.4\"/><path d=\"M42 52q-2-24 14-24t15 24z\" fill=\"#d63b46\"/><circle cx=\"57\" cy=\"23\" r=\"8.500\" fill=\"#f2c7a5\"/><path d=\"M49 25q1 15 10 15t9-15q-9 6-19 0z\" fill=\"#fff\"/><path d=\"M48 19q4-16 22-7l4 10-9-6z\" fill=\"#d63b46\"/><path d=\"M48 19q10-5 19 0\" stroke=\"#fff\" stroke-width=\"3.500\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"74\" cy=\"22\" r=\"3.500\" fill=\"#fff\"/><path d=\"M64 40q11 0 16 10\" stroke=\"#d63b46\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"80\" cy=\"51\" r=\"3.500\" fill=\"#2d7a4d\"/><path d=\"M10 38q4 16 20 16h34q14 0 16-14 9 4 8 14-3 12-18 13H32q-20-2-22-29z\" fill=\"#b8232f\" stroke=\"#f5c24a\" stroke-width=\"2\"/><path d=\"M26 61q18 7 34 0\" stroke=\"#f5c24a\" stroke-width=\"2\" fill=\"none\"/><path d=\"M24 67v9M66 67v9M4 74q8 6 20 4h58q14-2 12-14-8-3-8 5\" stroke=\"#f5c24a\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g transform=\"translate(132 56)\"><g class=\"run\" style=\"animation-delay:0s\"><path class=\"lg a\" d=\"M-10 4L-16 15l-6 4M8 4l10 9 8 1\" /><path class=\"lg b\" d=\"M-7 5l-2 13-7 3M11 4l5 14 7 3\"/><ellipse rx=\"15\" ry=\"8\" fill=\"#a9713d\"/><path d=\"M-14 -3q-7-4-6 3z\" fill=\"#f4e7d3\"/><path d=\"M8 -3l9-13 8 2-9 17z\" fill=\"#a9713d\"/><ellipse cx=\"23\" cy=\"-16\" rx=\"8\" ry=\"5.5\" transform=\"rotate(14 23 -16)\" fill=\"#b87f47\"/><circle cx=\"22\" cy=\"-18\" r=\"1.3\" fill=\"#1b120b\"/><path d=\"M19 -21l-3-12M17 -27l-6-4M16 -31l4-6M22 -21l5-12M25 -27l7-3M27 -32l-1-6\" stroke=\"#e2c08a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M11 -8l6 8\" stroke=\"#d63b46\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"-2\" r=\"2\" fill=\"#ffd36b\"/><circle cx=\"31\" cy=\"-13\" r=\"2.2\" fill=\"#3a2414\"/></g></g><g transform=\"translate(196 50)\"><g class=\"run\" style=\"animation-delay:-0.2s\"><path class=\"lg a\" d=\"M-10 4L-16 15l-6 4M8 4l10 9 8 1\" /><path class=\"lg b\" d=\"M-7 5l-2 13-7 3M11 4l5 14 7 3\"/><ellipse rx=\"15\" ry=\"8\" fill=\"#a9713d\"/><path d=\"M-14 -3q-7-4-6 3z\" fill=\"#f4e7d3\"/><path d=\"M8 -3l9-13 8 2-9 17z\" fill=\"#a9713d\"/><ellipse cx=\"23\" cy=\"-16\" rx=\"8\" ry=\"5.5\" transform=\"rotate(14 23 -16)\" fill=\"#b87f47\"/><circle cx=\"22\" cy=\"-18\" r=\"1.3\" fill=\"#1b120b\"/><path d=\"M19 -21l-3-12M17 -27l-6-4M16 -31l4-6M22 -21l5-12M25 -27l7-3M27 -32l-1-6\" stroke=\"#e2c08a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M11 -8l6 8\" stroke=\"#d63b46\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"-2\" r=\"2\" fill=\"#ffd36b\"/><circle cx=\"31\" cy=\"-13\" r=\"2.2\" fill=\"#3a2414\"/></g></g><g transform=\"translate(260 45)\"><g class=\"run\" style=\"animation-delay:-0.4s\"><path class=\"lg a\" d=\"M-10 4L-16 15l-6 4M8 4l10 9 8 1\" /><path class=\"lg b\" d=\"M-7 5l-2 13-7 3M11 4l5 14 7 3\"/><ellipse rx=\"15\" ry=\"8\" fill=\"#a9713d\"/><path d=\"M-14 -3q-7-4-6 3z\" fill=\"#f4e7d3\"/><path d=\"M8 -3l9-13 8 2-9 17z\" fill=\"#a9713d\"/><ellipse cx=\"23\" cy=\"-16\" rx=\"8\" ry=\"5.5\" transform=\"rotate(14 23 -16)\" fill=\"#b87f47\"/><circle cx=\"22\" cy=\"-18\" r=\"1.3\" fill=\"#1b120b\"/><path d=\"M19 -21l-3-12M17 -27l-6-4M16 -31l4-6M22 -21l5-12M25 -27l7-3M27 -32l-1-6\" stroke=\"#e2c08a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M11 -8l6 8\" stroke=\"#d63b46\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"-2\" r=\"2\" fill=\"#ffd36b\"/><circle class=\"nose\" cx=\"31\" cy=\"-13\" r=\"3.2\" fill=\"#ff4d55\"/></g></g><circle class=\"tw t0\" cx=\"-6\" cy=\"66\" r=\"2.2\" fill=\"#ffe9b0\"/><circle class=\"tw t1\" cx=\"-20\" cy=\"58\" r=\"1.6\" fill=\"#ffe9b0\"/><circle class=\"tw t2\" cx=\"-34\" cy=\"70\" r=\"2\" fill=\"#ffe9b0\"/><circle class=\"tw t0\" cx=\"-48\" cy=\"62\" r=\"1.2\" fill=\"#ffe9b0\"/><circle class=\"tw t1\" cx=\"-62\" cy=\"68\" r=\"1.5\" fill=\"#ffe9b0\"/><circle class=\"tw t2\" cx=\"-14\" cy=\"76\" r=\"1.2\" fill=\"#ffe9b0\"/>";
     function make(){
     var el=document.createElement('div');
     el.className='gg-xm';
@@ -191,8 +196,7 @@ body:not(.in) .shell:has(#mfa:not([hidden])) .brand .logo{display:none !importan
     el.innerHTML='<div class="snow"></div><div class="snow near"></div>'
       +'<svg class="hills" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0 100V35Q160-5 330 45T670 38T1000 25V100Z" fill="rgba(223,232,245,.18)"/><path d="M0 100V70Q230 35 500 75T1000 62V100Z" fill="rgba(238,243,251,.22)"/></svg>'
       +'<svg class="trees l" viewBox="0 0 254 216">'+trees+'</svg><svg class="trees r" viewBox="0 0 254 216">'+trees+'</svg>'
-      +'<svg class="sleigh" viewBox="0 0 135 40" fill="currentColor"><path d="M4 14q0 16 16 16h12v-9H20q-6 0-8-9Z"/><circle cx="24" cy="14" r="5"/><path d="M0 34h38" stroke="currentColor" stroke-width="1.6"/><path d="M32 22 108 17" stroke="currentColor" stroke-width=".8"/>'
-      +deer(55,24)+deer(84,21)+deer(113,18)+'</svg>';
+      +'<svg class="sleigh" viewBox="0 0 300 82">'+sleigh+'</svg>';
     el.querySelector('.snow').style.backgroundImage=flakes(34,420,0.8,1.8);
     el.querySelector('.snow.near').style.backgroundImage=flakes(20,560,1.6,3);
     return el;
@@ -203,23 +207,6 @@ body:not(.in) .shell:has(#mfa:not([hidden])) .brand .logo{display:none !importan
     var page=document.querySelector('.gg-page');
     page.parentNode.insertBefore(el,page);
 
-    // Santa hat on the avatar
-    var row=document.getElementById('pin-user-row');
-    if(row){
-      row.style.position='relative';
-      var av=document.getElementById('pin-avatar');
-      row.insertAdjacentHTML('beforeend','<svg class="gg-hat" aria-hidden="true" viewBox="-6 -22 68 48"><path d="M4 15C5 2 14-11 28-12C42-13 53-2 55 15L49 16C48 9 46 5 43 3C45 7 45 11 45 15Q24 3 4 15Z" fill="#d23b46"/><path d="M43 3C38-2 31-4 24-3" stroke="#a82a35" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M4 15.5Q24 2 44 15.5" stroke="#f4f6fb" stroke-width="8.5" stroke-linecap="round" fill="none"/><circle cx="52" cy="17" r="5.5" fill="#f4f6fb"/></svg>');
-      var hat=row.querySelector('.gg-hat');
-      var place=function(){
-        if(!av.offsetWidth) return;
-        var k=av.offsetWidth/48;   // the hat is drawn in avatar pixels
-        hat.style.width=(68*k)+'px'; hat.style.height=(48*k)+'px';
-        hat.style.left=(av.offsetLeft-6*k)+'px';
-        hat.style.top=(av.offsetTop-22*k)+'px';
-      };
-      if(window.ResizeObserver) new ResizeObserver(place).observe(row);
-      place();
-    }
   }catch(e){ console.warn('[xmas]',e); }
 })();
 </script>
