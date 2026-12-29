@@ -5517,6 +5517,17 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
 })();
 </script>
 <script src="gg-cosmos.js?v=1"></script>
+<style id="gg-wallet-nav">
+/* Cosmos / Cardano στο μενού: το χρώμα κάθε wallet */
+#nav-cosmos,#bn-cosmos{--w:139,140,240;--i:#9a9cff;--t:#c4c5ff}
+#nav-cardano{--w:60,200,200;--i:#3cc8c8;--t:#8ff0f0}
+[data-theme="light"] #nav-cosmos,[data-theme="light"] #bn-cosmos{--i:#5456c9;--t:#3d3fae}
+[data-theme="light"] #nav-cardano{--i:#0d8f96;--t:#0a6c72}
+#nav-cosmos svg,#bn-cosmos svg{color:var(--i)!important}
+#nav-cosmos.active,#nav-cardano.active,#bn-cosmos.active{background:linear-gradient(90deg,rgba(var(--w),.28),rgba(var(--w),.07))!important;border-color:rgba(var(--w),.58)!important;box-shadow:0 0 14px rgba(var(--w),.22)!important;animation:none!important}
+#nav-cosmos.active,#nav-cosmos.active span,#nav-cosmos.active svg,#nav-cardano.active,#nav-cardano.active span,#nav-cardano.active svg,#bn-cosmos.active,#bn-cosmos.active span,#bn-cosmos.active svg{color:var(--t)!important}
+#nav-cosmos.gg-on:not(.active),#nav-cardano.gg-on:not(.active){color:var(--text)!important}
+</style>
 <style id="gg-icons-css">
 .ggic{display:inline-flex;vertical-align:-.22em;line-height:0;}
 .ggic svg{width:1.2em;height:1.2em;overflow:visible;}
