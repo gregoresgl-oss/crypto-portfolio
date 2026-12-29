@@ -12,7 +12,14 @@ var DEMO=(function(){
   return cache[coin]=out.reverse()}
  var hold={};S.bal.forEach(function(b){var h=hold[b[0]]=hold[b[0]]||{liquid:0,staked:0,rewards:0};h.liquid+=b[1];h.staked+=b[2];h.rewards+=b[3]});
  var coins=Object.keys(hold).map(function(id){var p=S.price[id],h=hold[id];return{id:id,symbol:SYM[id],logo:null,price:p[0],change:p[1],apr:S.apr[id]||0,liquid:h.liquid,staked:h.staked,rewards:h.rewards}}).sort(function(a,b){return (b.liquid+b.staked)*b.price-(a.liquid+a.staked)*a.price});
- var tx=S.tx.slice(0,300).map(function(t){var ty=t[0]==='auto_restake_reward'?'rewards':t[0];return{type:ty,chain:t[1],at:iso(t[2]),amount:t[3],value:t[4],spam:t[6]>0}});
+ var tx=[],used={};S.tx.slice(0,300).forEach(function(t){
+  if(t[0]==='auto_restake_reward'&&S.tx.some(function(p){return p[0]==='delegate'&&p[1]===t[1]&&p[2]===t[2]}))return;
+  var kid=t[0]==='delegate'?S.tx.filter(function(k){return k[0]==='auto_restake_reward'&&k[1]===t[1]&&k[2]===t[2]})[0]:null;
+  var ty=kid?'claimstake':t[0]==='auto_restake_reward'?'rewards':t[0];
+  tx.push({type:ty,chain:t[1],at:iso(t[2]),amount:kid?kid[3]:t[3],value:kid?kid[4]:(ty==='delegate'||ty==='undelegate'||ty==='redelegate')?0:t[4],extra:'',spam:ty==='receive'&&t[6]>0})});
+ tx.push({type:'transfer',chain:'cosmos',at:iso(3),amount:'120.00 ATOM',value:0,extra:'',spam:false});
+ tx.push({type:'undelegate',chain:'osmosis',at:iso(5),amount:'500.00 OSMO',value:0,extra:'+2.35 rewards',spam:false});
+ tx.sort(function(a,b){return a.at<b.at?1:-1});
  var ok=S.tx.filter(function(t){return !t[6]&&t[2]<=365*24}),isR=function(t){return t[0]==='rewards'||t[0]==='auto_restake_reward'},sum=function(a){return a.reduce(function(s,t){return s+t[4]},0)};
  var stats={moves30:ok.filter(function(t){return t[2]<=720}).length,rewards30:sum(ok.filter(function(t){return isR(t)&&t[2]<=720})),rewards365:sum(ok.filter(isR))};
  var m={};S.radar.forEach(function(t){var k=t[1]+'|'+(t[7]||t[0])+'|'+t[5],x=m[k]=m[k]||{symbol:t[0],name:'',chain:t[1],logo:null,spam:!!t[5],seen:iso(t[4]),value:0,why:t[5]?t[6]:'',denom:t[5]?t[7]:''};if(!t[5])x.value+=t[3]||0;if(iso(t[4])<x.seen)x.seen=iso(t[4])});
@@ -30,7 +37,7 @@ var DEMO=(function(){
  function coin(id,days){var h=history(id);if(days)h=h.filter(function(q){return q[0]>=NOW-days*DAY});
   var step=Math.max(1,Math.ceil(h.length/180)),points=h.filter(function(_,i){return i%step===0||i===h.length-1});
   var amt=0,eur=0,auto=0,recv=[],num=function(v){return parseFloat(String(v).replace(/[^\d.]/g,''))||0};
-  S.tx.forEach(function(t){if(t[1]!==id||t[6]>0)return;if(t[0]==='auto_restake_reward'){auto+=num(t[3]);return}
+  S.tx.forEach(function(t){if(t[1]!==id||t[6]>0)return;if(t[0]==='rewards'||t[0]==='auto_restake_reward'){auto+=num(t[3]);return}
    if(t[0]!=='receive'||!(t[4]>0))return;amt+=num(t[3]);eur+=t[4];recv.push([NOW-t[2]*H,num(t[3])])});
   return{points:points,avg:amt?eur/(amt+auto):0,recv:recv}}
  return function(b){return new Promise(function(ok,no){setTimeout(function(){
@@ -138,8 +145,8 @@ function chart(d,h){loadSeries(d);const s=series[d];if(!s||s.length<2)return `<d
  (h>120?`<circle cx="${x(hi)}" cy="${y(mx)}" r="4" fill="var(--green)"/><text x="${cl(hi)}" y="${y(mx)-9}" text-anchor="middle" fill="var(--green)" font-size="11" font-family="JBM">${fmt(mx)}</text><circle cx="${x(lo)}" cy="${y(mn)}" r="4" fill="var(--red)"/><text x="${cl(lo)}" y="${y(mn)+18}" text-anchor="middle" fill="var(--red)" font-size="11" font-family="JBM">${fmt(mn)}</text><line id="cur" y1="0" y2="${h}" stroke="var(--hi)" stroke-opacity=".5" x1="-9" x2="-9"/><circle id="dot" r="5" fill="var(--hi)" cx="-9" cy="-9"/>`:'')+'</svg>'}
 const rows=()=>data.coins.map(c=>`<div class="row">${coin(c.symbol,c.logo)}<div><b>${esc(c.symbol)}</b><small>${num(c.liquid+c.staked,c.price>1000?5:2)} × ${price(c.price)}</small></div><em><b>${money((c.liquid+c.staked)*c.price)}</b><small class="${c.change<0?'rd':'g'}">${signed(c.change,'%')}</small></em></div>`).join('')||`<div class="msg">${t('none')}</div>`;
 const chips=(list,cur,attr)=>'<div class="chips">'+list.map(([k,l])=>`<button data-${attr}="${k}" class="${String(k)===String(cur)?'on':''}">${l}</button>`).join('')+'</div>';
-const HC={rewards:'#f5c24a',delegate:'#9f73ff',undelegate:'#ff9564',redelegate:'#b794ff',receive:'#7dd67d',swap:'#64c8ff',send:'#ff5f6d',ibc_transfer:'#5fd0c8',other:'#9ca3af'};
-const HN={rewards:'Rewards',delegate:'Delegate',undelegate:'Undelegate',redelegate:'Redelegate',swap:'Swap',ibc_transfer:'IBC Transfer'};
+const HC={transfer:'#8fa6c4',claimstake:'#f5c24a',rewards:'#f5c24a',delegate:'#9f73ff',undelegate:'#ff9564',redelegate:'#b794ff',receive:'#7dd67d',swap:'#64c8ff',send:'#ff5f6d',ibc_transfer:'#5fd0c8',other:'#9ca3af'};
+const HN={claimstake:'Claim & Stake',rewards:'Rewards',delegate:'Delegate',undelegate:'Undelegate',redelegate:'Redelegate',swap:'Swap',ibc_transfer:'IBC Transfer'};
 function area(d,h){loadSeries(d);const s=series[d];if(!s||s.length<2)return `<div class="msg" style="padding:${h/3}px 0">${t('loading')}</div>`;
  const v=s.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),a=s[0][0],z=s[s.length-1][0],W=380,x=i=>8+(s[i][0]-a)/(z-a||1)*(W-16),y=q=>h-22-(q-mn)/(mx-mn||1)*(h-48);
  const p=v.map((q,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(q).toFixed(1)).join(''),ch=v[v.length-1]-v[0],c=ch>=0?'var(--green)':'var(--red)',hi=v.indexOf(mx),lo=v.indexOf(mn),cl=i=>Math.min(W-48,Math.max(48,x(i))),big=h>150,n=v.length-1;
@@ -187,11 +194,11 @@ coin(){const c=data.coins.find(k=>k.id===coinId);if(!c){page=back;return P[page]
  (day>0?`<div class="kc"><div class="sp"><div><small>Staking · APR ${num(c.apr,1)}%</small><b style="color:var(--green)">+${money(day)} / ${L('μέρα','day')}</b></div><div><small>Unclaimed</small><b>${money(c.rewards*c.price)}</b></div></div></div>`:'')},
 home(){const x=totals();return hi()+warnBox()+`<div class="kc top ${x.d24>=0?'u':''}"><div class="kl">${t('total')}</div><div class="kt">${fmt(x.total)}</div><div style="margin-top:6px">${pill(x)}</div><div class="kl" style="margin-top:10px;text-align:right">7D</div>${area(7,130)}</div>`+split(x)+rew(x)+crows()},
 port(){const c=area(range,220),x=totals();return head(t('port'),t('val'))+`<div class="kc top ${x.d24>=0?'u':''}"><div class="seg mini">`+[[1,'1D'],[7,'7D'],[30,'30D'],[60,'2M'],[90,'3M'],[365,'1Y']].map(([n,l])=>`<button data-r="${n}" class="${n===range?'on':''}">${l}</button>`).join('')+`</div><div class="kl" id="when">${t('total')}</div><div class="kt" id="now">${fmt(x.total)}</div>${c}</div>`+split(x)+crows(true)},
-hist(){const match={all:()=>true,rewards:x=>x.type==='rewards',delegate:x=>['delegate','undelegate','redelegate'].includes(x.type),swap:x=>x.type==='swap',send:x=>['send','receive','ibc_transfer'].includes(x.type)};
+hist(){const match={all:()=>true,rewards:x=>x.type==='rewards'||x.type==='claimstake'||!!x.extra,delegate:x=>['delegate','undelegate','redelegate','claimstake'].includes(x.type),swap:x=>x.type==='swap',send:x=>['send','receive','ibc_transfer'].includes(x.type)};
  const L=data.tx.filter(match[filter]),st=data.stats||{};
  return head(t('hist'),t('last'))+'<div class="seg">'+[['all',t('all')],['rewards','Rewards'],['delegate','Stake'],['swap','Swap'],['send','Send']].map(([k,l])=>`<button data-f="${k}" class="${k===filter?'on':''}">${l}</button>`).join('')+'</div>'+
  tri([[t('moves'),num(st.moves30,0)],['REWARDS',money(st.rewards30),'g'],['CHAINS',new Set(data.tx.map(x=>x.chain)).size]])+
- (L.slice(0,shown).map(x=>{const c=HC[x.type]||HC.other,c2=data.coins.find(k=>k.id===x.chain);return `<div class="row"><span class="tx" style="--c:${c}">${coin(sym(x.chain),c2&&c2.logo)}<i><svg viewBox="0 0 24 24">${D.G[x.type]||D.G.send}</svg></i></span><div><b style="color:${c};${app.classList.contains('light')?'filter:brightness(.62) saturate(1.4)':''}">${HN[x.type]||t(x.type)}</b><small>${when(x.at)}${x.spam?` · <span class="rd">${t('alsohist')}</span>`:''}</small></div><em><b style="font-size:12px">${esc(x.amount)}</b><small>${x.value>0?money(x.value):''}</small></em></div>`}).join('')||`<div class="msg">${t('none')}</div>`)+
+ (L.slice(0,shown).map(x=>{const c=HC[x.type]||HC.other,c2=data.coins.find(k=>k.id===x.chain);return `<div class="row"><span class="tx" style="--c:${c}">${coin(sym(x.chain),c2&&c2.logo)}<i><svg viewBox="0 0 24 24">${D.G[x.type]||D.G[{claimstake:'rewards',transfer:'redelegate'}[x.type]]||D.G.send}</svg></i></span><div><b style="color:${c};${app.classList.contains('light')?'filter:brightness(.62) saturate(1.4)':''}">${x.type==='transfer'?(lang==='el'?'Μεταφορά':'Transfer'):HN[x.type]||t(x.type)}</b><small>${when(x.at)}${x.spam?` · <span class="rd">${t('alsohist')}</span>`:''}</small></div><em><b style="font-size:12px">${esc(x.amount)}</b><small>${x.type==='transfer'?(lang==='el'?'δεν μετράει':'not counted'):x.value>0?(x.type==='rewards'||x.type==='claimstake'?'≈ ':'')+money(x.value):''}</small>${x.extra?`<small class="gold" style="color:var(--gold)">${esc(x.extra)}</small>`:''}</em></div>`}).join('')||`<div class="msg">${t('none')}</div>`)+
  (L.length>shown?`<div class="msg" style="padding:0 0 8px"><button data-more>${t('showmore')}</button></div>`:'')},
 radar(){const r=data.radar,pos=[[182,88],[82,172],[206,194],[92,82],[150,218]];
  const bl=r.list.slice(0,5).map((k,i)=>{const s=String(k.symbol).toUpperCase(),src=D.L[s]||(/^https:\/\//.test(k.logo||'')?k.logo:'');return `<g transform="translate(${pos[i]})"><circle r="17" fill="var(--sf)" stroke="var(--green)" stroke-width="2"/>${src?`<image href="${esc(src)}" x="-13" y="-13" width="26" height="26" style="clip-path:circle(50%)"/>`:`<text y="5" text-anchor="middle" fill="var(--gold)" font-size="14">${esc(s.slice(0,1))}</text>`}</g>`}).join('');

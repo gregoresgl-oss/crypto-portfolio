@@ -6,6 +6,16 @@
   try{ if(localStorage.getItem('gg-lang')==='el') lang='el'; }catch(e){}
   document.documentElement.lang=lang;
   var D={
+"Μεταφορά": "Transfer",
+"Ξανά σε stake": "Rewards restaked",
+"σε stake": "staked",
+"ξεκλειδώνει": "unstaking",
+"άλλαξε validator": "moved",
+"Μεταφορά coins": "Coins moved",
+"δεν μετράει": "not counted",
+"ΔΙΚΑ ΣΟΥ WALLETS": "YOUR WALLETS",
+"Μ.Ο. = λήψεις + όλα τα rewards με κόστος 0": "Avg = receipts + all rewards at zero cost",
+"χωρίς rewards": "without rewards",
 "ανά χρόνο": "per year",
 "⚠ Αυτό το stake δεν βγάζει rewards τώρα.": "⚠ This stake earns no rewards right now.",
 "Φόρτωση": "Loading",

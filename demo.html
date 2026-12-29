@@ -73,8 +73,19 @@
       for(var j=hs.length-1;j>=0;j--){if(Date.parse(hs[j].created_at)<=at){px=hs[j].price_eur;break;}}
       var a=got*share/7*(.8+.4*r()),base={user_id:UID,chain_id:c,timestamp:when,created_at:when,wallet_addr:ad(c),counterparty_kind:'val',counterparty_val:'demovaloper'+(1+(ci+k)%3),hash:HASH('cs'+c+k),status:'success',spam_score:0,spam_reasons:null};
       tx.push(Object.assign({id:'csd'+ci+'_'+k,type:'delegate',amount:a.toFixed(2)+' '+SYM[c],value_eur:0},base));
-      tx.push(Object.assign({id:'csa'+ci+'_'+k,type:'auto_restake_reward',amount:'+'+a.toFixed(2)+' '+SYM[c],value_eur:+(a*px).toFixed(2)},base));
+      tx.push(Object.assign({id:'csa'+ci+'_'+k,type:'auto_restake_reward',amount:'+'+a.toFixed(2)+' '+SYM[c],value_eur:+(a*px).toFixed(2)},base,{hash:base.hash+'_restake'}));
     }
+  });
+  // moves between the demo's own wallets, and rewards paid out on undelegate / redelegate
+  [['send','\u2212120.00 ATOM',ad('cosmos'),ad('cosmos',W2),2.1],['receive','+45.00 ATOM',ad('cosmos'),ad('cosmos',W2),16.3]].forEach(function(x,i){
+    var when=new Date(NOW-x[4]*DAY).toISOString();
+    tx.push({id:'own'+i,user_id:UID,chain_id:'cosmos',type:x[0],timestamp:when,created_at:when,wallet_addr:x[2],amount:x[1],value_eur:(x[0]==='send'?-1:1)*parseFloat(x[1].slice(1))*PRICE.cosmos[0],
+      counterparty_kind:x[0]==='send'?'to':'from',counterparty_val:x[3],hash:HASH('own'+i),status:'success',spam_score:0,spam_reasons:null});
+  });
+  [['undelegate','osmosis','500.00 OSMO','2.35',.9],['redelegate','cosmos','80.00 ATOM','0.42',5.4]].forEach(function(x,i){
+    var when=new Date(NOW-x[4]*DAY).toISOString(),base={user_id:UID,chain_id:x[1],timestamp:when,created_at:when,wallet_addr:ad(x[1]),counterparty_kind:'val',counterparty_val:'demovaloper1',status:'success',spam_score:0,spam_reasons:null};
+    tx.push(Object.assign({id:'ur'+i,type:x[0],amount:x[2],value_eur:0,hash:HASH('ur'+i)},base));
+    tx.push(Object.assign({id:'urr'+i,type:'auto_restake_reward',amount:'+'+x[3]+' '+SYM[x[1]],value_eur:+(x[3]*PRICE[x[1]][0]).toFixed(2),hash:HASH('ur'+i)+'_restake'},base));
   });
   // a few obvious spam items on top, across all categories
   [['receive','osmosis','+9999.00 FREEDROP','Unsolicited token with a claim link',2],['rewards','cosmos','+5000.00 BONUS','Fake reward, asks you to visit a site',2],['send','juno-network','\u22120.00 JUNO','Zero-value address poisoning',1],
@@ -5053,22 +5064,23 @@ function _ccClose(){
   if(_coinChart){_coinChart.destroy();_coinChart=null;}
 }
 
-// Ίδιος υπολογισμός με το «Τα coins σου» στο History: μόνο λήψεις με τιμή, auto-restake με κόστος 0, χωρίς claimed/spam
+// Ίδιος υπολογισμός με το «Τα coins σου» στο History: λήψεις με τιμή, όλα τα rewards με κόστος 0, χωρίς spam και δικές σου μεταφορές
 async function _ccReceipts(coinId){
   var uid=_user&&_user.id;
   if(!uid)return null;
   var key=uid+':'+coinId;
   if(_coinRecv[key])return _coinRecv[key];
-  var list=[],amtSum=0,eurSum=0,autoSum=0; // autoSum: auto-restake rewards, κόστος 0
+  var list=[],amtSum=0,eurSum=0,autoSum=0; // autoSum: όλα τα rewards, κόστος 0
+  var own=new Set(((_user.cosmos_addrs||'')+','+(_user.cardano_addrs||'')).split(/[\n,]+/).map(function(a){return a.trim();}).filter(Boolean));
   for(var off=0;off<20000;off+=1000){
     var r=await fetch(_SB_URL+'/rest/v1/transactions?select=*&user_id=eq.'+encodeURIComponent(uid)+'&chain_id=eq.'+encodeURIComponent(coinId)+'&order=timestamp.desc,id.desc&limit=1000&offset='+off,{headers:_SB_H});
     if(!r.ok)return null;
     var rows=await r.json();
     rows.forEach(function(tx){
       var t=String(tx.type||'').toLowerCase();
-      if(t==='auto_restake_reward'){ if(!(tx.spam_score>0)) autoSum+=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''))||0; return; }
+      if(t==='auto_restake_reward'||t==='rewards'||t.indexOf('msgwithdrawdelegatorreward')>=0){ autoSum+=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''))||0; return; }
       var recv=t==='receive'||((t.indexOf('msgsend')>=0||t.indexOf('msgmultisend')>=0||t.indexOf('msgtransfer')>=0)&&tx.counterparty_kind==='from');
-      if(!recv||tx.spam_score>0||!(parseFloat(tx.value_eur)>0))return;
+      if(!recv||own.has(tx.counterparty_val)||tx.spam_score>0||!(parseFloat(tx.value_eur)>0))return;
       var amt=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''));
       if(!(amt>0))return;
       amtSum+=amt;eurSum+=parseFloat(tx.value_eur);

@@ -5385,22 +5385,23 @@ function _ccClose(){
   if(_coinChart){_coinChart.destroy();_coinChart=null;}
 }
 
-// Ίδιος υπολογισμός με το «Τα coins σου» στο History: μόνο λήψεις με τιμή, auto-restake με κόστος 0, χωρίς claimed/spam
+// Ίδιος υπολογισμός με το «Τα coins σου» στο History: λήψεις με τιμή, όλα τα rewards με κόστος 0, χωρίς spam και δικές σου μεταφορές
 async function _ccReceipts(coinId){
   var uid=_user&&_user.id;
   if(!uid)return null;
   var key=uid+':'+coinId;
   if(_coinRecv[key])return _coinRecv[key];
-  var list=[],amtSum=0,eurSum=0,autoSum=0; // autoSum: auto-restake rewards, κόστος 0
+  var list=[],amtSum=0,eurSum=0,autoSum=0; // autoSum: όλα τα rewards, κόστος 0
+  var own=new Set(((_user.cosmos_addrs||'')+','+(_user.cardano_addrs||'')).split(/[\n,]+/).map(function(a){return a.trim();}).filter(Boolean));
   for(var off=0;off<20000;off+=1000){
     var r=await fetch(_SB_URL+'/rest/v1/transactions?select=*&user_id=eq.'+encodeURIComponent(uid)+'&chain_id=eq.'+encodeURIComponent(coinId)+'&order=timestamp.desc,id.desc&limit=1000&offset='+off,{headers:_SB_H});
     if(!r.ok)return null;
     var rows=await r.json();
     rows.forEach(function(tx){
       var t=String(tx.type||'').toLowerCase();
-      if(t==='auto_restake_reward'){ if(!(tx.spam_score>0)) autoSum+=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''))||0; return; }
+      if(t==='auto_restake_reward'||t==='rewards'||t.indexOf('msgwithdrawdelegatorreward')>=0){ autoSum+=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''))||0; return; }
       var recv=t==='receive'||((t.indexOf('msgsend')>=0||t.indexOf('msgmultisend')>=0||t.indexOf('msgtransfer')>=0)&&tx.counterparty_kind==='from');
-      if(!recv||tx.spam_score>0||!(parseFloat(tx.value_eur)>0))return;
+      if(!recv||own.has(tx.counterparty_val)||tx.spam_score>0||!(parseFloat(tx.value_eur)>0))return;
       var amt=parseFloat(String(tx.amount||'').replace(/[^\d.]/g,''));
       if(!(amt>0))return;
       amtSum+=amt;eurSum+=parseFloat(tx.value_eur);
