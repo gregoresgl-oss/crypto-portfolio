@@ -2571,5 +2571,17 @@ if(state.wallets&&state.wallets.length){renderWallets();rows()}
 }
 .m-rew{font:600 11px 'JetBrains Mono',monospace;color:#f5c24a;white-space:nowrap}
 </style>
+<style id="h-wide">
+/* wide screens: every part of a card in its own column */
+@media(min-width:1440px){
+  .tx-main>div:nth-child(2){display:grid !important;grid-template-columns:170px 290px minmax(0,1fr);column-gap:14px}
+  .tx-title{grid-column:1;grid-row:1;width:auto !important}
+  .tx-row1{grid-column:2;grid-row:1}
+  .tx-cp{grid-column:3;grid-row:1;width:auto !important;min-width:0}
+  .tx-type{min-width:108px !important}
+  .tx-r .tx-amt{min-width:170px;text-align:right}
+  .tx-r .tx-val{min-width:96px}
+}
+</style>
 </body>
 </html>
