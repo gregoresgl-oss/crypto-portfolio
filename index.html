@@ -5860,6 +5860,86 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   load(); setInterval(load,300000);
 })();
 </script>
+<style id="gg-sys-css">
+.topbar-spacer{container-type:inline-size;min-width:0;display:flex;justify-content:center;align-items:center;}
+#gg-sys{display:flex;align-items:center;gap:12px;max-width:calc(100% - 16px);min-width:0;height:38px;padding:0 6px 0 12px;border-radius:40px;border:1px solid rgba(255,95,109,.45);background:linear-gradient(90deg,rgba(255,95,109,.2),rgba(255,95,109,.04));color:var(--text);cursor:pointer;animation:ggSysIn .4s ease;}
+@keyframes ggSysIn{from{opacity:0;transform:translateY(-6px)}}
+.gg-orb{width:22px;height:22px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a94,#c93a4a);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,95,109,.16),0 0 16px rgba(255,95,109,.55);animation:ggSysPulse 2.4s ease-in-out infinite;}
+.gg-orb svg{width:14px;height:14px;fill:none;stroke:#1a0a0d;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;}
+@keyframes ggSysPulse{50%{box-shadow:0 0 0 7px rgba(255,95,109,.06),0 0 22px rgba(255,95,109,.7)}}
+#gg-sys .tt{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+#gg-sys .tm{font:11px 'JetBrains Mono',monospace;opacity:.6;white-space:nowrap;}
+#gg-sys .go{flex:none;background:#ff5f6d;color:#1a0a0d;font-weight:700;font-size:12px;border-radius:30px;padding:6px 14px;}
+#gg-sys .x{flex:none;border:0;background:transparent;color:var(--text);opacity:.55;font-size:18px;line-height:1;padding:4px 7px;cursor:pointer;}
+@container (max-width:560px){#gg-sys .tm{display:none}}
+@container (max-width:360px){#gg-sys{border:0;background:none;padding:0;height:auto;gap:0}#gg-sys .tt,#gg-sys .go,#gg-sys .x{display:none}}
+#gg-sysbox{position:fixed;z-index:10000;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:18px 20px;border-radius:18px;border:1px solid rgba(255,95,109,.45);background:radial-gradient(ellipse at 50% 0%,rgba(255,95,109,.22),transparent 65%),#14101a;color:#e9e7ef;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:ggSysIn .25s ease;}
+#gg-sysbox .lb{font:10px 'JetBrains Mono',monospace;letter-spacing:3px;color:#ff5f6d;}
+#gg-sysbox .it{margin-top:10px;padding-top:2px;}
+#gg-sysbox .it+.it{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;}
+#gg-sysbox b{display:block;font-size:17px;}
+#gg-sysbox .sm{font:11px/1.8 'JetBrains Mono',monospace;color:#9b98a5;margin-top:4px;}
+#gg-sysbox .ac{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;}
+#gg-sysbox a{background:#ff5f6d;color:#1a0a0d;font-weight:700;font-size:13px;border-radius:30px;padding:10px 20px;text-decoration:none;}
+#gg-sysbox button{border:1px solid rgba(255,255,255,.14);background:transparent;color:#e9e7ef;opacity:.75;font-size:12px;border-radius:30px;padding:9px 16px;cursor:pointer;}
+@media (prefers-reduced-motion:reduce){#gg-sys,#gg-sysbox,.gg-orb{animation:none}}
+</style>
+<script id="gg-sys-js">
+/* Προειδοποίηση συστήματος στην πάνω μπάρα: μόνο για τον admin (ο έλεγχος γίνεται στη βάση). */
+(function(){
+  var ADMIN="9474f255-3aeb-43e1-a90d-9e62fc39010b", list=[];
+  function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}
+  function sig(){return list.map(function(p){return p.key+"@"+p.since;}).sort().join("|");}
+  function closeBox(){var b=document.getElementById("gg-sysbox");if(b)b.remove();}
+  function dismiss(){try{localStorage.setItem("gg_sys_closed",sig());}catch(e){}draw();}
+  function hhmm(v,el){var d=new Date(v),t=d.toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit",hour12:false});
+    return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString(el?"el-GR":"en-GB",{day:"2-digit",month:"2-digit"})+" "+t;}
+  function draw(){
+    var old=document.getElementById("gg-sys");if(old)old.remove();closeBox();
+    var spot=document.querySelector("#topbar .topbar-spacer");
+    if(!spot||!list.length||get("gg_sys_closed")===sig())return;
+    var el=get("gg-lang")==="el", one=list.length===1;
+    var title=one?(el?list[0].name_el:list[0].name_en):list.length+(el?" προβλήματα":" problems");
+    var p=document.createElement("div");p.id="gg-sys";p.setAttribute("role","button");p.tabIndex=0;p.title=title;
+    p.innerHTML='<span class="gg-orb"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span><span class="tt">'+esc(title)+'</span><span class="tm">'+(el?"από ":"since ")+esc(hhmm(list[0].since,el))+'</span><span class="go">'+(el?"Δες το":"View")+'</span><button type="button" class="x" aria-label="'+(el?"Κλείσιμο":"Close")+'">×</button>';
+    p.onclick=function(e){e.stopPropagation();if(e.target.closest(".x")){dismiss();return;}toggle(p,el);};
+    p.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target===p){e.preventDefault();toggle(p,el);}};
+    spot.appendChild(p);
+  }
+  function toggle(p,el){
+    if(document.getElementById("gg-sysbox")){closeBox();return;}
+    var b=document.createElement("div");b.id="gg-sysbox";
+    b.innerHTML='<div class="lb">'+(el?"ΚΑΤΑΣΤΑΣΗ ΣΥΣΤΗΜΑΤΟΣ":"SYSTEM STATUS")+'</div>'+list.map(function(i){
+      var fx=el?i.effect_el:i.effect_en;
+      return '<div class="it"><b>'+esc(el?i.name_el:i.name_en)+'</b><div class="sm">'+(el?"από ":"since ")+esc(hhmm(i.since,el))+(i.code?" · "+esc(i.code):"")+(fx?"<br>"+(el?"επηρεάζει: ":"affects: ")+esc(fx):"")+'</div></div>';}).join("")
+      +'<div class="ac"><a href="admin.html#health">'+(el?"Άνοιγμα Admin →":"Open Admin →")+'</a><button type="button">'+(el?"Απόκρυψη":"Hide")+'</button></div>';
+    b.onclick=function(e){e.stopPropagation();};
+    b.querySelector("button").onclick=dismiss;
+    document.body.appendChild(b);
+    var r=p.getBoundingClientRect(), w=b.offsetWidth;
+    b.style.top=(r.bottom+10)+"px";
+    b.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";
+  }
+  document.addEventListener("click",closeBox);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBox();});
+  addEventListener("resize",closeBox);
+  function load(){
+    if(typeof _sb==="undefined")return;
+    _sb.auth.getSession().then(function(s){
+      var u=s.data&&s.data.session&&s.data.session.user;
+      if(!u||u.id!==ADMIN){list=[];draw();return;}
+      return _sb.rpc("gg_admin_alerts").then(function(r){
+        if(r.error||!Array.isArray(r.data))return;
+        var before=sig();list=r.data;
+        if(sig()!==before||(list.length&&!document.getElementById("gg-sys")&&get("gg_sys_closed")!==sig()))draw();
+      });
+    }).catch(function(){});
+  }
+  load();setInterval(load,120000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
+})();
+</script>
 <style id="gg-icons-css">
 .ggic{display:inline-flex;vertical-align:-.22em;line-height:0;}
 .ggic svg{width:1.2em;height:1.2em;overflow:visible;}

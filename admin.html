@@ -92,6 +92,23 @@ label{display:block;font-size:12px;color:var(--muted);margin-top:10px}
 .tabs button.more-btn{display:none}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;background:#4a4a58}
 .dot.g{background:var(--green);box-shadow:0 0 6px rgba(62,207,107,.6)}.dot.y{background:var(--gold);box-shadow:0 0 6px rgba(245,194,74,.6)}.dot.r{background:var(--red);box-shadow:0 0 6px rgba(255,95,109,.6)}
+.card.sys{position:relative;overflow:hidden;border-radius:18px;--c:255,95,109}
+.card.sys.ok{--c:62,207,107}
+.card.sys{border-color:rgba(var(--c),.45);background:radial-gradient(ellipse at 0% 0%,rgba(var(--c),.24),transparent 55%),#14101a;color:#e9e7ef}
+.sys .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none}
+.sys .sbh{position:relative;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sys .orb{width:56px;height:56px;flex:none;border-radius:50%;border:1px solid rgba(var(--c),.45);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 7px rgba(var(--c),.08)}
+.sys .orb span{width:38px;height:38px;border-radius:50%;background:rgb(var(--c));display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(var(--c),.7);animation:sysP 2.4s ease-in-out infinite}
+.sys .orb svg{width:22px;height:22px;fill:none;stroke:#14101a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes sysP{50%{transform:scale(1.1);box-shadow:0 0 30px rgba(var(--c),.9)}}
+@media (prefers-reduced-motion:reduce){.sys .orb span{animation:none}}
+.sys .tx{flex:1;min-width:190px}
+.sys .lb{font:10px 'JetBrains Mono',monospace;letter-spacing:3px;color:rgb(var(--c))}
+.sys .tx>b{display:block;font-size:19px;margin-top:5px}
+.sys .sb{font:11px/1.7 'JetBrains Mono',monospace;color:#9b98a5;margin-top:3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sys button.go{border:0;border-radius:30px;background:#ff5f6d;color:#1a0a0d;font:700 13px inherit;font-family:inherit;padding:11px 22px;cursor:pointer}
+.sys .prob{position:relative}
+.sys .prob b{font-size:14px}
 .alert{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .alert.r-box{border-color:rgba(255,95,109,.45);background:linear-gradient(90deg,#2a1114,#101018 70%)}
 .alert .t{display:flex;gap:12px;align-items:center;min-width:0;color:var(--text)} .alert b{font-size:16px}
@@ -936,10 +953,16 @@ function openJob(key){
   document.body.appendChild(d);
 }
 function alertBox(m,goHealth){
-  if(!m.probs.length)return card('<div class="alert"><div class="t">'+dot('g')+'<div><b>Όλα λειτουργούν</b><div class="sub">Ο φύλακας έτρεξε '+(m.h.watchdog_at?ago(m.h.watchdog_at):'—')+'</div></div></div></div>');
-  var c=card('<div class="alert"><div class="t">'+dot('r')+'<b>'+m.probs.length+(m.probs.length>1?' προβλήματα θέλουν':' πρόβλημα θέλει')+' προσοχή</b></div>'+(goHealth?'<button type="button" class="pillb" data-go>Άνοιξε την Υγεία →</button>':'')+'</div>'
-    +m.probs.map(function(p){return '<div class="prob" data-k="'+esc(p.key)+'"><div style="min-width:0"><b style="font-size:14px">'+esc(p.title)+'</b><div class="sub">'+esc(p.sub)+'</div></div><span class="m">›</span></div>';}).join(''));
-  c.classList.add('alert','r-box');c.style.display='block';
+  var bad=m.probs.length, one=bad===1, p=m.probs[0];
+  var seed=7, st='';
+  for(var k=0;k<40;k++){seed=(seed*137+41)%1009;var x=seed%100;seed=(seed*137+41)%1009;st+='<i style="left:'+x+'%;top:'+(seed%100)+'%;opacity:'+(.12+(seed%5)/12).toFixed(2)+'"></i>';}
+  var title=!bad?'Όλα λειτουργούν κανονικά':one?p.title:bad+' προβλήματα θέλουν προσοχή';
+  var sub=!bad?m.crons.length+' εργασίες · '+Object.keys(m.checks).length+' έλεγχοι · ο φύλακας έτρεξε '+(m.h.watchdog_at?ago(m.h.watchdog_at):'—'):one?p.sub:'';
+  var c=card('<span class="stars">'+st+'</span><div class="sbh"><span class="orb"><span><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span></span>'
+    +'<div class="tx"><div class="lb">ΚΑΤΑΣΤΑΣΗ ΣΥΣΤΗΜΑΤΟΣ</div><b>'+esc(title)+'</b>'+(sub?'<div class="sb">'+esc(sub)+'</div>':'')+'</div>'
+    +(bad?'<button type="button" class="go" '+(one?'data-k="'+esc(p.key)+'"':goHealth?'data-go':'hidden')+'>Δες λεπτομέρειες →</button>':'')+'</div>'
+    +(bad>1?m.probs.map(function(p){return '<div class="prob" data-k="'+esc(p.key)+'"><div style="min-width:0"><b>'+esc(p.title)+'</b><div class="sub">'+esc(p.sub)+'</div></div><span class="m">›</span></div>';}).join(''):''));
+  c.classList.add('sys',bad?'bad':'ok');
   on(c,'[data-k]',function(x){openJob(x.dataset.k);});
   on(c,'[data-go]',function(){hsub='now';show('health');});
   return c;
