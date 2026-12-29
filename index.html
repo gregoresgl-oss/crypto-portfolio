@@ -5861,18 +5861,13 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
 })();
 </script>
 <style id="gg-sys-css">
-.topbar-spacer{container-type:inline-size;min-width:0;display:flex;justify-content:center;align-items:center;}
-#gg-sys{display:flex;align-items:center;gap:12px;max-width:calc(100% - 16px);min-width:0;height:38px;padding:0 6px 0 12px;border-radius:40px;border:1px solid rgba(255,95,109,.45);background:linear-gradient(90deg,rgba(255,95,109,.2),rgba(255,95,109,.04));color:var(--text);cursor:pointer;animation:ggSysIn .4s ease;}
+.topbar-spacer{display:flex;justify-content:flex-end;align-items:center;}
+#gg-sys{position:relative;flex:none;border:0;background:none;padding:0;margin-right:14px;cursor:pointer;display:inline-flex;border-radius:50%;animation:ggSysIn .4s ease;}
 @keyframes ggSysIn{from{opacity:0;transform:translateY(-6px)}}
+#gg-sys .n{position:absolute;top:-6px;right:-8px;min-width:15px;height:15px;border-radius:8px;background:#fff;color:#c93a4a;font:700 10px/15px 'JetBrains Mono',monospace;text-align:center;padding:0 3px;box-sizing:border-box;}
 .gg-orb{width:22px;height:22px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a94,#c93a4a);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,95,109,.16),0 0 16px rgba(255,95,109,.55);animation:ggSysPulse 2.4s ease-in-out infinite;}
 .gg-orb svg{width:14px;height:14px;fill:none;stroke:#1a0a0d;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;}
 @keyframes ggSysPulse{50%{box-shadow:0 0 0 7px rgba(255,95,109,.06),0 0 22px rgba(255,95,109,.7)}}
-#gg-sys .tt{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-#gg-sys .tm{font:11px 'JetBrains Mono',monospace;opacity:.6;white-space:nowrap;}
-#gg-sys .go{flex:none;background:#ff5f6d;color:#1a0a0d;font-weight:700;font-size:12px;border-radius:30px;padding:6px 14px;}
-#gg-sys .x{flex:none;border:0;background:transparent;color:var(--text);opacity:.55;font-size:18px;line-height:1;padding:4px 7px;cursor:pointer;}
-@container (max-width:560px){#gg-sys .tm{display:none}}
-@container (max-width:360px){#gg-sys{border:0;background:none;padding:0;height:auto;gap:0}#gg-sys .tt,#gg-sys .go,#gg-sys .x{display:none}}
 #gg-sysbox{position:fixed;z-index:10000;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:18px 20px;border-radius:18px;border:1px solid rgba(255,95,109,.45);background:radial-gradient(ellipse at 50% 0%,rgba(255,95,109,.22),transparent 65%),#14101a;color:#e9e7ef;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:ggSysIn .25s ease;}
 #gg-sysbox .lb{font:10px 'JetBrains Mono',monospace;letter-spacing:3px;color:#ff5f6d;}
 #gg-sysbox .it{margin-top:10px;padding-top:2px;}
@@ -5901,10 +5896,9 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
     if(!spot||!list.length||get("gg_sys_closed")===sig())return;
     var el=get("gg-lang")==="el", one=list.length===1;
     var title=one?(el?list[0].name_el:list[0].name_en):list.length+(el?" προβλήματα":" problems");
-    var p=document.createElement("div");p.id="gg-sys";p.setAttribute("role","button");p.tabIndex=0;p.title=title;
-    p.innerHTML='<span class="gg-orb"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span><span class="tt">'+esc(title)+'</span><span class="tm">'+(el?"από ":"since ")+esc(hhmm(list[0].since,el))+'</span><span class="go">'+(el?"Δες το":"View")+'</span><button type="button" class="x" aria-label="'+(el?"Κλείσιμο":"Close")+'">×</button>';
-    p.onclick=function(e){e.stopPropagation();if(e.target.closest(".x")){dismiss();return;}toggle(p,el);};
-    p.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target===p){e.preventDefault();toggle(p,el);}};
+    var p=document.createElement("button");p.id="gg-sys";p.type="button";p.title=title;p.setAttribute("aria-label",title);
+    p.innerHTML='<span class="gg-orb"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span>'+(one?'':'<span class="n">'+list.length+'</span>');
+    p.onclick=function(e){e.stopPropagation();toggle(p,el);};
     spot.appendChild(p);
   }
   function toggle(p,el){
