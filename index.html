@@ -1773,6 +1773,10 @@ html #gg-foot .ft-logo::before,html #gg-foot .ft-logo::after{display:none !impor
       <svg class="bnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12 a9 9 0 1 1 -9 -9"/><path d="M21 12 h-9 V3"/></svg>
       <span class="bnav-label">Portfolio</span>
     </button>
+    <button class="bnav-item" id="bn-cosmos" onclick="navTo('cosmos')">
+      <svg class="bnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>
+      <span class="bnav-label">Cosmos</span>
+    </button>
     <button class="bnav-item" id="bn-markets" onclick="navTo('markets')">
       <svg class="bnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 L9 11 L13 14 L21 5"/><polyline points="15,5 21,5 21,11"/></svg>
       <span class="bnav-label">Markets</span>
@@ -2849,7 +2853,7 @@ function _renderSection(sec){
   var main=document.getElementById("wgt-main");
   var right=document.getElementById("wgt-right");
   if(!main)return;
-  var lay=document.getElementById("app-layout");if(lay)lay.classList.toggle("mk-wide",sec==="markets");
+  var lay=document.getElementById("app-layout");if(lay)lay.classList.toggle("mk-wide",sec==="markets"||sec==="cosmos");
   ({portfolio:_renderPortfolio,markets:_renderMarkets,staking:_renderStaking,allocations:_renderAllocations,cosmos:_renderCosmos,cardano:_renderCardano,radar:_renderRadar}[sec]||_renderPortfolio)(main,right);
   // Το summary/hero ξαναχτίζεται κρυφό: ξαναγέμισε τη γραμμή unbonding
   if(document.getElementById('sum-unbond-row')||document.getElementById('hero-unbond-pill')) checkUnbonding();
@@ -3963,8 +3967,8 @@ function _renderAllocations(main,right){
 
 function _renderCosmos(main,right){
   if(!main)return;
-  main.innerHTML='<div class="card"><div class="card-head"><span class="card-title">&#127756; COSMOS WALLET</span></div><div style="font-size:11px;color:var(--muted);padding:8px 0;">Coming soon...</div></div>';
   if(right)right.innerHTML="";
+  if(window.ggCosmos)window.ggCosmos.render(main);
 }
 
 var _adaX={info:[],px:[],tx:[],at:0,busy:false,uid:null};
@@ -5934,6 +5938,7 @@ if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.se
   document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
 })();
 </script>
+<script src="gg-cosmos.js?v=1"></script>
 <style id="gg-icons-css">
 .ggic{display:inline-flex;vertical-align:-.22em;line-height:0;}
 .ggic svg{width:1.2em;height:1.2em;overflow:visible;}
