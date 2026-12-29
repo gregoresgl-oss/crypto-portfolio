@@ -4,7 +4,7 @@
 //  - Robust error handling — no silent failures
 //  - Fallback values για title/body/icon
 //  - Use site icons paths που σίγουρα υπάρχουν
-const CACHE = 'ggwall-v4.1';
+const CACHE = 'ggwall-v4.2';
 const ASSETS = [
   './manifest.json',
   './icon192.png',
@@ -63,6 +63,20 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       fetch(e.request).then(res => {
         if (res.ok && res.type !== 'opaque') {
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
+
+  // Δικά μας scripts: πρώτα από το δίκτυο, αλλιώς μένει παλιά έκδοση μετά από ανέβασμα
+  if (url.startsWith(self.registration.scope) && url.split(/[?#]/)[0].endsWith('.js')) {
+    e.respondWith(
+      fetch(e.request, {cache: 'no-cache'}).then(res => {
+        if (res.ok) {
           const clone = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, clone));
         }
