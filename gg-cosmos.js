@@ -5,6 +5,7 @@ var GLYPHS={"transfer": "<path d=\"M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4\"/
 var COL={cosmos:'139,140,240',osmosis:'192,96,224','juno-network':'240,128,108',dymension:'201,168,102','saga-2':'47,213,192',celestia:'139,92,246'};
 var UNBOND={cosmos:21,osmosis:14,'juno-network':28,dymension:21,'saga-2':21,celestia:21};
 var TYPE={send:['#ff5f6d','Αποστολή','Sent'],receive:['#7dd67d','Λήψη','Received'],delegate:['#9f73ff','Stake','Stake'],undelegate:['#ff9564','Unstake','Unstake'],redelegate:['#a78bfa','Redelegate','Redelegate'],rewards:['#f5c24a','Rewards','Rewards'],swap:['#64c8ff','Swap','Swap'],ibc_transfer:['#5fd0c8','IBC Transfer','IBC Transfer'],transfer:['#8fa6c4','Μεταφορά','Transfer']};
+var ACOL={cosmos:'139,140,240',osmosis:'220,92,205','juno-network':'240,128,108',dymension:'214,176,96','saga-2':'47,213,192',celestia:'70,160,250'};
 var sel=null, box=null, D={uid:null,at:0,busy:false,st:[],vc:[],un:[],pr:[],cm:[]}, TX={}, more={tx:false,att:false};
 
 function el(){try{return localStorage.getItem('gg-lang')==='el';}catch(e){return false;}}
@@ -46,7 +47,7 @@ function load(){
 function loadTx(cid){
   if(!_user||!_user.id||TX[cid]&&(TX[cid].busy||Date.now()-TX[cid].at<300000))return;
   var uid=_user.id, since=new Date(); since.setMonth(since.getMonth()-11); since.setDate(1); since.setHours(0,0,0,0);
-  var q='transactions?select=*&user_id=eq.'+uid+'&chain_id=eq.'+cid+'&order=timestamp.desc,id.desc';
+  var q='transactions?select=*&user_id=eq.'+uid+(cid==='all'?'':'&chain_id=eq.'+cid)+'&order=timestamp.desc,id.desc';
   var old=TX[cid]; TX[cid]={busy:true,at:0,list:old&&old.list,year:old&&old.year};
   function pages(off,acc){return get(q+'&timestamp=gte.'+since.toISOString()+'&limit=1000&offset='+off).then(function(x){if(!x)return acc;acc=acc.concat(x);return x.length===1000&&off<9000?pages(off+1000,acc):acc;});}
   Promise.all([get(q+'&limit=60'),pages(0,[])]).then(function(r){
@@ -109,8 +110,8 @@ function months(year){
 function html(){
   var chains=mine();
   if(!chains.length)return '<div class="c d">'+t('Δεν υπάρχουν ακόμα διευθύνσεις Cosmos.','No Cosmos addresses yet.')+'</div>';
-  if(!chains.some(function(c){return c.id===sel;}))sel=chains[0].id;
-  var c=chains.filter(function(x){return x.id===sel;})[0], p=prices[sel]||0, col=COL[sel]||'63,184,168';
+  if(sel!=='all'&&!chains.some(function(c){return c.id===sel;}))sel='all';
+  var all_=sel==='all', c=chains.filter(function(x){return x.id===sel;})[0]||chains[0], p=prices[sel]||0, col=all_?'229,185,77':(COL[sel]||'63,184,168');
   var total=chains.reduce(function(a,x){return a+x.v;},0);
   var delta=chains.reduce(function(a,x){var h=Number(changes[x.id])||0;return a+(h>-100?x.v-x.v/(1+h/100):0);},0);
   var dp=total-delta>0?delta/(total-delta)*100:0, sg=delta>=0?'+':'−';
@@ -118,10 +119,12 @@ function html(){
   var att=ready?attention(chains):[];
   var o='<div class="top"><div><div class="h" style="margin:0 0 4px">COSMOS · '+chains.length+' '+(chains.length===1?t('ΑΛΥΣΙΔΑ','CHAIN'):t('ΑΛΥΣΙΔΕΣ','CHAINS'))+'</div><div class="big">'+num(total,0)+'€</div><div class="m '+(delta>=0?'g':'red')+'" style="font-size:12px">'+sg+eur(Math.abs(delta))+' · '+sg+num(Math.abs(dp),2)+'% · 24h</div></div><div class="m d" style="font-size:11px">'+t('Μόνο ανάγνωση','Read-only')+'</div></div>';
   if(ready)o+='<div class="att'+(more.att?' all':'')+'">'+(att.length?att.map(function(a){return '<button type="button" class="a" style="--c:'+a.c+'" data-chain="'+a.id+'"><i>'+svg(ICON[a.i])+'</i><span><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span></span></button>';}).join('')+(att.length>3?'<button type="button" class="more att-more'+(att.length>4?'':' only-m')+'" data-att>'+(more.att?t('Λιγότερα','Show less'):t('Όλα ('+att.length+')','Show all ('+att.length+')'))+'</button>':''):'<div class="a" style="--c:95,217,138"><i>'+svg(ICON.ok)+'</i><span><b>'+t('Τίποτα δεν θέλει προσοχή','Nothing needs your attention')+'</b><span>'+t('Κανένα jail, αύξηση προμήθειας, unbonding ή ανοιχτή ψηφοφορία','No jail, commission raise, unbonding or open vote')+'</span></span></div>')+'</div>';
-  o+='<div class="chains">'+chains.map(function(x){
+  var allIco='<svg class="allico" viewBox="0 0 28 28">'+chains.slice(0,4).map(function(x,i){return '<circle cx="'+(i%2?20:8)+'" cy="'+(i>1?20:8)+'" r="6" fill="rgb('+ACOL[x.id]+')"/>';}).join('')+'</svg>';
+  o+='<div class="chains"><button type="button" class="ch'+(all_?' on':'')+'" style="--k:229,185,77" data-chain="all"><span class="nm">'+allIco+t('Όλα','All')+'</span><span class="v">'+eur(total)+'</span><span class="s">'+chains.length+' chains</span></button>'+chains.map(function(x){
     var warn=att.filter(function(a){return a.id===x.id&&a.p<2;}).sort(function(a,b){return a.p-b.p;})[0], dot=warn?(warn.p===0?'#ff5f6d':'#f5c24a'):'#5fd98a', lg=logoUrl(x.id)||LOGOS[x.sym];
     var n=ready?stakes(x.id).length:0;
     return '<button type="button" class="ch'+(x.id===sel?' on':'')+'" style="--k:'+(COL[x.id]||'63,184,168')+'" data-chain="'+x.id+'"><span class="dot" style="background:'+dot+';box-shadow:0 0 8px '+dot+'"></span><span class="nm">'+(lg?'<img class="l-'+x.sym+'" src="'+esc(lg)+'" alt="">':'')+x.sym+'</span><span class="v">'+eur(x.v)+'</span><span class="s">APR '+num(CHAIN_APR[x.id]||0,(CHAIN_APR[x.id]||0)%1?1:0)+'%'+(n?' · '+n+' val.':'')+'</span></button>';}).join('')+'</div>';
+  if(all_)return o+allView(chains,total,ready);
   function sum(h,v,a,cls){return '<div class="c" style="--k:'+col+'"><div class="h">'+h+'</div><div class="v '+(cls||'')+'">'+v+'</div><div class="m d sm">'+num(a,2)+' '+c.sym+'</div></div>';}
   o+='<div class="three">'+sum('STAKED',eur(c.s*p),c.s)+sum('LIQUID',eur(c.l*p),c.l)+sum('REWARDS','+'+eur(c.r*p),c.r,'g')+'</div>';
 
@@ -160,6 +163,45 @@ function html(){
     +[['Staked',c.s,'rgb('+col+')'],['Liquid',c.l,'#f5c24a'],['Rewards',c.r,'#5fd98a']].map(function(r){return '<div class="r"><span class="sq" style="background:'+r[2]+'"></span><span class="n">'+r[0]+'</span><span class="m">'+num(r[1]/all*100,1)+'%</span></div>';}).join('')+'</div>';
   return o+'<div class="two"><div class="col">'+cv+cr+ct+'</div><div class="col">'+cu+cg+ck+'</div></div>';
 }
+function allView(chains,total,ready){
+  var S=0,L=0,R=0,yr=0;
+  chains.forEach(function(x){var p=prices[x.id]||0;S+=x.s*p;L+=x.l*p;R+=x.r*p;yr+=x.s*p*(CHAIN_APR[x.id]||0)/100;});
+  function sum(h,v,sub,cls){return '<div class="c"><div class="h">'+h+'</div><div class="v '+(cls||'')+'">'+v+'</div><div class="m d sm">'+sub+'</div></div>';}
+  var tt=total||1;
+  var o='<div class="three">'+sum('STAKED',eur(S),num(S/tt*100,1)+'%')+sum('LIQUID',eur(L),num(L/tt*100,1)+'%')+sum('REWARDS','+'+eur(R),t('προς διεκδίκηση','to claim'),'g')+'</div>';
+
+  var ei='<div class="c o2 est"><div class="h">'+t('ΕΚΤΙΜΗΣΗ ΕΣΟΔΩΝ STAKING','ESTIMATED STAKING INCOME')+'</div><div class="eg"><div><b>~'+eur(yr/12)+'</b><small>'+t('τον μήνα','per month')+'</small></div><div><b>~'+eur(yr)+'</b><small>'+t('τον χρόνο','per year')+'</small></div><div><b>'+num(S?yr/S*100:0,1)+'%</b><small>'+t('μέσο APR','avg APR')+'</small></div></div><div class="d sm">'+t('Με τα τωρινά APR και τις τωρινές τιμές, πριν τους φόρους. Δεν είναι εγγυημένο.','At current APR and prices, before tax. Not guaranteed.')+'</div></div>';
+
+  var T=TX.all, have=T&&T.year;
+  var per=chains.map(function(x){return {id:x.id,sym:x.sym,m:months(have?T.year.filter(function(y){return y.chain_id===x.id;}):[])};});
+  var mm=months(have?T.year:[]), max=Math.max.apply(null,mm.map(function(x){return x.v;}))||1, tot=mm.reduce(function(a,x){return a+x.v;},0);
+  var cr='<div class="c o3"><div class="h">'+t('REWARDS ΑΝΑ ΜΗΝΑ · ΟΛΑ','REWARDS PER MONTH · ALL')+(have?'<span class="g nols">'+t('σύνολο ','total ')+eur(tot)+'</span>':'')+'</div>'+(!have?wait():tot<=0?empty(t('Κανένα reward τους τελευταίους 12 μήνες.','No rewards in the last 12 months.')):'<div class="bars stack">'+mm.map(function(x,i){return '<div class="'+(i===11?'now':'')+(x.v===max?' max':'')+'"><span class="n">'+(x.v?eur(x.v):'')+'</span><i style="height:'+(x.v?Math.max(2,x.v/max*78):0)+'%">'+per.map(function(q){return q.m[i].v?'<u style="flex:'+q.m[i].v+';background:rgb('+ACOL[q.id]+')"></u>':'';}).join('')+'</i><span>'+x.l+'</span></div>';}).join('')+'</div><div class="leg">'+per.filter(function(q){return q.m.some(function(y){return y.v>0;});}).map(function(q){return '<span><i style="background:rgb('+ACOL[q.id]+')"></i>'+q.sym+' <em>'+eur(q.m.reduce(function(a,y){return a+y.v;},0))+'</em></span>';}).join('')+'</div>')+'</div>';
+
+  var rows=[];chains.forEach(function(x){stakes(x.id).forEach(function(st){rows.push({x:x,s:st,v:st.staked*(prices[x.id]||0)});});});
+  rows.sort(function(a,b){return b.v-a.v;});
+  var cv='<div class="c o4"><div class="h">VALIDATORS · '+rows.length+'</div>'+(!ready?wait():rows.length?rows.map(function(q){
+    var id=q.x.id, v=D.vc.filter(function(y){return y.chain_id===id&&y.address===q.s.address;})[0]||{}, name=valName(id,q.s.address), cm=rate(id,q.s.address), up=raised(id,q.s.address);
+    var lg=/^(https:|data:image)/.test(v.logo_url||'')?'<img class="av" src="'+esc(v.logo_url)+'" alt="">':'<span class="av" style="background:rgb('+ACOL[id]+')">'+esc(name.charAt(0).toUpperCase())+'</span>';
+    var cl=logoUrl(id)||LOGOS[q.x.sym];
+    return '<div class="r"><span class="vw">'+lg+(cl?'<img class="mini l-'+q.x.sym+'" src="'+esc(cl)+'" alt="">':'')+'</span><div class="n"><b>'+esc(name)+'</b><small>'+q.x.sym+(cm!=null?' · '+t('προμήθεια ','commission ')+pct(cm):'')+(up?' <span style="color:#f5c24a">↑</span>':'')+'</small></div><span class="tag" style="--c:'+(v.jailed?'255,95,109':'95,217,138')+'">'+(v.jailed?'JAILED':t('ΕΝΕΡΓΟΣ','ACTIVE'))+'</span><div class="num">'+eur(q.v)+'<small>'+num(q.s.staked,q.s.staked>=1000?0:2)+'</small></div></div>';}).join(''):empty(t('Δεν έχεις stake.','No stake.')))+'</div>';
+
+  var list=(T&&T.list)||[], hashes={};list.forEach(function(x){hashes[x.hash]=1;});
+  list=list.filter(function(x){return !(x.spam_score>0)&&kind(x)&&!(x.type==='auto_restake_reward'&&hashes[String(x.hash).replace(/_restake$/,'')]);});
+  var hist=(document.getElementById('nav-history')||{getAttribute:function(){return 'history.html';}}).getAttribute('href');
+  var ct='<div class="c o7"><div class="h">'+t('ΤΕΛΕΥΤΑΙΕΣ ΚΙΝΗΣΕΙΣ · ΟΛΕΣ','LATEST ACTIVITY · ALL')+'<a class="nols" href="'+esc(hist)+'">'+t('Όλες στο History →','All in History →')+'</a></div>'+(!(T&&T.list)?wait():!list.length?empty(t('Καμία κίνηση.','No activity.')):list.slice(0,more.tx?15:6).map(function(x){
+    var k=kind(x), cp=String(x.counterparty_val||''), who='';
+    if(cp){var vn=D.vc.filter(function(v){return v.address===cp;})[0];who=vn&&vn.moniker?vn.moniker:cp.length>20?cp.slice(0,10)+'…'+cp.slice(-4):cp;}
+    var amt=String(x.amount||''), val=Math.abs(parseFloat(x.value_eur)||0);
+    return '<div class="r">'+txIcon(x,k)+'<div class="n"><b style="color:'+TYPE[k][0]+'">'+TYPE[k][el()?1:2]+'</b><small>'+day(x.timestamp)+(who?' · '+esc(who):'')+'</small></div><div class="num">'+esc(amt)+(val?'<small>'+eur(val)+'</small>':'')+'</div></div>';}).join('')+(list.length>6?'<button type="button" class="more" data-more>'+(more.tx?t('Λιγότερες','Show less'):t('Περισσότερες','Show more'))+'</button>':''))+'</div>';
+
+  var ids={};chains.forEach(function(x){ids[x.id]=1;});
+  var un=ready?unbonds().filter(function(u){return ids[u.chain_id];}):[];
+  var cu='<div class="c o5"><div class="h">UNBONDING · '+t('ΟΛΑ','ALL')+'</div>'+(!ready?wait():!un.length?empty(t('Τίποτα σε unbonding.','Nothing unbonding.')):un.map(function(u){
+    var d=days(u.completion_time), pe=UNBOND[u.chain_id]||21, done=Math.max(3,Math.min(100,(1-(new Date(u.completion_time)-Date.now())/(pe*86400000))*100));
+    return '<div class="r"><div class="n"><b class="m">'+num(u.amount,2)+' '+sym(u.chain_id)+'</b><small>'+t('έτοιμα ','ready ')+day(u.completion_time)+'</small><div class="pr"><b style="width:'+done+'%;background:rgb('+ACOL[u.chain_id]+')"></b></div></div><div class="num">'+d+' '+t('ημ.','d')+'<small>~'+eur(u.amount*(prices[u.chain_id]||0))+'</small></div></div>';}).join(''))+'</div>';
+
+  return o+'<div class="two"><div class="col">'+cr+ct+'</div><div class="col">'+ei+cv+cu+'</div></div>';
+}
 function wait(){return '<div class="d sm" style="padding:14px 0">…</div>';}
 function empty(s){return '<div class="d sm" style="padding:8px 0">'+s+'</div>';}
 
@@ -191,11 +233,16 @@ var CSS='#app-layout.mk-wide{--right-w:0px}#app-layout.mk-wide #right-col{displa
 +'#cx .pr{height:6px;border-radius:4px;background:rgba(127,127,150,.2);margin-top:6px;overflow:hidden}#cx .pr b{display:block;height:100%;border-radius:4px}'
 +'#cx .split{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px}#cx .sq{width:8px;height:8px;border-radius:2px}'
 +'#cx .bars{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:6px}#cx .bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%;font:10px "JetBrains Mono",monospace;color:var(--muted);min-width:0}#cx .bars i{display:block;width:100%;max-width:38px;border-radius:5px 5px 0 0}#cx .bars .now{color:var(--text)}#cx .bars .n{white-space:nowrap}'
++'#cx .ch .allico{width:28px;height:28px}#cx .alloc{padding:12px 18px}#cx .leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font:11px "JetBrains Mono",monospace}#cx .leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}#cx .leg em{font-style:normal;color:var(--muted)}'
++'#cx .tr{display:grid;grid-template-columns:1.2fr 1.2fr .7fr .9fr .8fr;gap:8px;align-items:center;width:100%;padding:9px 0;border:0;border-top:1px solid var(--border);background:none;font-size:13px}#cx .tr>span:not(.co){text-align:right}#cx .tr.th{border-top:0;padding:0 0 6px;font:10px "JetBrains Mono",monospace;color:var(--muted)}#cx .tr small{display:block;font-size:10px;color:var(--muted)}#cx .tr .co{display:flex;align-items:center;gap:9px}#cx .tr img{width:26px;height:26px;border-radius:50%}'
++'#cx .eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}#cx .eg div{border:1px solid rgba(229,185,77,.3);border-radius:12px;padding:10px 8px;text-align:center;background:rgba(229,185,77,.07)}#cx .eg b{display:block;font:700 20px "JetBrains Mono",monospace;color:var(--gold)}#cx .eg small{font-size:10px;color:var(--muted)}'
++'#cx .bars.stack i{display:flex;flex-direction:column-reverse;overflow:hidden}#cx .bars.stack u{display:block}'
++'#cx .vw{position:relative;flex:none;width:32px;height:30px}#cx .vw .mini{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}#cx .vw img.mini.l-SAGA,#cx .vw img.mini.l-DYM{padding:1px}'
 +'#cx .att .a:nth-child(n+5),#cx .att-more.only-m{display:none}#cx .att.all .a{display:flex}#cx .att-more{grid-column:1/-1;margin:0}'
 +'#cx img.l-SAGA,#cx .l-SAGA>img{background:#e9eaf0;padding:3px;box-sizing:border-box}#cx img.l-DYM,#cx .l-DYM>img{background:#1c2030;padding:3px;box-sizing:border-box}'
 +'html[data-theme="light"] #cx .tag,html[data-theme="light"] #cx .a i{filter:brightness(.65) saturate(1.4)}'
-+'@media(max-width:1100px){#cx .two{display:flex;flex-direction:column;align-items:stretch}#cx .col{display:contents}#cx .cu{order:-1}}'
-+'@media(max-width:700px){#cx .att{grid-template-columns:1fr}#cx .att .a:nth-child(n+4){display:none}#cx .att.all .a{display:flex}#cx .att-more.only-m{display:block}#cx .chains{grid-auto-columns:132px}#cx .big{font-size:32px}#cx .three{gap:8px}#cx .three .c{padding:11px 10px}#cx .three .v{font-size:15px}#cx .three .sm{font-size:9px}#cx .c{padding:14px}#cx .bars{gap:3px}#cx .bars .n{font-size:8px}#cx .bars div{font-size:9px}}';
++'@media(max-width:1100px){#cx .two{display:flex;flex-direction:column;align-items:stretch}#cx .col{display:contents}#cx .cu{order:-1}#cx .o1{order:1}#cx .o2{order:2}#cx .o3{order:3}#cx .o4{order:4}#cx .o5{order:5}#cx .o6{order:6}#cx .o7{order:7}}'
++'@media(max-width:700px){#cx .att{grid-template-columns:1fr}#cx .att .a:nth-child(n+4){display:none}#cx .att.all .a{display:flex}#cx .att-more.only-m{display:block}#cx .chains{grid-auto-columns:132px}#cx .big{font-size:32px}#cx .three{gap:8px}#cx .three .c{padding:11px 10px}#cx .three .v{font-size:15px}#cx .three .sm{font-size:9px}#cx .c{padding:14px}#cx .bars{gap:3px}#cx .bars .n{font-size:8px}#cx .bars div{font-size:9px}#cx .tr{grid-template-columns:1fr 1.3fr .8fr}#cx .tr .x{display:none}#cx .bars.stack div:not(.now):not(.max) .n{visibility:hidden}#cx .alloc{padding:12px 14px}#cx .eg b{font-size:16px}}';
 
 function paint(){
   if(_nav!=='cosmos'||!box||!box.isConnected||!_user)return;
