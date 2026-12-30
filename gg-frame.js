@@ -20,7 +20,7 @@
     document.addEventListener('click',function(e){
       var a=e.target.closest&&e.target.closest('a[href]'); if(!a) return;
       var h=a.getAttribute('href'), f=file(h);
-      var key={'news.html':'news','history.html':'history','demo-history.html':'history','pulse.html':'watchtower'}[f];
+      var key={'news.html':'news','history.html':'history','demo-history.html':'history','demo-news.html':'news','pulse.html':'watchtower'}[f];
       if(!key && (f==='index.html'||f==='demo.html')) key=h.split('#')[1]||'portfolio';
       if(!key) return;
       e.preventDefault(); host.ggGo(key);
@@ -30,7 +30,7 @@
 
   // ── στην αρχική ──
   var PAGE=file(location.pathname);
-  var PAGES=PAGE==='demo.html' ? {history:'demo-history.html'} : {history:'history.html',news:'news.html',watchtower:'pulse.html'};
+  var PAGES=PAGE==='demo.html' ? {history:'demo-history.html',news:'demo-news.html'} : {history:'history.html',news:'news.html',watchtower:'pulse.html'};
   var frames={}, current=null, boot=null, app=null;
   var start=location.hash.slice(1); if(PAGES[start]) boot=start;
 
