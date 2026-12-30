@@ -147,12 +147,42 @@ const rows=()=>data.coins.map(c=>`<div class="row">${coin(c.symbol,c.logo)}<div>
 const chips=(list,cur,attr)=>'<div class="chips">'+list.map(([k,l])=>`<button data-${attr}="${k}" class="${String(k)===String(cur)?'on':''}">${l}</button>`).join('')+'</div>';
 const HC={transfer:'#8fa6c4',claimstake:'#f5c24a',rewards:'#f5c24a',delegate:'#9f73ff',undelegate:'#ff9564',redelegate:'#b794ff',receive:'#7dd67d',swap:'#64c8ff',send:'#ff5f6d',ibc_transfer:'#5fd0c8',other:'#9ca3af'};
 const HN={claimstake:'Claim & Stake',rewards:'Rewards',delegate:'Delegate',undelegate:'Undelegate',redelegate:'Redelegate',swap:'Swap',ibc_transfer:'IBC Transfer'};
+/* υδατογράφημα: όπως στο site, μπαίνει μόνο σε κενό σημείο (πάνω ή κάτω από τη γραμμή) και μακριά από τις τιμές ▲▼· αν δεν χωράει, δεν μπαίνει */
+function mark(d,h,W,s,x,y,hi,lo,cl,col,ch){
+ const v=s.map(p=>p[1]),P=v.map((q,i)=>[x(i),y(q)]),n=P.length,pct=signed(v[0]?ch/v[0]*100:0,'%');
+ const per=d===1?'24h':d===365?(lang==='el'?'1 χρόνος':'1 year'):d===60?(lang==='el'?'2 μήνες':'2 months'):d===90?(lang==='el'?'3 μήνες':'3 months'):d+(lang==='el'?' ημέρες':' days');
+ const sub=(ch>=0?'+':'-')+fmt(Math.abs(ch))+' · '+per;
+ const tags=v[hi]>v[lo]?[[hi,-8],[lo,15]].map(([i,dy])=>{const tx=cl(i),ty=y(v[i])+dy;return[tx-46,ty-11,tx+46,ty+4]}):[];
+ let best=null;
+ for(const withSub of [true,false]){
+  for(let size=h>150?42:32;size>=(withSub?22:18)&&!best;size-=4){
+   const sm=Math.max(10,Math.round(size*.28)),w=Math.max(pct.length*size*.6,withSub?sub.length*sm*.6:0),bh=size*.78+(withSub?sm+5:0);
+   for(let cx=8+w/2+4;cx<=W-12-w/2;cx+=8){
+    const l=cx-w/2-6,r=cx+w/2+6;let mn=1e9,mx=-1e9;
+    for(let i=0;i<n-1;i++){const a=P[i],b=P[i+1];if(b[0]<l||a[0]>r)continue;
+     for(const q of [Math.max(l,a[0]),Math.min(r,b[0])]){const yy=a[1]+(b[1]-a[1])*((q-a[0])/((b[0]-a[0])||1));mn=Math.min(mn,yy);mx=Math.max(mx,yy)}}
+    for(const [g0,g1] of [[2,mn],[mx,h-2]]){
+     if(g1-g0<bh+8)continue;
+     const cy=(g0+g1)/2;
+     if(tags.some(t=>cx-w/2<t[2]&&cx+w/2>t[0]&&cy-bh/2<t[3]&&cy+bh/2>t[1]))continue;
+     const score=Math.min(g1-g0-bh,40)-Math.abs(cx-W/2)*.08;
+     if(!best||score>best.score)best={score,cx,top:cy-bh/2,size,sm,withSub};
+    }
+   }
+  }
+  if(best)break;
+ }
+ if(!best)return'';
+ const {cx,top,size,sm}=best;
+ return `<g class="wm" text-anchor="middle" style="fill:${col};pointer-events:none"><text x="${cx.toFixed(1)}" y="${(top+size*.76).toFixed(1)}" font-weight="800" font-size="${size}" opacity=".3">${pct}</text>`+
+  (best.withSub?`<text x="${cx.toFixed(1)}" y="${(top+size*.78+sm+3).toFixed(1)}" font-weight="700" font-size="${sm}" opacity=".65">${sub}</text>`:'')+'</g>';
+}
 function area(d,h){loadSeries(d);const s=series[d];if(!s||s.length<2)return `<div class="msg" style="padding:${h/3}px 0">${t('loading')}</div>`;
  const v=s.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),a=s[0][0],z=s[s.length-1][0],W=380,x=i=>8+(s[i][0]-a)/(z-a||1)*(W-16),y=q=>h-22-(q-mn)/(mx-mn||1)*(h-48);
  const p=v.map((q,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(q).toFixed(1)).join(''),ch=v[v.length-1]-v[0],c=ch>=0?'var(--green)':'var(--red)',hi=v.indexOf(mx),lo=v.indexOf(mn),cl=i=>Math.min(W-48,Math.max(48,x(i))),big=h>150,n=v.length-1;
  return `<svg ${big?'id="chart"':''} data-h="${h}" viewBox="0 0 ${W} ${h}" style="display:block;width:100%;margin-top:6px;touch-action:pan-y;font-family:JBM,monospace"><defs><linearGradient id="a${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${c};stop-opacity:.3"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/></linearGradient></defs>
- <text x="${W/2}" y="${h/2+6}" text-anchor="middle" font-weight="700" font-size="${big?42:30}" style="fill:${c};opacity:.2">${signed(v[0]?ch/v[0]*100:0,'%')}</text>
- <path d="${p}L${W-8} ${h}L8 ${h}Z" fill="url(#a${h})"/><path d="${p}" fill="none" stroke-width="2.2" style="stroke:${c}"/>
+  <path d="${p}L${W-8} ${h}L8 ${h}Z" fill="url(#a${h})"/><path d="${p}" fill="none" stroke-width="2.2" style="stroke:${c}"/>
+ ${mark(d,h,W,s,x,y,hi,lo,cl,c,ch)}
  <text x="${cl(hi)}" y="${y(mx)-8}" text-anchor="middle" font-size="10.5" style="fill:var(--green)">▲ ${fmt(mx)}</text><text x="${cl(lo)}" y="${y(mn)+15}" text-anchor="middle" font-size="10.5" style="fill:var(--red)">▼ ${fmt(mn)}</text>`+
  (big?`<line id="cur" x1="${x(n)}" x2="${x(n)}" y1="10" y2="${h}" style="stroke:var(--gold);opacity:.45"/><circle id="dot" cx="${x(n)}" cy="${y(v[n])}" r="4" style="fill:var(--gold)"/>`:'')+'</svg>'}
 const crows=qty=>{const t0=totals().total,m=Math.max(...data.coins.map(c=>(c.liquid+c.staked)*c.price));return data.coins.map(c=>{const v=(c.liquid+c.staked)*c.price;return `<button class="cr" data-coin="${esc(c.id)}" style="--c:${COL[c.symbol]||'#9ca3af'}">${coin(c.symbol,c.logo)}<div class="n"><b>${esc(c.symbol)}</b><small>${qty?num(c.liquid+c.staked,c.price>1000?5:2):num(v/t0*100,1)+'%'}</small></div><div class="tk"><i style="width:${v/m*100}%"></i></div><em><b>${fmt(v)}</b><small class="${c.change<0?'rd':'g'}">${signed(c.change,'%')}</small></em></button>`}).join('')||`<div class="msg">${t('none')}</div>`};
