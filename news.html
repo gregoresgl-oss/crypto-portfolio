@@ -460,8 +460,11 @@ body::before {
 .head .ver { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .cat { font: 700 9.5px -apple-system, "Segoe UI", sans-serif; letter-spacing: .09em; color: var(--k); border: 1px solid var(--k); border-radius: 5px; padding: 1px 7px; }
 .new { font: 800 9.5px -apple-system, "Segoe UI", sans-serif; background: var(--gold); color: #111; border-radius: 5px; padding: 2px 7px; }
-.stars { display: inline-flex; gap: 1px; margin-left: auto; font-size: 12px; line-height: 1; }
-.stars .star { color: var(--faint); } .stars .star.on { color: var(--gold); }
+.imp { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; line-height: 1; --lv: #8a8a93; }
+.imp i { width: 9px; height: 6px; border-radius: 2px; transform: skewX(-20deg); background: var(--faint); opacity: .55; }
+.imp i.on { background: var(--lv); opacity: 1; }
+.imp b { margin-left: 7px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lv); }
+.imp.l3 { --lv: #d4a72c; } .imp.l4 { --lv: #f08c2e; } .imp.l5 { --lv: var(--red); }
 .title { font-size: 14px; font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
 .summary { font-size: 13.5px; line-height: 1.55; margin: 6px 0 8px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card.open .summary { display: block; }
@@ -815,7 +818,7 @@ html #gg-foot .ft-logo::before,html #gg-foot .ft-logo::after{display:none !impor
   <!-- ══════════════ FILTERS (Releases) ══════════════ -->
   <nav class="filters" id="filters" data-for="releases" aria-label="Φίλτρα releases">
     <button class="pill" data-filter="all"       aria-pressed="true">Όλα <span class="count" data-count="all"></span></button>
-    <button class="pill" data-filter="important" aria-pressed="false">Σημαντικά <svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.9 4 4.3.55-3.15 3 .8 4.3L8 11.35 4.15 13.45l.8-4.3-3.15-3 4.3-.55z" fill="#f5c24a" stroke="#f5c24a" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 4.6l1 2.2 2.3.3" fill="none" stroke="#fff3c4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="count" data-count="important"></span></button>
+    <button class="pill" data-filter="important" aria-pressed="false">Σημαντικά <svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.8 2.6a1.2 1.2 0 0 1 1.2-1.2h6a1.2 1.2 0 0 1 1.2 1.2v12L8 11.4l-4.2 3.2z" fill="#f5c24a"/><path d="M8 3.9v3.4" stroke="#3a2c00" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="9.2" r=".95" fill="#3a2c00"/></svg> <span class="count" data-count="important"></span></button>
     <button class="pill" data-filter="updates"   aria-pressed="false">Updates <span class="count" data-count="updates"></span></button>
     <button class="pill" data-filter="patches"   aria-pressed="false">Patches <span class="count" data-count="patches"></span></button>
   </nav>
@@ -824,7 +827,7 @@ html #gg-foot .ft-logo::before,html #gg-foot .ft-logo::after{display:none !impor
   <nav class="filters" id="filtersGov" data-for="governance" aria-label="Φίλτρα governance" hidden>
     <button class="pill" data-filter="all"       aria-pressed="true">Όλα <span class="count" data-count="gov-all"></span></button>
     <button class="pill" data-filter="active"    aria-pressed="false">Ενεργές <svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.6" y="1.4" width="6.8" height="7" rx="1.2" fill="currentColor" opacity=".35"/><path d="M6.2 4.6l1.4 1.4 2.4-2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.8 8.6h12.4v4.2a1.6 1.6 0 0 1-1.6 1.6H3.4a1.6 1.6 0 0 1-1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.6 8.7h4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <span class="count" data-count="gov-active"></span></button>
-    <button class="pill" data-filter="important" aria-pressed="false">Σημαντικά <svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.9 4 4.3.55-3.15 3 .8 4.3L8 11.35 4.15 13.45l.8-4.3-3.15-3 4.3-.55z" fill="#f5c24a" stroke="#f5c24a" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 4.6l1 2.2 2.3.3" fill="none" stroke="#fff3c4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="count" data-count="gov-important"></span></button>
+    <button class="pill" data-filter="important" aria-pressed="false">Σημαντικά <svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.8 2.6a1.2 1.2 0 0 1 1.2-1.2h6a1.2 1.2 0 0 1 1.2 1.2v12L8 11.4l-4.2 3.2z" fill="#f5c24a"/><path d="M8 3.9v3.4" stroke="#3a2c00" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="9.2" r=".95" fill="#3a2c00"/></svg> <span class="count" data-count="gov-important"></span></button>
     <button class="pill" data-filter="passed"    aria-pressed="false">Passed <svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="#2fbf71"/><path d="M5 8.2l2.1 2.1 3.9-4.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="count" data-count="gov-passed"></span></button>
   </nav>
 
@@ -1047,11 +1050,13 @@ function matches (item, f) {
 }
 
 /* ── Stars markup ────────────────────────────────────────────────── */
-function starsHtml (n) {
-  n = Math.max(0, Math.min(5, n || 0));
+function starsHtml (n) {   // σημαντικότητα: 5 τμήματα και μία λέξη
+  const lv = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+  if (!lv) return '';
+  const word = (window.ggLang === 'el' ? ['Χαμηλό', 'Χαμηλό', 'Μέτριο', 'Υψηλό', 'Κρίσιμο'] : ['Low', 'Low', 'Medium', 'High', 'Critical'])[lv - 1];
   let s = '';
-  for (let i = 1; i <= 5; i++) s += `<span class="star ${i <= n ? 'on' : ''}">★</span>`;
-  return `<span class="stars" role="img" title="Σημαντικότητα ${n}/5" aria-label="Σημαντικότητα ${n} από 5">${s}</span>`;
+  for (let i = 1; i <= 5; i++) s += `<i class="${i <= lv ? 'on' : ''}"></i>`;
+  return `<span class="imp l${lv}" role="img" title="Σημαντικότητα ${lv}/5" aria-label="Σημαντικότητα ${lv} από 5">${s}<b>${word}</b></span>`;
 }
 
 const GH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
