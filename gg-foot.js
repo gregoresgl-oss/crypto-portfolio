@@ -108,8 +108,12 @@ function apply(){
     f=document.createElement('footer');f.id='gg-foot';document.body.appendChild(f);
     window.addEventListener('resize',fit);
     if(window.ResizeObserver){
-      var ro=new ResizeObserver(function(){requestAnimationFrame(fit);}); ro.observe(document.body);
-      [].forEach.call(document.body.children,function(el){ if(el!==f&&!/^(SCRIPT|STYLE)$/.test(el.tagName)) ro.observe(el); });
+      /* αμέσως, πριν ζωγραφιστεί η οθόνη: με καθυστέρηση ενός καρέ το footer φαινόταν να τρεμοπαίζει όταν μίκραινε η σελίδα.
+         Παρακολουθούμε τα παιδιά του body, όχι το body, γιατί το ύψος του το αλλάζει το ίδιο το fit(). */
+      var ro=new ResizeObserver(function(){fit();});
+      var watch=function(el){ if(el.nodeType===1&&el!==f&&!/^(SCRIPT|STYLE)$/.test(el.tagName)) ro.observe(el); };
+      [].forEach.call(document.body.children,watch);
+      if(window.MutationObserver) new MutationObserver(function(list){list.forEach(function(m){[].forEach.call(m.addedNodes,watch);});}).observe(document.body,{childList:true});
     }
   }
   var name=_isXmas()?'xmas':_seasonName();
